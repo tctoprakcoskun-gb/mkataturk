@@ -1,0 +1,410 @@
+/* Kurallar & Bilgi Sayfası Özel Stilleri */
+:root {
+    --primary-red: #E30A17;
+    --dark-red: #9e060f;
+    --glow-red: rgba(227, 10, 23, 0.4);
+    --bg-dark: #0f0f11;
+    --bg-card: #18181c;
+    --text-main: #f5f5f7;
+    --text-muted: #a1a1aa;
+    --border-color: #2c2c35;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+}
+
+/* Üst Menü (Navbar) */
+.navbar {
+    background-color: rgba(15, 15, 17, 0.95);
+    border-bottom: 2px solid var(--primary-red);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    padding: 15px 0;
+    backdrop-filter: blur(10px);
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 1.3rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo .infinity {
+    background-color: var(--primary-red);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 0.95rem;
+}
+
+.nav-links {
+    display: flex;
+    gap: 22px;
+}
+
+.nav-links a {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    position: relative;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #fff;
+}
+
+.nav-links a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: var(--primary-red);
+    border-radius: 2px;
+}
+
+.btn-discord-nav {
+    background-color: var(--primary-red);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-discord-nav:hover {
+    background-color: var(--dark-red);
+    box-shadow: 0 0 15px var(--glow-red);
+}
+
+/* Sayfa Başlığı */
+.page-header {
+    padding: 60px 0;
+    background: linear-gradient(180deg, #2b0306 0%, var(--bg-dark) 100%);
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.badge {
+    display: inline-block;
+    background-color: rgba(227, 10, 23, 0.15);
+    color: var(--primary-red);
+    border: 1px solid var(--primary-red);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 15px;
+}
+
+.page-header h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.page-header p {
+    color: var(--text-muted);
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+/* Ana İçerik */
+.rules-section {
+    padding: 50px 0 80px;
+}
+
+.section-block {
+    margin-bottom: 60px;
+}
+
+.block-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.block-title i {
+    color: var(--primary-red);
+    font-size: 1.6rem;
+}
+
+.block-title h2 {
+    font-size: 1.7rem;
+    font-weight: 800;
+}
+
+/* Kayıt Adımları */
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.step-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 25px;
+    position: relative;
+}
+
+.step-number {
+    width: 36px;
+    height: 36px;
+    background-color: var(--primary-red);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.step-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.step-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.channel-tag {
+    color: var(--primary-red);
+    font-weight: 700;
+}
+
+/* Kurallar Listesi */
+.rules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.rule-item {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-red);
+    border-radius: 8px;
+    padding: 20px 25px;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    transition: 0.3s;
+}
+
+.rule-item:hover {
+    border-color: var(--primary-red);
+    background-color: #1f181a;
+}
+
+.rule-num {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--primary-red);
+    min-width: 35px;
+}
+
+.rule-text h3 {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.rule-text p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+
+/* Bilgilendirme Kanalları Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.info-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 24px;
+    transition: 0.3s;
+}
+
+.info-card:hover {
+    border-color: var(--primary-red);
+    transform: translateY(-4px);
+}
+
+.info-card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-card h3 i {
+    color: var(--primary-red);
+}
+
+.info-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* Uyarı Kutusu */
+.warning-box {
+    background-color: rgba(227, 10, 23, 0.1);
+    border: 1px solid var(--primary-red);
+    border-radius: 10px;
+    padding: 25px;
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.warning-box p {
+    font-size: 0.95rem;
+    color: #ffccd0;
+    max-width: 750px;
+}
+
+.btn-primary {
+    background-color: var(--primary-red);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary:hover {
+    background-color: var(--dark-red);
+}
+
+/* Footer */
+.footer {
+    background-color: #09090b;
+    border-top: 2px solid var(--primary-red);
+    padding-top: 60px;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    padding-bottom: 40px;
+}
+
+.footer-brand h3 {
+    color: var(--primary-red);
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+}
+
+.footer-brand p,
+.footer-invite p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.footer-links h4,
+.footer-invite h4 {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.footer-links ul {
+    list-style: none;
+}
+
+.footer-links li {
+    margin-bottom: 10px;
+}
+
+.footer-links a {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+    color: var(--primary-red);
+}
+
+.btn-discord-footer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--primary-red);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-top: 15px;
+}
+
+.footer-bottom {
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    padding: 20px 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+    }
+    .page-header h1 {
+        font-size: 2.1rem;
+    }
+}
