@@ -1,13 +1,12 @@
-/* Temel Ayarlar ve Renk Değişkenleri */
 :root {
-    --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
-    --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
+    --primary-red: #E30A17;
+    --dark-red: #9e060f;
     --glow-red: rgba(227, 10, 23, 0.4);
-    --bg-dark: #0f0f11;          /* Ana Arka Plan */
-    --bg-card: #18181c;          /* Kart Arka Planı */
-    --text-main: #f5f5f7;        /* Ana Metin */
-    --text-muted: #a1a1aa;       /* İkincil Metin */
-    --border-color: #2c2c35;     /* İnce Çizgiler */
+    --bg-dark: #0f0f11;
+    --bg-card: #18181c;
+    --text-main: #f5f5f7;
+    --text-muted: #a1a1aa;
+    --border-color: #2c2c35;
 }
 
 * {
@@ -36,7 +35,6 @@ a {
     transition: all 0.3s ease;
 }
 
-/* Üst Menü (Navbar) */
 .navbar {
     background-color: rgba(15, 15, 17, 0.95);
     border-bottom: 2px solid var(--primary-red);
@@ -72,12 +70,12 @@ a {
 
 .nav-links {
     display: flex;
-    gap: 22px;
+    gap: 25px;
 }
 
 .nav-links a {
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     color: var(--text-muted);
     position: relative;
 }
@@ -115,17 +113,24 @@ a {
     box-shadow: 0 0 15px var(--glow-red);
 }
 
-/* Hero (Karşılama) Bölümü */
 .hero {
     position: relative;
-    padding: 110px 0;
+    padding: 90px 0;
     background: radial-gradient(circle at top right, #3a0408, var(--bg-dark) 70%);
     border-bottom: 1px solid var(--border-color);
-    text-align: center;
+}
+
+.hero-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
 }
 
 .hero-content {
-    max-width: 800px;
+    flex: 1;
+    max-width: 650px;
+    text-align: left;
     position: relative;
     z-index: 2;
 }
@@ -144,17 +149,18 @@ a {
 }
 
 .hero h1 {
-    font-size: 3.2rem;
+    font-size: 3.1rem;
     font-weight: 800;
     margin-bottom: 20px;
     text-transform: uppercase;
     letter-spacing: 1px;
+    line-height: 1.2;
 }
 
 .hero-quote {
     font-family: 'Playfair Display', serif;
     font-style: italic;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     color: #ffccd0;
     margin-bottom: 20px;
     padding: 15px;
@@ -171,7 +177,7 @@ a {
 
 .hero-buttons {
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 20px;
     flex-wrap: wrap;
 }
@@ -183,7 +189,7 @@ a {
     border-radius: 8px;
     font-weight: 700;
     font-size: 1rem;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 10px;
     box-shadow: 0 4px 20px var(--glow-red);
@@ -212,7 +218,22 @@ a {
     background-color: #221416;
 }
 
-/* Kategoriler Vitrini */
+.hero-image {
+    flex: 0 0 380px;
+    display: flex;
+    justify-content: center;
+}
+
+.hero-image img {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    border-radius: 16px;
+    border: 2px solid var(--primary-red);
+    box-shadow: 0 15px 40px rgba(227, 10, 23, 0.35);
+    object-fit: cover;
+}
+
 .categories {
     padding: 80px 0;
 }
@@ -292,237 +313,6 @@ a {
     gap: 10px;
 }
 
-/* =========================================
-   ALT SAYFALAR & ATATÜRK KÖŞESİ STİLLERİ
-   ========================================= */
-
-.page-header {
-    padding: 60px 0;
-    background: linear-gradient(180deg, #2b0306 0%, var(--bg-dark) 100%);
-    text-align: center;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.page-header h1 {
-    font-size: 2.6rem;
-    font-weight: 800;
-    margin-bottom: 10px;
-}
-
-.page-header p {
-    color: var(--text-muted);
-    max-width: 650px;
-    margin: 0 auto;
-}
-
-.ataturk-section {
-    padding: 50px 0 80px;
-}
-
-/* Sekme Butonları */
-.tab-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-bottom: 35px;
-}
-
-.tab-btn {
-    background-color: var(--bg-card);
-    color: var(--text-muted);
-    border: 1px solid var(--border-color);
-    padding: 12px 20px;
-    border-radius: 8px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.tab-btn:hover {
-    border-color: var(--primary-red);
-    color: #fff;
-}
-
-.tab-btn.active {
-    background-color: var(--primary-red);
-    color: #fff;
-    border-color: var(--primary-red);
-    box-shadow: 0 4px 15px var(--glow-red);
-}
-
-/* Sekme İçerikleri */
-.tab-content {
-    display: none;
-    animation: fadeIn 0.4s ease;
-}
-
-.tab-content.active {
-    display: block;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.content-box {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-top: 4px solid var(--primary-red);
-    border-radius: 12px;
-    padding: 40px;
-}
-
-.content-box h2 {
-    font-size: 1.8rem;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: #fff;
-}
-
-.content-box h2 i {
-    color: var(--primary-red);
-}
-
-.box-subtitle {
-    color: var(--text-muted);
-    margin-bottom: 30px;
-    font-size: 0.95rem;
-}
-
-/* İlkeler Grid Yapısı */
-.principles-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-}
-
-.principle-card {
-    background-color: #121215;
-    border: 1px solid var(--border-color);
-    padding: 25px;
-    border-radius: 10px;
-    transition: 0.3s;
-}
-
-.principle-card:hover {
-    border-color: var(--primary-red);
-}
-
-.principle-card h3 {
-    color: var(--primary-red);
-    margin-bottom: 10px;
-    font-size: 1.15rem;
-}
-
-.principle-card p {
-    color: var(--text-muted);
-    font-size: 0.92rem;
-}
-
-/* Okuma Kutuları (Hitabe, Nutuk, Andımız) */
-.reading-box {
-    max-width: 850px;
-    margin: 0 auto;
-}
-
-.literary-text p {
-    font-size: 1.05rem;
-    line-height: 1.85;
-    margin-bottom: 20px;
-    color: #e4e4e7;
-}
-
-.literary-text strong {
-    color: var(--primary-red);
-}
-
-.signature {
-    text-align: right;
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: 1.2rem !important;
-    color: #ffccd0 !important;
-    margin-top: 25px;
-}
-
-.center-text {
-    text-align: center;
-}
-
-/* İstiklal Marşı Kıtaları */
-.poem-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 25px;
-}
-
-.stanza {
-    background-color: #121215;
-    padding: 20px;
-    border-left: 3px solid var(--primary-red);
-    border-radius: 6px;
-}
-
-.stanza p {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.02rem;
-    line-height: 1.75;
-    color: #e4e4e7;
-}
-
-/* Aziz Şehitlerimiz Özel Alanı */
-.memorial-box {
-    background: radial-gradient(circle at center, #26070a, var(--bg-card));
-}
-
-.memorial-quote {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: 1.3rem !important;
-    color: #ffccd0 !important;
-}
-
-.memorial-badge {
-    display: inline-block;
-    margin-top: 15px;
-    padding: 8px 20px;
-    background-color: rgba(227, 10, 23, 0.2);
-    border: 1px solid var(--primary-red);
-    border-radius: 6px;
-    font-weight: 700;
-    color: #fff;
-}
-
-/* Alt Kanal Çağrısı */
-.channel-cta {
-    margin-top: 45px;
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    padding: 25px 30px;
-    border-radius: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.channel-cta p {
-    font-size: 0.95rem;
-    color: var(--text-muted);
-}
-
-.channel-cta strong {
-    color: #fff;
-}
-
-/* Alt Bilgi (Footer) */
 .footer {
     background-color: #09090b;
     border-top: 2px solid var(--primary-red);
@@ -596,19 +386,28 @@ a {
     font-size: 0.85rem;
 }
 
-/* Mobil Uyumluluk */
+@media (max-width: 900px) {
+    .hero-grid {
+        flex-direction: column;
+        text-align: center;
+    }
+    .hero-content {
+        text-align: center;
+    }
+    .hero-buttons {
+        justify-content: center;
+    }
+    .hero-image {
+        flex: auto;
+        max-width: 300px;
+    }
+}
+
 @media (max-width: 768px) {
     .nav-links {
         display: none;
     }
     .hero h1 {
         font-size: 2.2rem;
-    }
-    .content-box {
-        padding: 25px 20px;
-    }
-    .channel-cta {
-        justify-content: center;
-        text-align: center;
     }
 }
