@@ -2,6 +2,7 @@
 :root {
     --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
     --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
+    --gold-accent: #f3c669;      /* Asil Altın Çerçeve Detayı */
     --glow-red: rgba(227, 10, 23, 0.45);
     --bg-dark: #0f0f11;          /* Ana Arka Plan */
     --bg-card: #18181c;          /* Kart Arka Planı */
@@ -256,9 +257,9 @@ a {
     background-color: #221416;
 }
 
-/* Sağ Sütun: Atatürk Fotoğrafı, Şekilli Tabelalar ve Tanıtım */
+/* Sağ Sütun: Atatürk Fotoğrafı ve Süslü İsim Etiketleri */
 .hero-right-column {
-    flex: 0 0 380px;
+    flex: 0 0 390px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -280,76 +281,136 @@ a {
     display: block;
 }
 
-/* Şekilli İsim ve Tarih Tabelaları */
-.nameplate-wrapper {
+/* Süslü İsim Etiketi Kapsayıcısı */
+.ornate-tag-container {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: -18px; /* Fotoğrafın alt kenarıyla şık birleşim */
+    margin-top: -22px;
     position: relative;
-    z-index: 5;
+    z-index: 10;
     width: 100%;
 }
 
-.nameplate-main {
-    font-family: 'Cinzel', serif;
-    font-weight: 800;
-    font-size: 0.96rem;
-    letter-spacing: 1.5px;
-    color: #fff;
-    background: linear-gradient(135deg, #2b0609 0%, #141418 50%, #2b0609 100%);
+/* Ana İsim Etiketi (Motifli ve Çift Çerçeveli) */
+.ornate-nameplate {
+    position: relative;
+    background: linear-gradient(135deg, #330509 0%, #141215 50%, #330509 100%);
     border: 2px solid var(--primary-red);
-    border-radius: 8px;
-    padding: 10px 18px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(227, 10, 23, 0.45);
-    display: inline-flex;
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 20px rgba(227, 10, 23, 0.5);
+    max-width: 380px;
+    width: 100%;
+}
+
+/* İç İnce Çerçeve */
+.plate-inner {
+    border: 1px dashed rgba(243, 198, 105, 0.65);
+    border-radius: 9px;
+    padding: 10px 14px;
+    display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
+    background: radial-gradient(circle, rgba(227, 10, 23, 0.16) 0%, transparent 80%);
+}
+
+.leader-name {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 0.94rem;
+    letter-spacing: 1.2px;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(227, 10, 23, 0.7);
     white-space: nowrap;
 }
 
-.plate-ornament {
-    color: var(--primary-red);
-    font-size: 0.85rem;
+.star-wing {
+    color: var(--gold-accent);
+    font-size: 0.75rem;
+    letter-spacing: -1px;
+    opacity: 0.9;
 }
 
-.nameplate-date {
-    font-family: 'Cinzel', serif;
-    font-weight: 700;
-    font-size: 0.85rem;
-    letter-spacing: 2.5px;
-    color: #ffccd0;
-    background: linear-gradient(90deg, var(--dark-red), var(--primary-red), var(--dark-red));
-    border: 1px solid #ff4d58;
+/* Köşe Süslemeleri */
+.corner-deco {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--gold-accent);
+    pointer-events: none;
+}
+
+.corner-deco.top-left {
+    top: -3px;
+    left: -3px;
+    border-right: none;
+    border-bottom: none;
+    border-top-left-radius: 6px;
+}
+
+.corner-deco.top-right {
+    top: -3px;
+    right: -3px;
+    border-left: none;
+    border-bottom: none;
+    border-top-right-radius: 6px;
+}
+
+.corner-deco.bottom-left {
+    bottom: -3px;
+    left: -3px;
+    border-right: none;
     border-top: none;
-    border-radius: 0 0 8px 8px;
-    padding: 4px 18px;
-    box-shadow: 0 6px 18px rgba(227, 10, 23, 0.35);
+    border-bottom-left-radius: 6px;
+}
+
+.corner-deco.bottom-right {
+    bottom: -3px;
+    right: -3px;
+    border-left: none;
+    border-top: none;
+    border-bottom-right-radius: 6px;
+}
+
+/* Altındaki Bir Tık Küçük Tarih Etiketi */
+.ornate-dateplate {
+    margin-top: -2px;
+    background: linear-gradient(90deg, #7a040b, var(--primary-red), #7a040b);
+    border: 1.5px solid var(--gold-accent);
+    border-top: none;
+    border-radius: 0 0 14px 14px;
+    padding: 5px 22px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 20px rgba(227, 10, 23, 0.45);
+}
+
+.date-wings {
+    color: var(--gold-accent);
+    font-size: 0.78rem;
+}
+
+.date-text {
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 0.88rem;
+    letter-spacing: 2.5px;
+    color: #fff;
     display: inline-flex;
     align-items: center;
 }
 
-.infinity-symbol {
+.infinity-eight {
     font-family: 'Montserrat', sans-serif;
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     font-weight: 800;
     line-height: 1;
     margin-left: 1px;
     color: #fff;
-}
-
-/* Fotoğraf Altı Kısa Tanıtım Yazısı */
-.ataturk-bio-snippet {
-    margin-top: 14px;
-    font-size: 0.86rem;
-    line-height: 1.55;
-    color: var(--text-muted);
-    background-color: rgba(24, 24, 28, 0.75);
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 12px 16px;
-    max-width: 350px;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
 }
 
 /* Kategoriler Vitrini */
@@ -521,7 +582,7 @@ a {
     .hero-right-column {
         flex: auto;
         width: 100%;
-        max-width: 340px;
+        max-width: 360px;
     }
 }
 
@@ -531,5 +592,8 @@ a {
     }
     .hero h1 {
         font-size: 2.2rem;
+    }
+    .leader-name {
+        font-size: 0.82rem;
     }
 }
