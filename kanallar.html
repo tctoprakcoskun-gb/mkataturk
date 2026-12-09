@@ -4,10 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kanallar & Oyunlar | 1881 - 193∞ MKA</title>
-    <link rel="stylesheet" href="kanallar.css">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="kanallar.css?v=2">
 </head>
 <body>
 
+    <!-- Üst Menü (Navbar) -->
     <header class="navbar">
         <div class="container nav-container">
             <a href="index.html" class="logo">
@@ -21,135 +25,161 @@
                 <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
             </nav>
             <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-nav">
-                Sunucuya Katıl
+                <i class="fa-brands fa-discord"></i> Sunucuya Katıl
             </a>
         </div>
     </header>
 
+    <!-- Sayfa Başlığı -->
     <section class="page-header">
         <div class="container">
-            <div class="badge">TOPLULUK & OYUN REHBERİ</div>
+            <div class="badge">TOPLULUK & ETKİLEŞİM</div>
             <h1>Kanallar & Oyunlar</h1>
-            <p>Sunucumuzdaki aktif sohbet alanları, rol sistemleri, bot oyunları ve takım arkadaşı bulabileceğiniz oyun kanalları.</p>
+            <p>Sunucumuzdaki aktif sohbet odaları, kendi özel ses kanalını kurma sistemi, mini oyun botları ve takım arkadaşı bulma kanalları.</p>
         </div>
     </section>
 
     <section class="channels-wrapper">
         <div class="container">
 
-            <!-- Metin Kanalları -->
+            <!-- 1. Metin Kanalları -->
             <div class="category-block">
-                <div class="cat-header">
-                    <h2>Metin Kanalları</h2>
-                    <span class="cat-tag">Genel Sohbet & Paylaşım</span>
+                <div class="category-header">
+                    <h2><i class="fa-solid fa-comments"></i> Metin Kanalları</h2>
+                    <p>Günlük sohbet ve paylaşımlar için ana kanallarımız</p>
                 </div>
                 <div class="channel-grid">
                     <div class="channel-card">
                         <span class="ch-name"># sohbet</span>
-                        <p>Topluluk üyeleriyle günlük muhabbet ve tanışma alanı.</p>
+                        <p>Topluluk üyeleriyle genel muhabbet ve tanışma alanı</p>
                     </div>
                     <div class="channel-card">
-                        <span class="ch-name"># ing-sohbet</span>
-                        <p>İngilizce pratik yapmak ve yabancı dilde sohbet etmek isteyenler için özel kanal.</p>
+                        <span class="ch-name"># english-chat</span>
+                        <p>İngilizce pratik yapmak ve sohbet etmek isteyenler için özel kanal</p>
                     </div>
                     <div class="channel-card">
-                        <span class="ch-name"># görsel</span>
-                        <p>Fotoğraf, tasarım ve topluluk içi görsel paylaşımları.</p>
-                    </div>
-                    <div class="channel-card">
-                        <span class="ch-name"># bot-komut</span>
-                        <p>Sunucu botlarını kullanabileceğiniz komut alanı.</p>
+                        <span class="ch-name"># fotoğraf-galeri</span>
+                        <p>Kendi çektiğiniz kareleri ve anılarınızı paylaşabileceğiniz galeri</p>
                     </div>
                     <div class="channel-card">
                         <span class="ch-name"># şarkı-öneri</span>
-                        <p>Sevdiğiniz şarkıları ve çalma listelerini paylaşma kanalı.</p>
+                        <p>Sevdiğiniz müzikleri ve çalma listelerini sunucuyla paylaşma kanalı</p>
                     </div>
                     <div class="channel-card">
                         <span class="ch-name"># geceye-bir-söz-bırak</span>
-                        <p>Günün yorgunluğunu anlamlı alıntılar ve sözlerle paylaştığımız köşe.</p>
+                        <p>Günün yorgunluğunu anlamlı bir söz veya alıntıyla noktalama köşesi</p>
+                    </div>
+                    <div class="channel-card">
+                        <span class="ch-name"># bot-komut</span>
+                        <p>Sunucu botlarının komutlarını kullanabileceğiniz özel işlem kanalı</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Rol Seç -->
+            <!-- 2. Sesli Sohbet & Özel Oda Sistemi -->
+            <div class="category-block" id="sesli-sohbet">
+                <div class="category-header">
+                    <h2><i class="fa-solid fa-volume-high"></i> Sesli Sohbet & Özel Oda Sistemi</h2>
+                    <p>Herkesin kendi özel ses odasını oluşturabildiği özgür sesli iletişim alanı</p>
+                </div>
+                <div class="voice-featured-card">
+                    <div class="voice-badge"><i class="fa-solid fa-lock"></i> ÖZEL ODA SİSTEMİ</div>
+                    <div class="voice-content">
+                        <div class="voice-info">
+                            <h3><i class="fa-solid fa-microphone-lines"></i> 🔊 Ses Kanalı Oluştur</h3>
+                            <p>
+                                <strong>Sesli Sohbet</strong> kategorisi altındaki <strong>"Ses Kanalı Oluştur"</strong> kanalına giriş yaptığınız anda sistem sizin adınıza otomatik olarak <strong>size özel bir ses odası</strong> açar.
+                            </p>
+                            <ul class="voice-features">
+                                <li><i class="fa-solid fa-users"></i> <strong>Kişi Limiti Koyma:</strong> Odanıza kaç kişinin girebileceğini kendiniz belirleyebilirsiniz.</li>
+                                <li><i class="fa-solid fa-user-lock"></i> <strong>Oda Kilitleme & İzinler:</strong> Odanızı kilitleyebilir, yalnızca istediğiniz arkadaşlarınızı içeri alabilirsiniz.</li>
+                                <li><i class="fa-solid fa-pen"></i> <strong>Oda İsmi Değiştirme:</strong> Odanızın adını oyununuza veya sohbet konunuza göre düzenleyebilirsiniz.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Rol Seç -->
             <div class="category-block">
-                <div class="cat-header">
-                    <h2>Rol Seç</h2>
-                    <span class="cat-tag">Profil Özelleştirme</span>
+                <div class="category-header">
+                    <h2><i class="fa-solid fa-tags"></i> Rol Seç</h2>
+                    <p>Profilinizi özelleştirmek ve bildirimleri yönetmek için rol kanalları</p>
                 </div>
                 <div class="channel-grid">
                     <div class="channel-card">
                         <span class="ch-name"># burç-rol</span>
-                        <p>Burcunuza uygun özel profil rolünü alabileceğiniz kanal.</p>
+                        <p>Burcunuza uygun özel profil rolünü alabileceğiniz kanal</p>
                     </div>
                     <div class="channel-card">
-                        <span class="ch-name"># oyun-rolleri</span>
-                        <p>Oynadığınız oyunları seçerek takım arkadaşlarıyla eşleşmenizi sağlar.</p>
+                        <span class="ch-name"># oyun-rol</span>
+                        <p>Oynadığınız oyunları seçerek takım arkadaşlarıyla eşleşmenizi sağlar</p>
                     </div>
                     <div class="channel-card">
-                        <span class="ch-name"># mka-rol</span>
-                        <p>Atatürk ve Cumhuriyet temalı özel sunucu rollerini alma alanı.</p>
+                        <span class="ch-name"># özel-rol</span>
+                        <p>Atatürk ve Cumhuriyet temalı özel sunucu rollerini alma alanı</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Eğlence & Oyun -->
-            <div id="eglence" class="category-block">
-                <div class="cat-header">
-                    <h2>Eğlence & Oyun</h2>
-                    <span class="cat-tag">Sunucu İçi Mini Oyunlar</span>
+            <!-- 4. Eğlence & Oyun -->
+            <div class="category-block" id="eglence">
+                <div class="category-header">
+                    <h2><i class="fa-solid fa-dice"></i> Eğlence & Oyun</h2>
+                    <p>Sunucu İçi Mini Oyunlar</p>
                 </div>
                 <div class="channel-grid">
                     <div class="channel-card">
                         <span class="ch-name"># owo</span>
-                        <p>OwO botu ile avlanma, savaş ve sunucu içi ekonomi rekabeti.</p>
+                        <p>OwO botu ile avlanma, savaş ve sunucu içi ekonomi rekabeti</p>
                     </div>
                     <div class="channel-card">
                         <span class="ch-name"># kelime-oyunu</span>
-                        <p>Son harften yeni kelime türetme zinciri.</p>
+                        <p>Son harften yeni kelime türetme zinciri</p>
                     </div>
                     <div class="channel-card">
-                        <span class="ch-name"># sayi-sayma</span>
-                        <p>Hata yapmadan sırayla en yüksek sayıya ulaşma mücadelesi.</p>
+                        <span class="ch-name"># sayı-sayma</span>
+                        <p>Hata yapmadan sırayla en yüksek sayıya ulaşma mücadelesi</p>
                     </div>
                     <div class="channel-card">
-                        <span class="ch-name"># sayi-tahmin</span>
-                        <p>Botun tuttuğu gizli sayıyı bulma oyunu.</p>
+                        <span class="ch-name"># sayı-tahmin</span>
+                        <p>Botun tuttuğu gizli sayıyı bulma oyunu</p>
                     </div>
                     <div class="channel-card">
                         <span class="ch-name"># boom</span>
-                        <p>5 ve 5'in katlarında "Boom" diyerek ilerlenen klasik eğlence oyunu.</p>
+                        <p>5 ve 5'in katlarında "Boom" diyerek ilerlenen klasik eğlence oyunu</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Oyuncu Bul -->
-            <div id="oyuncu-bul" class="category-block">
-                <div class="cat-header">
-                    <h2>Oyuncu Bul</h2>
-                    <span class="cat-tag">14 Farklı Oyun Kanalı</span>
+            <!-- 5. Oyuncu Bul -->
+            <div class="category-block" id="oyuncu-bul">
+                <div class="category-header">
+                    <h2><i class="fa-solid fa-gamepad"></i> Oyuncu Bul</h2>
+                    <p>14 Farklı Oyun Kanalı</p>
                 </div>
                 <div class="games-grid">
-                    <div class="game-pill">🎮 Goose-Goose-Duck</div>
-                    <div class="game-pill">🎮 League-of-Legends</div>
-                    <div class="game-pill">🎮 Counter-Strike-2</div>
-                    <div class="game-pill">🎮 VALORANT</div>
-                    <div class="game-pill">🎮 PEAK</div>
-                    <div class="game-pill">🎮 Minecraft</div>
-                    <div class="game-pill">🎮 PUBG-MOBILE</div>
-                    <div class="game-pill">🎮 FIVEM-GTA-V</div>
-                    <div class="game-pill">🎮 Squad</div>
-                    <div class="game-pill">🎮 ROBLOX</div>
-                    <div class="game-pill">🎮 Among-US</div>
-                    <div class="game-pill">🎮 Mobile-Legends</div>
-                    <div class="game-pill">🎮 Brawl-Stars</div>
-                    <div class="game-pill">🎮 Stardew-Valley</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> Goose-Goose-Duck</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> League-of-Legends</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> Counter-Strike-2</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> VALORANT</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> PEAK</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> Minecraft</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> PUBG-MOBILE</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> FIVEM-GTA-V</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> Squad</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> ROBLOX</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> Among-US</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> Mobile-Legends</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> Brawl-Stars</div>
+                    <div class="game-pill"><i class="fa-solid fa-gamepad"></i> Stardew-Valley</div>
                 </div>
             </div>
 
         </div>
     </section>
 
+    <!-- Alt Bilgi (Footer) -->
     <footer class="footer">
         <div class="container footer-content">
             <div class="footer-brand">
@@ -170,7 +200,7 @@
                 <h4>Aramıza Katıl</h4>
                 <p>Hemen sunucuya gel, rolünü seç ve sohbete başla!</p>
                 <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-footer">
-                    discord.gg/mkataturk
+                    <i class="fa-brands fa-discord"></i> discord.gg/mkataturk
                 </a>
             </div>
         </div>
