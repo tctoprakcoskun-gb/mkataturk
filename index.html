@@ -6,11 +6,11 @@
     <title>MKA | Mustafa Kemal Atatürk Discord Sunucusu</title>
     <link rel="icon" type="image/png" href="logo.png">
     <!-- Google Fonts: Modern ve Şekilli Fontlar -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
     <!-- FontAwesome İkon Kütüphanesi -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Bağlı CSS Dosyası -->
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
         </div>
     </header>
 
-    <!-- Karşılama Alanı (Hero Section - Sağda Atatürk Görselli ve Tabelalı) -->
+    <!-- Karşılama Alanı (Hero Section - Sağda Atatürk Görselli ve Süslü İsim Etiketli) -->
     <section class="hero">
         <div class="container hero-grid">
             <!-- Sol Taraf: Yazılar ve Butonlar -->
@@ -58,29 +58,35 @@
                 </div>
             </div>
 
-            <!-- Sağ Taraf: Atatürk Resmi, Tabelalar ve Tanıtım Yazısı -->
+            <!-- Sağ Taraf: Atatürk Resmi ve Süslü İsim Etiketi -->
             <div class="hero-right-column">
                 <div class="hero-image">
-                    <img src="atatürk3.png" alt="Mustafa Kemal Atatürk">
+                    <img src="ataturk.png" alt="Mustafa Kemal Atatürk">
                 </div>
 
-                <!-- Şekilli İsim Tabelası -->
-                <div class="nameplate-wrapper">
-                    <div class="nameplate-main">
-                        <span class="plate-ornament">❖</span>
-                        MUSTAFA KEMAL ATATÜRK
-                        <span class="plate-ornament">❖</span>
+                <!-- Süslü Çerçeveli İsim Etiketi -->
+                <div class="ornate-tag-container">
+                    <!-- Ana İsim Etiketi -->
+                    <div class="ornate-nameplate">
+                        <span class="corner-deco top-left"></span>
+                        <span class="corner-deco top-right"></span>
+                        <span class="corner-deco bottom-left"></span>
+                        <span class="corner-deco bottom-right"></span>
+
+                        <div class="plate-inner">
+                            <span class="star-wing">★ ───</span>
+                            <span class="leader-name">MUSTAFA KEMAL ATATÜRK</span>
+                            <span class="star-wing">─── ★</span>
+                        </div>
                     </div>
-                    <!-- Bir Tık Küçük Tarih Tabelası (8 Sonsuzluk İşareti) -->
-                    <div class="nameplate-date">
-                        1881 - 193<span class="infinity-symbol">∞</span>
+
+                    <!-- Altındaki Bir Tık Küçük Tarih Etiketi -->
+                    <div class="ornate-dateplate">
+                        <span class="date-wings">❖</span>
+                        <span class="date-text">1881 - 193<span class="infinity-eight">∞</span></span>
+                        <span class="date-wings">❖</span>
                     </div>
                 </div>
-
-                <!-- Kısa Tanıtım Yazısı -->
-                <p class="ataturk-bio-snippet">
-                    Türkiye Cumhuriyeti'nin kurucusu, büyük devlet adamı ve başkomutan. İlke ve devrimleriyle çağdaş Türkiye'nin yolunu aydınlatan ebedi önderimiz.
-                </p>
             </div>
         </div>
     </section>
