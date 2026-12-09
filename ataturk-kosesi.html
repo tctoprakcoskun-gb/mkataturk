@@ -4,14 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Atatürk Köşesi | 1881 - 193∞ MKA</title>
-    <link rel="stylesheet" href="ataturk-kosesi.css">
+    <link rel="icon" type="image/png" href="türkbayragi.png">
+    <!-- Google Fonts: Cinzel, Montserrat ve Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- FontAwesome İkon Kütüphanesi -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bağlı Özel CSS Dosyası -->
+    <link rel="stylesheet" href="ataturk-kosesi.css?v=2">
 </head>
 <body>
 
+    <!-- Üst Menü (Navbar) -->
     <header class="navbar">
         <div class="container nav-container">
-            <a href="index.html" class="logo">
-                <span class="infinity">1881 - 193∞</span> MKA SUNUCUSU
+            <a href="index.html" class="logo-fancy">
+                <div class="logo-flag-box">
+                    <img src="türkbayragi.png" alt="Türk Bayrağı">
+                </div>
+                <div class="logo-text-group">
+                    <span class="logo-main">MKA</span>
+                    <span class="logo-sub">DİSCORD SUNUCUSU</span>
+                </div>
             </a>
             <nav class="nav-links">
                 <a href="index.html">Ana Sayfa</a>
@@ -21,11 +34,12 @@
                 <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
             </nav>
             <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-nav">
-                Sunucuya Katıl
+                <i class="fa-brands fa-discord"></i> Sunucuya Katıl
             </a>
         </div>
     </header>
 
+    <!-- Sayfa Başlığı -->
     <section class="page-header">
         <div class="container">
             <div class="badge">1881 - 193∞</div>
@@ -34,9 +48,11 @@
         </div>
     </section>
 
+    <!-- İçerik Sekmeleri (Kanal Geçişleri) -->
     <section class="ataturk-section">
         <div class="container">
             
+            <!-- Sekme Butonları (Discord Kanallarına Göre) -->
             <div class="tab-buttons">
                 <button class="tab-btn active" onclick="openTab(event, 'ilkeler')"># ataturk-ilkeleri</button>
                 <button class="tab-btn" onclick="openTab(event, 'hitabe')"># genclige-hitabe</button>
@@ -46,9 +62,10 @@
                 <button class="tab-btn" onclick="openTab(event, 'sehitler')"># aziz-sehitlerimiz</button>
             </div>
 
+            <!-- 1. Atatürk İlkeleri -->
             <div id="ilkeler" class="tab-content active">
                 <div class="content-box">
-                    <h2>Atatürk İlkeleri</h2>
+                    <h2><i class="fa-solid fa-star"></i> Atatürk İlkeleri</h2>
                     <p class="box-subtitle">Türkiye Cumhuriyeti'nin temelini oluşturan altı temel ilke:</p>
                     
                     <div class="principles-grid">
@@ -80,9 +97,10 @@
                 </div>
             </div>
 
+            <!-- 2. Gençliğe Hitabe -->
             <div id="hitabe" class="tab-content">
                 <div class="content-box reading-box">
-                    <h2>Atatürk'ün Gençliğe Hitabesi</h2>
+                    <h2><i class="fa-solid fa-scroll"></i> Atatürk'ün Gençliğe Hitabesi</h2>
                     <div class="literary-text">
                         <p><strong>Ey Türk gençliği!</strong> Birinci vazifen; Türk istiklalini, Türk cumhuriyetini, ilelebet muhafaza ve müdafaa etmektir.</p>
                         <p>Mevcudiyetinin ve istikbalinin yegâne temeli budur. Bu temel, senin en kıymetli hazinendir. İstikbalde dahi seni bu hazineden mahrum etmek isteyecek dâhilî ve haricî bedhahların olacaktır. Bir gün, istiklal ve cumhuriyeti müdafaa mecburiyetine düşersen, vazifeye atılmak için içinde bulunacağın vaziyetin imkân ve şeraitini düşünmeyeceksin. Bu imkân ve şerait, çok namüsait bir mahiyette tezahür edebilir. İstiklal ve cumhuriyetine kastedecek düşmanlar, bütün dünyada emsali görülmemiş bir galibiyetin mümessili olabilirler. Cebren ve hile ile aziz vatanın bütün kaleleri zapt edilmiş, bütün tersanelerine girilmiş, bütün orduları dağıtılmış ve memleketin her köşesi bilfiil işgal edilmiş olabilir. Bütün bu şeraitten daha elim ve daha vahim olmak üzere, memleketin dâhilinde iktidara sahip olanlar, gaflet ve dalalet ve hatta hıyanet içinde bulunabilirler. Hatta bu iktidar sahipleri, şahsi menfaatlerini müstevlilerin siyasi emelleriyle tevhit edebilirler. Millet, fakr u zaruret içinde harap ve bitap düşmüş olabilir.</p>
@@ -92,9 +110,10 @@
                 </div>
             </div>
 
+            <!-- 3. İstiklal Marşı -->
             <div id="istiklal" class="tab-content">
                 <div class="content-box reading-box">
-                    <h2>İstiklal Marşı</h2>
+                    <h2><i class="fa-solid fa-flag"></i> İstiklal Marşı</h2>
                     <p class="box-subtitle">Söz: Mehmet Akif Ersoy | Beste: Osman Zeki Üngör</p>
                     <div class="poem-grid">
                         <div class="stanza">
@@ -162,9 +181,10 @@
                 </div>
             </div>
 
+            <!-- 4. 10. Yıl Nutku -->
             <div id="nutuk" class="tab-content">
                 <div class="content-box reading-box">
-                    <h2>10. Yıl Nutku</h2>
+                    <h2><i class="fa-solid fa-microphone-lines"></i> 10. Yıl Nutku</h2>
                     <div class="literary-text">
                         <p><strong>Türk Milleti!</strong> Kurtuluş Savaşı'na başladığımızın 15. yılındayız. Bugün Cumhuriyetimizin onuncu yılını doldurduğu en büyük bayramdır. Kutlu olsun!</p>
                         <p>Az zamanda çok ve büyük işler yaptık. Bu işlerin en büyüğü, temeli Türk kahramanlığı ve yüksek Türk kültürü olan Türkiye Cumhuriyeti'dir. Bundaki muvaffakiyeti Türk milletinin ve onun değerli ordusunun bir ve beraber olarak azimkârane yürümesine borçluyuz.</p>
@@ -175,9 +195,10 @@
                 </div>
             </div>
 
+            <!-- 5. Andımız -->
             <div id="andimiz" class="tab-content">
                 <div class="content-box reading-box">
-                    <h2>Öğrenci Andı</h2>
+                    <h2><i class="fa-solid fa-hand-fist"></i> Öğrenci Andı</h2>
                     <div class="literary-text center-text">
                         <p>Türküm, doğruyum, çalışkanım.<br>
                         İlkem; küçüklerimi korumak, büyüklerimi saymak,<br>
@@ -191,9 +212,10 @@
                 </div>
             </div>
 
+            <!-- 6. Aziz Şehitlerimiz -->
             <div id="sehitler" class="tab-content">
                 <div class="content-box reading-box memorial-box">
-                    <h2>Aziz Şehitlerimize</h2>
+                    <h2><i class="fa-solid fa-dove"></i> Aziz Şehitlerimize</h2>
                     <div class="literary-text center-text">
                         <p class="memorial-quote">"Bu memleketin toprakları üstünde kanlarını döken kahramanlar! Burada dost bir vatanın toprağındasınız. Huzur ve sükûn içinde uyuyunuz."</p>
                         <p>Vatanımızın bağımsızlığı, milletimizin birliği ve Cumhuriyetimizin bekası uğruna canlarını feda eden Gazi Mustafa Kemal Atatürk, silah arkadaşları ve tüm aziz şehitlerimizi saygı, rahmet ve minnetle anıyoruz.</p>
@@ -202,13 +224,16 @@
                 </div>
             </div>
 
+            <!-- Alt Kanal Çağrısı -->
             <div class="channel-cta">
-                <p>Sunucumuzdaki <strong>#ataturk-sozleri</strong>, <strong>#ataturk-resim</strong> ve <strong>#ataturk-edit</strong> kanallarında paylaşımlara katılmak için:</p>
+                <p><i class="fa-brands fa-discord"></i> Sunucumuzdaki <strong>#ataturk-sozleri</strong>, <strong>#ataturk-resim</strong> ve <strong>#ataturk-edit</strong> kanallarında paylaşımlara katılmak için:</p>
                 <a href="https://discord.gg/mkataturk" target="_blank" class="btn-primary">Discord'da Bize Katıl</a>
             </div>
+
         </div>
     </section>
 
+    <!-- Alt Bilgi (Footer) -->
     <footer class="footer">
         <div class="container footer-content">
             <div class="footer-brand">
@@ -229,7 +254,7 @@
                 <h4>Aramıza Katıl</h4>
                 <p>Hemen sunucuya gel, rolünü seç ve sohbete başla!</p>
                 <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-footer">
-                    discord.gg/mkataturk
+                    <i class="fa-brands fa-discord"></i> discord.gg/mkataturk
                 </a>
             </div>
         </div>
@@ -238,6 +263,7 @@
         </div>
     </footer>
 
+    <!-- Sekme Geçiş Scripti -->
     <script>
         function openTab(evt, tabName) {
             var i, tabcontent, tablinks;
