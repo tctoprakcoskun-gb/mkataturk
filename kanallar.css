@@ -1,12 +1,13 @@
+/* Temel Ayarlar ve Renk Değişkenleri */
 :root {
-    --primary-red: #E30A17;
-    --dark-red: #9e060f;
-    --glow-red: rgba(227, 10, 23, 0.4);
-    --bg-dark: #0f0f11;
-    --bg-card: #18181c;
-    --text-main: #f5f5f7;
-    --text-muted: #a1a1aa;
-    --border-color: #2c2c35;
+    --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
+    --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
+    --glow-red: rgba(227, 10, 23, 0.45);
+    --bg-dark: #0f0f11;          /* Ana Arka Plan */
+    --bg-card: #18181c;          /* Kart Arka Planı */
+    --text-main: #f5f5f7;        /* Ana Metin */
+    --text-muted: #a1a1aa;       /* İkincil Metin */
+    --border-color: #2c2c35;     /* İnce Çizgiler */
 }
 
 * {
@@ -20,6 +21,7 @@ body {
     background-color: var(--bg-dark);
     color: var(--text-main);
     line-height: 1.6;
+    overflow-x: hidden;
 }
 
 .container {
@@ -34,14 +36,14 @@ a {
     transition: all 0.3s ease;
 }
 
-/* Navbar */
+/* Üst Menü (Navbar) */
 .navbar {
     background-color: rgba(15, 15, 17, 0.95);
     border-bottom: 2px solid var(--primary-red);
     position: sticky;
     top: 0;
     z-index: 1000;
-    padding: 15px 0;
+    padding: 14px 0;
     backdrop-filter: blur(10px);
 }
 
@@ -51,31 +53,74 @@ a {
     align-items: center;
 }
 
-.logo {
-    font-size: 1.3rem;
-    font-weight: 800;
-    letter-spacing: 1px;
+/* Sol Üst Şekilli Kırmızı Logo ve Net Türk Bayrağı */
+.logo-fancy {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, rgba(227, 10, 23, 0.22) 0%, rgba(158, 6, 15, 0.08) 100%);
+    border: 1px solid var(--primary-red);
+    border-radius: 10px;
+    box-shadow: 0 0 18px rgba(227, 10, 23, 0.25);
 }
 
-.logo .infinity {
-    background-color: var(--primary-red);
+.logo-fancy:hover {
+    box-shadow: 0 0 25px var(--glow-red);
+    transform: translateY(-1px);
+}
+
+.logo-flag-box {
+    width: 48px;
+    height: 34px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #E30A17;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 3px 10px rgba(227, 10, 23, 0.45);
+    flex-shrink: 0;
+}
+
+.logo-flag-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.logo-text-group {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.logo-main {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 2px;
     color: #fff;
-    padding: 4px 10px;
-    border-radius: 5px;
-    font-size: 0.95rem;
+    text-shadow: 0 0 10px rgba(227, 10, 23, 0.6);
+}
+
+.logo-sub {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #ff999f;
 }
 
 .nav-links {
     display: flex;
-    gap: 25px;
+    gap: 24px;
 }
 
 .nav-links a {
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     color: var(--text-muted);
     position: relative;
 }
@@ -131,7 +176,7 @@ a {
     font-size: 0.8rem;
     font-weight: 800;
     letter-spacing: 1.5px;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
 }
 
 .page-header h1 {
@@ -142,31 +187,32 @@ a {
 
 .page-header p {
     color: var(--text-muted);
-    max-width: 650px;
+    max-width: 680px;
     margin: 0 auto;
 }
 
 /* Kanallar Bölümü */
-.channels-wrapper {
+.channels-section {
     padding: 60px 0 80px;
 }
 
 .category-block {
-    margin-bottom: 55px;
+    margin-bottom: 65px;
 }
 
 .category-header {
-    margin-bottom: 22px;
-    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 28px;
     padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .category-header h2 {
-    font-size: 1.5rem;
+    font-size: 1.65rem;
     font-weight: 800;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    margin-bottom: 6px;
 }
 
 .category-header h2 i {
@@ -175,24 +221,22 @@ a {
 
 .category-header p {
     color: var(--text-muted);
-    font-size: 0.9rem;
-    margin-top: 4px;
+    font-size: 0.92rem;
 }
 
-/* Metin & Rol & Eğlence Kartları */
 .channel-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 20px;
 }
 
 .channel-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-left: 4px solid var(--primary-red);
-    border-radius: 8px;
-    padding: 20px;
-    transition: all 0.25s ease;
+    border-radius: 10px;
+    padding: 22px;
+    transition: all 0.3s ease;
 }
 
 .channel-card:hover {
@@ -201,17 +245,28 @@ a {
     box-shadow: 0 8px 25px rgba(227, 10, 23, 0.15);
 }
 
+.highlight-card {
+    background: linear-gradient(145deg, #1e1315 0%, var(--bg-card) 100%);
+}
+
 .ch-name {
-    display: block;
-    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
     font-size: 1.05rem;
     color: #fff;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+.ch-name i {
+    color: var(--primary-red);
 }
 
 .channel-card p {
     color: var(--text-muted);
-    font-size: 0.88rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
 }
 
 /* Sesli Sohbet Özel Oda Kartı */
@@ -288,37 +343,38 @@ a {
     color: #fff;
 }
 
-/* Oyuncu Bul Hapları (Pills) */
+/* Oyuncu Bul Grid */
 .games-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 15px;
 }
 
 .game-pill {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    padding: 14px 18px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 0.92rem;
+    padding: 15px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.95rem;
     display: flex;
     align-items: center;
     gap: 10px;
-    transition: all 0.25s ease;
+    transition: all 0.3s ease;
 }
 
 .game-pill i {
     color: var(--primary-red);
+    font-size: 1.1rem;
 }
 
 .game-pill:hover {
     border-color: var(--primary-red);
-    background-color: #221214;
-    transform: translateY(-2px);
+    background-color: #221113;
+    transform: translateY(-3px);
 }
 
-/* Footer */
+/* Alt Bilgi (Footer) */
 .footer {
     background-color: #09090b;
     border-top: 2px solid var(--primary-red);
@@ -392,8 +448,12 @@ a {
     font-size: 0.85rem;
 }
 
+/* Mobil Uyumluluk */
 @media (max-width: 768px) {
     .nav-links {
         display: none;
+    }
+    .page-header h1 {
+        font-size: 2.1rem;
     }
 }
