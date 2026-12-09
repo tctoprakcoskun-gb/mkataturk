@@ -1,13 +1,13 @@
-/* Kurallar & Bilgi Sayfası Özel Stilleri */
+/* Temel Ayarlar ve Renk Değişkenleri */
 :root {
-    --primary-red: #E30A17;
-    --dark-red: #9e060f;
-    --glow-red: rgba(227, 10, 23, 0.4);
-    --bg-dark: #0f0f11;
-    --bg-card: #18181c;
-    --text-main: #f5f5f7;
-    --text-muted: #a1a1aa;
-    --border-color: #2c2c35;
+    --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
+    --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
+    --glow-red: rgba(227, 10, 23, 0.45);
+    --bg-dark: #0f0f11;          /* Ana Arka Plan */
+    --bg-card: #18181c;          /* Kart Arka Planı */
+    --text-main: #f5f5f7;        /* Ana Metin */
+    --text-muted: #a1a1aa;       /* İkincil Metin */
+    --border-color: #2c2c35;     /* İnce Çizgiler */
 }
 
 * {
@@ -21,6 +21,7 @@ body {
     background-color: var(--bg-dark);
     color: var(--text-main);
     line-height: 1.6;
+    overflow-x: hidden;
 }
 
 .container {
@@ -42,7 +43,7 @@ a {
     position: sticky;
     top: 0;
     z-index: 1000;
-    padding: 15px 0;
+    padding: 14px 0;
     backdrop-filter: blur(10px);
 }
 
@@ -52,30 +53,74 @@ a {
     align-items: center;
 }
 
-.logo {
-    font-size: 1.3rem;
-    font-weight: 800;
+/* Sol Üst Şekilli Kırmızı Logo ve Net Türk Bayrağı */
+.logo-fancy {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, rgba(227, 10, 23, 0.22) 0%, rgba(158, 6, 15, 0.08) 100%);
+    border: 1px solid var(--primary-red);
+    border-radius: 10px;
+    box-shadow: 0 0 18px rgba(227, 10, 23, 0.25);
 }
 
-.logo .infinity {
-    background-color: var(--primary-red);
+.logo-fancy:hover {
+    box-shadow: 0 0 25px var(--glow-red);
+    transform: translateY(-1px);
+}
+
+.logo-flag-box {
+    width: 48px;
+    height: 34px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #E30A17;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 3px 10px rgba(227, 10, 23, 0.45);
+    flex-shrink: 0;
+}
+
+.logo-flag-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.logo-text-group {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.logo-main {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 2px;
     color: #fff;
-    padding: 4px 10px;
-    border-radius: 5px;
-    font-size: 0.95rem;
+    text-shadow: 0 0 10px rgba(227, 10, 23, 0.6);
+}
+
+.logo-sub {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #ff999f;
 }
 
 .nav-links {
     display: flex;
-    gap: 22px;
+    gap: 24px;
 }
 
 .nav-links a {
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     color: var(--text-muted);
     position: relative;
 }
@@ -131,7 +176,7 @@ a {
     font-size: 0.8rem;
     font-weight: 800;
     letter-spacing: 1.5px;
-    margin-bottom: 15px;
+    margin-bottom: 20px;
 }
 
 .page-header h1 {
@@ -142,79 +187,81 @@ a {
 
 .page-header p {
     color: var(--text-muted);
-    max-width: 650px;
+    max-width: 680px;
     margin: 0 auto;
 }
 
-/* Ana İçerik */
+/* Kurallar Bölümü */
 .rules-section {
-    padding: 50px 0 80px;
+    padding: 60px 0 80px;
 }
 
-.section-block {
-    margin-bottom: 60px;
+.info-block {
+    margin-bottom: 65px;
 }
 
-.block-title {
+.block-header {
+    margin-bottom: 28px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.block-header h2 {
+    font-size: 1.65rem;
+    font-weight: 800;
     display: flex;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 25px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--border-color);
+    gap: 12px;
+    margin-bottom: 6px;
 }
 
-.block-title i {
+.block-header h2 i {
     color: var(--primary-red);
-    font-size: 1.6rem;
 }
 
-.block-title h2 {
-    font-size: 1.7rem;
-    font-weight: 800;
+.block-header p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
 }
 
 /* Kayıt Adımları */
 .steps-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 22px;
 }
 
 .step-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 25px;
-    position: relative;
+    border-top: 3px solid var(--primary-red);
+    border-radius: 12px;
+    padding: 26px;
 }
 
-.step-number {
-    width: 36px;
-    height: 36px;
-    background-color: var(--primary-red);
-    color: #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.step-num {
+    display: inline-block;
+    background-color: rgba(227, 10, 23, 0.18);
+    color: var(--primary-red);
     font-weight: 800;
-    margin-bottom: 15px;
+    font-size: 0.9rem;
+    padding: 4px 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
 }
 
 .step-card h3 {
-    font-size: 1.1rem;
-    margin-bottom: 8px;
+    font-size: 1.15rem;
+    margin-bottom: 10px;
 }
 
 .step-card p {
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.92rem;
 }
 
-.channel-tag {
-    color: var(--primary-red);
-    font-weight: 700;
+.step-card strong {
+    color: #fff;
 }
 
 /* Kurallar Listesi */
@@ -228,109 +275,73 @@ a {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-left: 4px solid var(--primary-red);
-    border-radius: 8px;
-    padding: 20px 25px;
+    border-radius: 10px;
+    padding: 22px 25px;
     display: flex;
     align-items: flex-start;
     gap: 18px;
-    transition: 0.3s;
 }
 
-.rule-item:hover {
-    border-color: var(--primary-red);
-    background-color: #1f181a;
-}
-
-.rule-num {
-    font-size: 1.3rem;
-    font-weight: 800;
+.rule-item i {
     color: var(--primary-red);
-    min-width: 35px;
+    font-size: 1.4rem;
+    margin-top: 3px;
+    flex-shrink: 0;
 }
 
-.rule-text h3 {
+.rule-item h4 {
     font-size: 1.1rem;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
+    color: #fff;
 }
 
-.rule-text p {
+.rule-item p {
     color: var(--text-muted);
-    font-size: 0.92rem;
+    font-size: 0.93rem;
 }
 
-/* Bilgilendirme Kanalları Grid */
-.info-grid {
+/* Bilgilendirme Kartları */
+.perks-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 20px;
 }
 
-.info-card {
+.perk-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 24px;
-    transition: 0.3s;
+    transition: all 0.3s ease;
 }
 
-.info-card:hover {
+.perk-card:hover {
     border-color: var(--primary-red);
     transform: translateY(-4px);
 }
 
-.info-card h3 {
-    font-size: 1.1rem;
+.perk-card h3 {
+    font-size: 1.15rem;
     margin-bottom: 10px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
-.info-card h3 i {
+.perk-card h3 i {
     color: var(--primary-red);
 }
 
-.info-card p {
+.perk-card p {
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.91rem;
 }
 
-/* Uyarı Kutusu */
-.warning-box {
-    background-color: rgba(227, 10, 23, 0.1);
-    border: 1px solid var(--primary-red);
-    border-radius: 10px;
-    padding: 25px;
-    margin-top: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.warning-box p {
-    font-size: 0.95rem;
+.perk-card strong {
     color: #ffccd0;
-    max-width: 750px;
 }
 
-.btn-primary {
-    background-color: var(--primary-red);
-    color: #fff;
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.btn-primary:hover {
-    background-color: var(--dark-red);
-}
-
-/* Footer */
+/* Alt Bilgi (Footer) */
 .footer {
     background-color: #09090b;
     border-top: 2px solid var(--primary-red);
@@ -392,6 +403,10 @@ a {
     margin-top: 15px;
 }
 
+.btn-discord-footer:hover {
+    background-color: var(--dark-red);
+}
+
 .footer-bottom {
     border-top: 1px solid var(--border-color);
     text-align: center;
@@ -400,6 +415,7 @@ a {
     font-size: 0.85rem;
 }
 
+/* Mobil Uyumluluk */
 @media (max-width: 768px) {
     .nav-links {
         display: none;
