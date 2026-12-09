@@ -1,12 +1,13 @@
+/* Temel Ayarlar ve Renk Değişkenleri */
 :root {
-    --primary-red: #E30A17;
-    --dark-red: #9e060f;
-    --glow-red: rgba(227, 10, 23, 0.4);
-    --bg-dark: #0f0f11;
-    --bg-card: #18181c;
-    --text-main: #f5f5f7;
-    --text-muted: #a1a1aa;
-    --border-color: #2c2c35;
+    --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
+    --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
+    --glow-red: rgba(227, 10, 23, 0.45);
+    --bg-dark: #0f0f11;          /* Ana Arka Plan */
+    --bg-card: #18181c;          /* Kart Arka Planı */
+    --text-main: #f5f5f7;        /* Ana Metin */
+    --text-muted: #a1a1aa;       /* İkincil Metin */
+    --border-color: #2c2c35;     /* İnce Çizgiler */
 }
 
 * {
@@ -35,13 +36,14 @@ a {
     transition: all 0.3s ease;
 }
 
+/* Üst Menü (Navbar) */
 .navbar {
     background-color: rgba(15, 15, 17, 0.95);
     border-bottom: 2px solid var(--primary-red);
     position: sticky;
     top: 0;
     z-index: 1000;
-    padding: 15px 0;
+    padding: 14px 0;
     backdrop-filter: blur(10px);
 }
 
@@ -51,31 +53,66 @@ a {
     align-items: center;
 }
 
-.logo {
-    font-size: 1.3rem;
-    font-weight: 800;
-    letter-spacing: 1px;
+/* Sol Üst Şekilli Kırmızı Logo */
+.logo-fancy {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, rgba(227, 10, 23, 0.22) 0%, rgba(158, 6, 15, 0.08) 100%);
+    border: 1px solid var(--primary-red);
+    border-radius: 10px;
+    box-shadow: 0 0 18px rgba(227, 10, 23, 0.25);
 }
 
-.logo .infinity {
-    background-color: var(--primary-red);
+.logo-fancy:hover {
+    box-shadow: 0 0 25px var(--glow-red);
+    transform: translateY(-1px);
+}
+
+.logo-star {
+    background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
     color: #fff;
-    padding: 4px 10px;
-    border-radius: 5px;
-    font-size: 0.95rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 3px 10px rgba(227, 10, 23, 0.4);
+}
+
+.logo-text-group {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.logo-main {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(227, 10, 23, 0.6);
+}
+
+.logo-sub {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #ff999f;
 }
 
 .nav-links {
     display: flex;
-    gap: 25px;
+    gap: 24px;
 }
 
 .nav-links a {
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     color: var(--text-muted);
     position: relative;
 }
@@ -113,9 +150,10 @@ a {
     box-shadow: 0 0 15px var(--glow-red);
 }
 
+/* Hero (Karşılama) Bölümü - İki Sütunlu Yapı */
 .hero {
     position: relative;
-    padding: 90px 0;
+    padding: 80px 0;
     background: radial-gradient(circle at top right, #3a0408, var(--bg-dark) 70%);
     border-bottom: 1px solid var(--border-color);
 }
@@ -129,7 +167,7 @@ a {
 
 .hero-content {
     flex: 1;
-    max-width: 650px;
+    max-width: 630px;
     text-align: left;
     position: relative;
     z-index: 2;
@@ -218,22 +256,103 @@ a {
     background-color: #221416;
 }
 
-.hero-image {
+/* Sağ Sütun: Atatürk Fotoğrafı, Şekilli Tabelalar ve Tanıtım */
+.hero-right-column {
     flex: 0 0 380px;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.hero-image {
+    width: 100%;
+    max-width: 340px;
 }
 
 .hero-image img {
     width: 100%;
-    max-width: 380px;
     height: auto;
     border-radius: 16px;
     border: 2px solid var(--primary-red);
     box-shadow: 0 15px 40px rgba(227, 10, 23, 0.35);
     object-fit: cover;
+    display: block;
 }
 
+/* Şekilli İsim ve Tarih Tabelaları */
+.nameplate-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -18px; /* Fotoğrafın alt kenarıyla şık birleşim */
+    position: relative;
+    z-index: 5;
+    width: 100%;
+}
+
+.nameplate-main {
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 0.96rem;
+    letter-spacing: 1.5px;
+    color: #fff;
+    background: linear-gradient(135deg, #2b0609 0%, #141418 50%, #2b0609 100%);
+    border: 2px solid var(--primary-red);
+    border-radius: 8px;
+    padding: 10px 18px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(227, 10, 23, 0.45);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.plate-ornament {
+    color: var(--primary-red);
+    font-size: 0.85rem;
+}
+
+.nameplate-date {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 2.5px;
+    color: #ffccd0;
+    background: linear-gradient(90deg, var(--dark-red), var(--primary-red), var(--dark-red));
+    border: 1px solid #ff4d58;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 4px 18px;
+    box-shadow: 0 6px 18px rgba(227, 10, 23, 0.35);
+    display: inline-flex;
+    align-items: center;
+}
+
+.infinity-symbol {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-left: 1px;
+    color: #fff;
+}
+
+/* Fotoğraf Altı Kısa Tanıtım Yazısı */
+.ataturk-bio-snippet {
+    margin-top: 14px;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    background-color: rgba(24, 24, 28, 0.75);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px 16px;
+    max-width: 350px;
+}
+
+/* Kategoriler Vitrini */
 .categories {
     padding: 80px 0;
 }
@@ -313,6 +432,7 @@ a {
     gap: 10px;
 }
 
+/* Alt Bilgi (Footer) */
 .footer {
     background-color: #09090b;
     border-top: 2px solid var(--primary-red);
@@ -386,6 +506,7 @@ a {
     font-size: 0.85rem;
 }
 
+/* Mobil Uyumluluk */
 @media (max-width: 900px) {
     .hero-grid {
         flex-direction: column;
@@ -397,9 +518,10 @@ a {
     .hero-buttons {
         justify-content: center;
     }
-    .hero-image {
+    .hero-right-column {
         flex: auto;
-        max-width: 300px;
+        width: 100%;
+        max-width: 340px;
     }
 }
 
