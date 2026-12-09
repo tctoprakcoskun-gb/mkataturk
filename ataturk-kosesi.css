@@ -2,7 +2,7 @@
 :root {
     --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
     --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
-    --glow-red: rgba(227, 10, 23, 0.4);
+    --glow-red: rgba(227, 10, 23, 0.45);
     --bg-dark: #0f0f11;          /* Ana Arka Plan */
     --bg-card: #18181c;          /* Kart Arka Planı */
     --text-main: #f5f5f7;        /* Ana Metin */
@@ -43,7 +43,7 @@ a {
     position: sticky;
     top: 0;
     z-index: 1000;
-    padding: 15px 0;
+    padding: 14px 0;
     backdrop-filter: blur(10px);
 }
 
@@ -53,31 +53,74 @@ a {
     align-items: center;
 }
 
-.logo {
-    font-size: 1.3rem;
-    font-weight: 800;
-    letter-spacing: 1px;
+/* Sol Üst Şekilli Kırmızı Logo ve Net Türk Bayrağı */
+.logo-fancy {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, rgba(227, 10, 23, 0.22) 0%, rgba(158, 6, 15, 0.08) 100%);
+    border: 1px solid var(--primary-red);
+    border-radius: 10px;
+    box-shadow: 0 0 18px rgba(227, 10, 23, 0.25);
 }
 
-.logo .infinity {
-    background-color: var(--primary-red);
+.logo-fancy:hover {
+    box-shadow: 0 0 25px var(--glow-red);
+    transform: translateY(-1px);
+}
+
+.logo-flag-box {
+    width: 48px;
+    height: 34px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #E30A17;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 3px 10px rgba(227, 10, 23, 0.45);
+    flex-shrink: 0;
+}
+
+.logo-flag-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.logo-text-group {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.logo-main {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 2px;
     color: #fff;
-    padding: 4px 10px;
-    border-radius: 5px;
-    font-size: 0.95rem;
+    text-shadow: 0 0 10px rgba(227, 10, 23, 0.6);
+}
+
+.logo-sub {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #ff999f;
 }
 
 .nav-links {
     display: flex;
-    gap: 25px;
+    gap: 24px;
 }
 
 .nav-links a {
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
     color: var(--text-muted);
     position: relative;
 }
@@ -115,22 +158,12 @@ a {
     box-shadow: 0 0 15px var(--glow-red);
 }
 
-.btn-primary {
-    background-color: var(--primary-red);
-    color: #fff;
-    padding: 14px 30px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 1rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 4px 20px var(--glow-red);
-}
-
-.btn-primary:hover {
-    background-color: var(--dark-red);
-    transform: translateY(-2px);
+/* Sayfa Başlığı */
+.page-header {
+    padding: 60px 0;
+    background: linear-gradient(180deg, #2b0306 0%, var(--bg-dark) 100%);
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .badge {
@@ -144,17 +177,6 @@ a {
     font-weight: 800;
     letter-spacing: 1.5px;
     margin-bottom: 20px;
-}
-
-/* =========================================
-   ATATÜRK KÖŞESİ STİLLERİ
-   ========================================= */
-
-.page-header {
-    padding: 60px 0;
-    background: linear-gradient(180deg, #2b0306 0%, var(--bg-dark) 100%);
-    text-align: center;
-    border-bottom: 1px solid var(--border-color);
 }
 
 .page-header h1 {
@@ -374,6 +396,24 @@ a {
 
 .channel-cta strong {
     color: #fff;
+}
+
+.btn-primary {
+    background-color: var(--primary-red);
+    color: #fff;
+    padding: 14px 30px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 4px 20px var(--glow-red);
+}
+
+.btn-primary:hover {
+    background-color: var(--dark-red);
+    transform: translateY(-2px);
 }
 
 /* Alt Bilgi (Footer) */
