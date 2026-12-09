@@ -1,4 +1,3 @@
-/* Kanallar & Oyunlar Sayfası Özel Stilleri */
 :root {
     --primary-red: #E30A17;
     --dark-red: #9e060f;
@@ -35,7 +34,7 @@ a {
     transition: all 0.3s ease;
 }
 
-/* Üst Menü (Navbar) */
+/* Navbar */
 .navbar {
     background-color: rgba(15, 15, 17, 0.95);
     border-bottom: 2px solid var(--primary-red);
@@ -55,6 +54,7 @@ a {
 .logo {
     font-size: 1.3rem;
     font-weight: 800;
+    letter-spacing: 1px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -70,12 +70,12 @@ a {
 
 .nav-links {
     display: flex;
-    gap: 22px;
+    gap: 25px;
 }
 
 .nav-links a {
     font-weight: 600;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     color: var(--text-muted);
     position: relative;
 }
@@ -146,59 +146,53 @@ a {
     margin: 0 auto;
 }
 
-/* Kategori Bölümleri */
-.channels-section {
-    padding: 50px 0 80px;
+/* Kanallar Bölümü */
+.channels-wrapper {
+    padding: 60px 0 80px;
 }
 
 .category-block {
-    margin-bottom: 60px;
+    margin-bottom: 55px;
 }
 
 .category-header {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 25px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border-color);
     padding-bottom: 12px;
-    border-bottom: 2px solid var(--border-color);
-}
-
-.category-header i {
-    font-size: 1.6rem;
-    color: var(--primary-red);
 }
 
 .category-header h2 {
-    font-size: 1.7rem;
+    font-size: 1.5rem;
     font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
+.category-header h2 i {
+    color: var(--primary-red);
+}
+
+.category-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+}
+
+/* Metin & Rol & Eğlence Kartları */
 .channel-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
 }
 
 .channel-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 22px;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-}
-
-.channel-card::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    width: 4px;
-    background-color: var(--primary-red);
-    opacity: 0.7;
+    border-left: 4px solid var(--primary-red);
+    border-radius: 8px;
+    padding: 20px;
+    transition: all 0.25s ease;
 }
 
 .channel-card:hover {
@@ -207,19 +201,12 @@ a {
     box-shadow: 0 8px 25px rgba(227, 10, 23, 0.15);
 }
 
-.channel-name {
+.ch-name {
+    display: block;
     font-weight: 700;
     font-size: 1.05rem;
     color: #fff;
     margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.channel-name span.hash {
-    color: var(--primary-red);
-    font-weight: 800;
 }
 
 .channel-card p {
@@ -227,71 +214,108 @@ a {
     font-size: 0.88rem;
 }
 
-/* Oyun Kartları Özel Grid */
-.games-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 16px;
+/* Sesli Sohbet Özel Oda Kartı */
+.voice-featured-card {
+    background: linear-gradient(135deg, #220b0d 0%, var(--bg-card) 100%);
+    border: 1px solid var(--primary-red);
+    border-left: 5px solid var(--primary-red);
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(227, 10, 23, 0.15);
 }
 
-.game-item {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 16px 18px;
+.voice-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(227, 10, 23, 0.2);
+    color: var(--primary-red);
+    border: 1px solid var(--primary-red);
+    padding: 5px 14px;
+    border-radius: 50px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.voice-info h3 {
+    font-size: 1.4rem;
+    color: #fff;
+    margin-bottom: 12px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+}
+
+.voice-info h3 i {
+    color: var(--primary-red);
+}
+
+.voice-info > p {
+    color: #e4e4e7;
+    font-size: 0.96rem;
+    margin-bottom: 20px;
+    max-width: 850px;
+}
+
+.voice-info strong {
+    color: #ffccd0;
+}
+
+.voice-features {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+}
+
+.voice-features li {
+    background-color: rgba(15, 15, 17, 0.7);
+    border: 1px solid var(--border-color);
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.voice-features li i {
+    color: var(--primary-red);
+    margin-right: 8px;
+}
+
+.voice-features li strong {
+    color: #fff;
+}
+
+/* Oyuncu Bul Hapları (Pills) */
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.game-pill {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 14px 18px;
+    border-radius: 8px;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     transition: all 0.25s ease;
 }
 
-.game-item i {
+.game-pill i {
     color: var(--primary-red);
-    font-size: 1.15rem;
 }
 
-.game-item:hover {
-    background-color: #241214;
+.game-pill:hover {
     border-color: var(--primary-red);
-    transform: translateX(4px);
-}
-
-/* Katılım Çağrısı */
-.cta-banner {
-    background: linear-gradient(135deg, #2e0408, var(--bg-card));
-    border: 1px solid var(--primary-red);
-    border-radius: 12px;
-    padding: 35px;
-    text-align: center;
-    margin-top: 30px;
-}
-
-.cta-banner h3 {
-    font-size: 1.5rem;
-    margin-bottom: 10px;
-}
-
-.cta-banner p {
-    color: var(--text-muted);
-    margin-bottom: 20px;
-}
-
-.btn-primary {
-    background-color: var(--primary-red);
-    color: #fff;
-    padding: 13px 28px;
-    border-radius: 8px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 4px 20px var(--glow-red);
-}
-
-.btn-primary:hover {
-    background-color: var(--dark-red);
+    background-color: #221214;
+    transform: translateY(-2px);
 }
 
 /* Footer */
@@ -356,6 +380,10 @@ a {
     margin-top: 15px;
 }
 
+.btn-discord-footer:hover {
+    background-color: var(--dark-red);
+}
+
 .footer-bottom {
     border-top: 1px solid var(--border-color);
     text-align: center;
@@ -367,8 +395,5 @@ a {
 @media (max-width: 768px) {
     .nav-links {
         display: none;
-    }
-    .page-header h1 {
-        font-size: 2.1rem;
     }
 }
