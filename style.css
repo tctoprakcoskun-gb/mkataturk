@@ -384,9 +384,9 @@ a {
     border-bottom-right-radius: 6px;
 }
 
-/* Altındaki Dengeli Parlaklıkta ve Net Okunaklı Tarih Etiketi */
+/* Altındaki 2px Aralıkla Yakınlaştırılmış, Dengeli Parlaklıkta Tarih Etiketi */
 .ornate-dateplate {
-    margin-top: 16px;
+    margin-top: 2px;
     background: linear-gradient(135deg, #c20813 0%, #e30a17 50%, #c20813 100%);
     border: 1.5px solid var(--gold-accent);
     border-radius: 12px;
