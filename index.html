@@ -5,16 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MKA | Mustafa Kemal Atatürk Discord Sunucusu</title>
     <link rel="icon" type="image/png" href="logo.png">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Modern ve Şekilli Fontlar -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@400;600;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+    <!-- FontAwesome İkon Kütüphanesi -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=2">
+    <!-- Bağlı CSS Dosyası -->
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
+    <!-- Üst Menü (Navbar) -->
     <header class="navbar">
         <div class="container nav-container">
-            <a href="index.html" class="logo">
-                <span class="infinity">1881 - 193∞</span> MKA SUNUCUSU
+            <a href="index.html" class="logo-fancy">
+                <span class="logo-star"><i class="fa-solid fa-star-and-crescent"></i></span>
+                <div class="logo-text-group">
+                    <span class="logo-main">MKA</span>
+                    <span class="logo-sub">DİSCORD SUNUCUSU</span>
+                </div>
             </a>
             <nav class="nav-links">
                 <a href="index.html" class="active">Ana Sayfa</a>
@@ -29,8 +37,10 @@
         </div>
     </header>
 
+    <!-- Karşılama Alanı (Hero Section - Sağda Atatürk Görselli ve Tabelalı) -->
     <section class="hero">
         <div class="container hero-grid">
+            <!-- Sol Taraf: Yazılar ve Butonlar -->
             <div class="hero-content">
                 <div class="badge">RESMİ TOPLULUK PORTALI</div>
                 <h1>Fikirler Ölmez, İzindeyiz!</h1>
@@ -48,12 +58,34 @@
                 </div>
             </div>
 
-            <div class="hero-image">
-                <img src="atatürk3.png" alt="Mustafa Kemal Atatürk">
+            <!-- Sağ Taraf: Atatürk Resmi, Tabelalar ve Tanıtım Yazısı -->
+            <div class="hero-right-column">
+                <div class="hero-image">
+                    <img src="ataturk.png" alt="Mustafa Kemal Atatürk">
+                </div>
+
+                <!-- Şekilli İsim Tabelası -->
+                <div class="nameplate-wrapper">
+                    <div class="nameplate-main">
+                        <span class="plate-ornament">❖</span>
+                        MUSTAFA KEMAL ATATÜRK
+                        <span class="plate-ornament">❖</span>
+                    </div>
+                    <!-- Bir Tık Küçük Tarih Tabelası (8 Sonsuzluk İşareti) -->
+                    <div class="nameplate-date">
+                        1881 - 193<span class="infinity-symbol">∞</span>
+                    </div>
+                </div>
+
+                <!-- Kısa Tanıtım Yazısı -->
+                <p class="ataturk-bio-snippet">
+                    Türkiye Cumhuriyeti'nin kurucusu, büyük devlet adamı ve başkomutan. İlke ve devrimleriyle çağdaş Türkiye'nin yolunu aydınlatan ebedi önderimiz.
+                </p>
             </div>
         </div>
     </section>
 
+    <!-- Sunucu Kategorileri Vitrini -->
     <section class="categories">
         <div class="container">
             <div class="section-title">
@@ -62,6 +94,7 @@
             </div>
 
             <div class="grid-cards">
+                <!-- Kart 1: Atatürk Köşesi -->
                 <div class="card">
                     <div class="card-icon"><i class="fa-solid fa-landmark"></i></div>
                     <h3>Atatürk Köşesi</h3>
@@ -69,13 +102,15 @@
                     <a href="ataturk-kosesi.html" class="card-link">Sayfaya Git <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
+                <!-- Kart 2: Sohbet & Topluluk -->
                 <div class="card">
                     <div class="card-icon"><i class="fa-solid fa-comments"></i></div>
-                    <h3>Aktif Sohbet & Etkinlik</h3>
-                    <p>Sohbet, İngilizce sohbet, şarkı öneri, geceye bir söz bırak, çekilişler ve seviye sistemi ile canlı bir topluluk.</p>
+                    <h3>Aktif Sohbet & Özel Odalar</h3>
+                    <p>Sohbet, kendi ses kanalını oluşturma sistemi, şarkı öneri, geceye bir söz bırak, çekilişler ve seviye sistemi.</p>
                     <a href="kanallar.html" class="card-link">Kanalları Gör <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
+                <!-- Kart 3: Eğlence & Mini Oyunlar -->
                 <div class="card">
                     <div class="card-icon"><i class="fa-solid fa-dice"></i></div>
                     <h3>Eğlence & Bot Oyunları</h3>
@@ -83,6 +118,7 @@
                     <a href="kanallar.html#eglence" class="card-link">Oyunları İncele <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
+                <!-- Kart 4: Oyuncu Bul -->
                 <div class="card">
                     <div class="card-icon"><i class="fa-solid fa-gamepad"></i></div>
                     <h3>Oyuncu Bul (14+ Oyun)</h3>
@@ -93,6 +129,7 @@
         </div>
     </section>
 
+    <!-- Alt Bilgi (Footer) -->
     <footer class="footer">
         <div class="container footer-content">
             <div class="footer-brand">
