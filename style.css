@@ -1,6 +1,7 @@
 /* Temel Ayarlar ve Renk Değişkenleri */
 :root {
     --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
+    --bright-red: #ff1e2b;       /* Parlak Vurgu Kırmızısı */
     --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
     --gold-accent: #f3c669;      /* Asil Altın Çerçeve Detayı */
     --glow-red: rgba(227, 10, 23, 0.45);
@@ -310,6 +311,7 @@ a {
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 20px rgba(227, 10, 23, 0.5);
     max-width: 380px;
     width: 100%;
+    z-index: 2;
 }
 
 /* İç İnce Çerçeve */
@@ -382,43 +384,46 @@ a {
     border-bottom-right-radius: 6px;
 }
 
-/* Altındaki Bir Tık Küçük Tarih Etiketi */
+/* Altındaki Hafif Aşağı Çekilmiş, Parlak ve Belirgin Tarih Etiketi */
 .ornate-dateplate {
-    margin-top: -2px;
-    background: linear-gradient(90deg, #7a040b, var(--primary-red), #7a040b);
+    margin-top: 8px;
+    background: linear-gradient(90deg, #b80712 0%, #ff1e2b 50%, #b80712 100%);
     border: 1.5px solid var(--gold-accent);
-    border-top: none;
-    border-radius: 0 0 14px 14px;
-    padding: 5px 22px;
+    border-radius: 12px;
+    padding: 7px 26px;
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    box-shadow: 0 6px 20px rgba(227, 10, 23, 0.45);
+    box-shadow: 0 6px 22px rgba(255, 30, 43, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    position: relative;
+    z-index: 1;
 }
 
 .date-wings {
-    color: var(--gold-accent);
-    font-size: 0.78rem;
+    color: #fff3c4;
+    font-size: 0.85rem;
+    text-shadow: 0 0 6px rgba(243, 198, 105, 0.8);
 }
 
 .date-text {
     font-family: 'Cinzel', serif;
-    font-weight: 800;
-    font-size: 0.88rem;
+    font-weight: 900;
+    font-size: 0.96rem;
     letter-spacing: 2.5px;
-    color: #fff;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
     display: inline-flex;
     align-items: center;
 }
 
 .infinity-eight {
     font-family: 'Montserrat', sans-serif;
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     font-weight: 800;
     line-height: 1;
-    margin-left: 1px;
-    color: #fff;
-    text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+    margin-left: 2px;
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 2px 5px rgba(0, 0, 0, 0.5);
 }
 
 /* Kategoriler Vitrini */
