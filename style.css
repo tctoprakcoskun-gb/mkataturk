@@ -384,46 +384,55 @@ a {
     border-bottom-right-radius: 6px;
 }
 
-/* Altındaki Aşağı İndirilmiş, Aydınlatılmış ve Canlı Tarih Etiketi */
+/* Altındaki Maksimum Aydınlatılmış ve Parlak Tarih Etiketi */
 .ornate-dateplate {
     margin-top: 16px;
-    background: linear-gradient(90deg, #e30a17 0%, #ff3b47 50%, #e30a17 100%);
-    border: 2px solid #ffe08a;
+    background: linear-gradient(90deg, #ff1a28 0%, #ff4d58 50%, #ff1a28 100%);
+    border: 2px solid #fff2b2;
     border-radius: 12px;
-    padding: 8px 28px;
+    padding: 9px 30px;
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    box-shadow: 0 8px 28px rgba(255, 59, 71, 0.75), 0 0 15px rgba(255, 224, 138, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    box-shadow: 
+        0 0 25px rgba(255, 59, 71, 0.95),
+        0 0 45px rgba(255, 26, 40, 0.6),
+        inset 0 2px 4px rgba(255, 255, 255, 0.75);
     position: relative;
     z-index: 3;
 }
 
 .date-wings {
-    color: #fff6d6;
-    font-size: 0.9rem;
-    text-shadow: 0 0 8px rgba(255, 246, 214, 0.9);
+    color: #ffffff;
+    font-size: 0.95rem;
+    text-shadow: 0 0 10px #ffffff, 0 0 18px #ffe08a;
 }
 
 .date-text {
     font-family: 'Cinzel', serif;
     font-weight: 900;
-    font-size: 1rem;
-    letter-spacing: 2.8px;
+    font-size: 1.05rem;
+    letter-spacing: 3px;
     color: #ffffff;
-    text-shadow: 0 0 10px rgba(255, 255, 255, 0.7), 0 2px 4px rgba(0, 0, 0, 0.45);
+    text-shadow: 
+        0 0 8px rgba(255, 255, 255, 0.95),
+        0 0 18px rgba(255, 255, 255, 0.75),
+        0 2px 3px rgba(0, 0, 0, 0.4);
     display: inline-flex;
     align-items: center;
 }
 
 .infinity-eight {
     font-family: 'Montserrat', sans-serif;
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     font-weight: 800;
     line-height: 1;
     margin-left: 2px;
     color: #ffffff;
-    text-shadow: 0 0 12px rgba(255, 255, 255, 0.95), 0 2px 4px rgba(0, 0, 0, 0.45);
+    text-shadow: 
+        0 0 10px #ffffff,
+        0 0 20px #ffffff,
+        0 2px 3px rgba(0, 0, 0, 0.4);
 }
 
 /* Kategoriler Vitrini */
