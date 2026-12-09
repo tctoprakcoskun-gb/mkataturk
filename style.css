@@ -384,55 +384,52 @@ a {
     border-bottom-right-radius: 6px;
 }
 
-/* Altındaki Maksimum Aydınlatılmış ve Parlak Tarih Etiketi */
+/* Altındaki Dengeli Parlaklıkta ve Net Okunaklı Tarih Etiketi */
 .ornate-dateplate {
     margin-top: 16px;
-    background: linear-gradient(90deg, #ff1a28 0%, #ff4d58 50%, #ff1a28 100%);
-    border: 2px solid #fff2b2;
+    background: linear-gradient(135deg, #c20813 0%, #e30a17 50%, #c20813 100%);
+    border: 1.5px solid var(--gold-accent);
     border-radius: 12px;
-    padding: 9px 30px;
+    padding: 8px 28px;
     display: inline-flex;
     align-items: center;
     gap: 12px;
     box-shadow: 
-        0 0 25px rgba(255, 59, 71, 0.95),
-        0 0 45px rgba(255, 26, 40, 0.6),
-        inset 0 2px 4px rgba(255, 255, 255, 0.75);
+        0 6px 20px rgba(227, 10, 23, 0.55),
+        0 0 12px rgba(243, 198, 105, 0.25);
     position: relative;
     z-index: 3;
 }
 
 .date-wings {
-    color: #ffffff;
-    font-size: 0.95rem;
-    text-shadow: 0 0 10px #ffffff, 0 0 18px #ffe08a;
+    color: var(--gold-accent);
+    font-size: 0.9rem;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .date-text {
     font-family: 'Cinzel', serif;
     font-weight: 900;
-    font-size: 1.05rem;
-    letter-spacing: 3px;
+    font-size: 1.02rem;
+    letter-spacing: 2.8px;
     color: #ffffff;
     text-shadow: 
-        0 0 8px rgba(255, 255, 255, 0.95),
-        0 0 18px rgba(255, 255, 255, 0.75),
-        0 2px 3px rgba(0, 0, 0, 0.4);
+        0 2px 4px rgba(0, 0, 0, 0.85),
+        0 0 6px rgba(255, 255, 255, 0.35);
     display: inline-flex;
     align-items: center;
 }
 
 .infinity-eight {
     font-family: 'Montserrat', sans-serif;
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     font-weight: 800;
     line-height: 1;
     margin-left: 2px;
     color: #ffffff;
     text-shadow: 
-        0 0 10px #ffffff,
-        0 0 20px #ffffff,
-        0 2px 3px rgba(0, 0, 0, 0.4);
+        0 2px 4px rgba(0, 0, 0, 0.85),
+        0 0 8px rgba(255, 255, 255, 0.45);
 }
 
 /* Kategoriler Vitrini */
