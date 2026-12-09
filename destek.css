@@ -1,0 +1,476 @@
+/* Temel Ayarlar ve Renk Değişkenleri */
+:root {
+    --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
+    --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
+    --glow-red: rgba(227, 10, 23, 0.5);
+    --gold-accent: #ffe08a;      /* Altın Motif Rengi */
+    --bg-dark: #0f0f11;          /* Ana Arka Plan */
+    --bg-card: #18181c;          /* Kart Arka Planı */
+    --text-main: #f5f5f7;        /* Ana Metin */
+    --text-muted: #a1a1aa;       /* İkincil Metin */
+    --border-color: #2c2c35;     /* İnce Çizgiler */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Montserrat', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+}
+
+/* Üst Menü (Navbar) */
+.navbar {
+    background-color: rgba(15, 15, 17, 0.95);
+    border-bottom: 2px solid var(--primary-red);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    padding: 14px 0;
+    backdrop-filter: blur(10px);
+}
+
+.nav-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Sol Üst Şekilli Kırmızı Logo ve Net Türk Bayrağı */
+.logo-fancy {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 14px;
+    background: linear-gradient(135deg, rgba(227, 10, 23, 0.22) 0%, rgba(158, 6, 15, 0.08) 100%);
+    border: 1px solid var(--primary-red);
+    border-radius: 10px;
+    box-shadow: 0 0 18px rgba(227, 10, 23, 0.25);
+}
+
+.logo-fancy:hover {
+    box-shadow: 0 0 25px var(--glow-red);
+    transform: translateY(-1px);
+}
+
+.logo-flag-box {
+    width: 48px;
+    height: 34px;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #E30A17;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 3px 10px rgba(227, 10, 23, 0.45);
+    flex-shrink: 0;
+}
+
+.logo-flag-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.logo-text-group {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.logo-main {
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(227, 10, 23, 0.6);
+}
+
+.logo-sub {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #ff999f;
+}
+
+.nav-links {
+    display: flex;
+    gap: 22px;
+}
+
+.nav-links a {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--text-muted);
+    position: relative;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: #fff;
+}
+
+.nav-links a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: var(--primary-red);
+    border-radius: 2px;
+}
+
+.btn-discord-nav {
+    background-color: var(--primary-red);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-discord-nav:hover {
+    background-color: var(--dark-red);
+    box-shadow: 0 0 15px var(--glow-red);
+}
+
+/* Destek Karşılama Alanı */
+.support-hero {
+    padding: 70px 0 90px;
+    background: radial-gradient(circle at center top, #3b0408 0%, var(--bg-dark) 75%);
+}
+
+/* Ana Sayfa İsim Tabelasından Esinlenen Süslü Çift Çerçeveli Vitrin */
+.ornate-showcase-card {
+    position: relative;
+    max-width: 920px;
+    margin: 0 auto 65px;
+    background: linear-gradient(145deg, #240508 0%, #14080a 50%, #240508 100%);
+    border: 2px solid var(--primary-red);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 
+        0 20px 55px rgba(227, 10, 23, 0.35),
+        inset 0 0 25px rgba(227, 10, 23, 0.2);
+}
+
+/* Köşe Altın Motifleri */
+.corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--gold-accent);
+    z-index: 3;
+}
+.c-tl { top: -5px; left: -5px; border-right: none; border-bottom: none; border-radius: 6px 0 0 0; }
+.c-tr { top: -5px; right: -5px; border-left: none; border-bottom: none; border-radius: 0 6px 0 0; }
+.c-bl { bottom: -5px; left: -5px; border-right: none; border-top: none; border-radius: 0 0 0 6px; }
+.c-br { bottom: -5px; right: -5px; border-left: none; border-top: none; border-radius: 0 0 6px 0; }
+
+/* İç Kesikli Altın Çerçeve */
+.showcase-inner {
+    border: 1px dashed rgba(255, 224, 138, 0.55);
+    border-radius: 12px;
+    padding: 50px 35px;
+    text-align: center;
+    background: radial-gradient(circle at center, rgba(227, 10, 23, 0.12) 0%, transparent 75%);
+}
+
+.ornate-top-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.wing {
+    color: var(--gold-accent);
+    font-size: 0.9rem;
+}
+
+.tag-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    color: var(--gold-accent);
+}
+
+.showcase-inner h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.4rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 24px;
+    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
+}
+
+/* Ana Davet Mesajı Kutusu */
+.main-invite-message {
+    background: linear-gradient(90deg, rgba(227, 10, 23, 0.15) 0%, rgba(227, 10, 23, 0.28) 50%, rgba(227, 10, 23, 0.15) 100%);
+    border-top: 1px solid rgba(255, 224, 138, 0.4);
+    border-bottom: 1px solid rgba(255, 224, 138, 0.4);
+    padding: 22px 30px;
+    margin: 0 auto 24px;
+    max-width: 760px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.main-invite-message p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.45;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.quote-icon {
+    color: var(--gold-accent);
+    font-size: 1.2rem;
+    opacity: 0.85;
+}
+
+.sub-invite-desc {
+    color: #d4d4d8;
+    font-size: 0.98rem;
+    max-width: 680px;
+    margin: 0 auto 36px;
+}
+
+/* Süslü ve Çekici "Sunucumuza Bekleriz" Butonu */
+.cta-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.btn-ornate-invite {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(90deg, #c90814 0%, #ff1e2c 50%, #c90814 100%);
+    border: 2px solid var(--gold-accent);
+    color: #fff;
+    padding: 18px 42px;
+    border-radius: 14px;
+    font-family: 'Cinzel', serif;
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    box-shadow: 
+        0 8px 30px rgba(227, 10, 23, 0.7),
+        inset 0 2px 4px rgba(255, 255, 255, 0.45);
+    animation: pulseGlow 2.4s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 8px 28px rgba(227, 10, 23, 0.65), inset 0 2px 4px rgba(255, 255, 255, 0.45);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 12px 42px rgba(255, 40, 55, 0.95), inset 0 2px 6px rgba(255, 255, 255, 0.65);
+        transform: scale(1.03);
+    }
+}
+
+.btn-ornate-invite:hover {
+    animation: none;
+    transform: translateY(-3px) scale(1.04);
+    background: linear-gradient(90deg, #e30a17 0%, #ff3b47 50%, #e30a17 100%);
+}
+
+.btn-ornate-invite i {
+    font-size: 1.5rem;
+}
+
+.btn-arrow {
+    color: var(--gold-accent);
+    font-size: 1.1rem;
+}
+
+.invite-code-hint {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.invite-code-hint strong {
+    color: var(--gold-accent);
+    letter-spacing: 0.5px;
+}
+
+/* Alt 3 Bilgi Kartı */
+.support-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.s-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-top: 3px solid var(--primary-red);
+    border-radius: 12px;
+    padding: 28px;
+    transition: all 0.3s ease;
+}
+
+.s-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary-red);
+    box-shadow: 0 10px 25px rgba(227, 10, 23, 0.15);
+}
+
+.s-icon {
+    width: 50px;
+    height: 50px;
+    background-color: rgba(227, 10, 23, 0.15);
+    color: var(--primary-red);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 16px;
+}
+
+.s-card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 10px;
+    color: #fff;
+}
+
+.s-card p {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+
+.s-card strong {
+    color: #ffccd0;
+}
+
+/* Alt Bilgi (Footer) */
+.footer {
+    background-color: #09090b;
+    border-top: 2px solid var(--primary-red);
+    padding-top: 60px;
+}
+
+.footer-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    padding-bottom: 40px;
+}
+
+.footer-brand h3 {
+    color: var(--primary-red);
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+}
+
+.footer-brand p,
+.footer-invite p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.footer-links h4,
+.footer-invite h4 {
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+}
+
+.footer-links ul {
+    list-style: none;
+}
+
+.footer-links li {
+    margin-bottom: 10px;
+}
+
+.footer-links a {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.footer-links a:hover {
+    color: var(--primary-red);
+}
+
+.btn-discord-footer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: var(--primary-red);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-top: 15px;
+}
+
+.btn-discord-footer:hover {
+    background-color: var(--dark-red);
+}
+
+.footer-bottom {
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    padding: 20px 0;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* Mobil Uyumluluk */
+@media (max-width: 768px) {
+    .nav-links {
+        display: none;
+    }
+    .showcase-inner {
+        padding: 35px 20px;
+    }
+    .showcase-inner h1 {
+        font-size: 1.75rem;
+    }
+    .main-invite-message p {
+        font-size: 1.15rem;
+    }
+    .btn-ornate-invite {
+        padding: 15px 26px;
+        font-size: 1.05rem;
+    }
+}
