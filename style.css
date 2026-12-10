@@ -4,13 +4,13 @@
     --bright-red: #ff2432;       /* Parlak Vurgu Kırmızısı */
     --dark-red: #9e060f;         /* Koyu Yakut Kırmızısı */
     --glow-red: rgba(227, 10, 23, 0.48);
-    --gold-accent: #ffe08a;      /* Altın Çerçeve Rengi */
+    --gold-accent: #ffe08a;      /* Altın Motif Vurgusu */
     --bg-black: #0a0a0c;         /* Derin Siyah Zemin */
     --bg-card: #141113;          /* Hafif Kırmızı Alt Tonlu Siyah Kart */
     --bg-card-hover: #1c1417;    /* Hover Durumunda Canlanan Koyu Kırmızı Kart */
     --text-main: #ffffff;        /* Net Beyaz Metin */
     --text-muted: #b4b4bd;       /* Okunaklı Açık Gri Metin */
-    --border-color: rgba(227, 10, 23, 0.28); /* İnce Kırmızı Çizgiler */
+    --border-color: rgba(227, 10, 23, 0.28);
 }
 
 * {
@@ -57,7 +57,6 @@ a {
     align-items: center;
 }
 
-/* Sol Üst Şekilli Kırmızı Logo ve Net Türk Bayrağı */
 .logo-fancy {
     display: flex;
     align-items: center;
@@ -164,7 +163,7 @@ a {
     box-shadow: 0 0 22px var(--glow-red);
 }
 
-/* Hero (Karşılama) Bölümü - Dengeli Canlı Siyah & Kırmızı Işık Geçişi */
+/* Hero (Karşılama) Bölümü */
 .hero {
     position: relative;
     padding: 80px 0;
@@ -229,7 +228,6 @@ a {
     text-shadow: 0 0 24px rgba(227, 10, 23, 0.45);
 }
 
-/* Düz, Canlı ve Okunaklı Söz Kutusu */
 .hero-quote {
     font-family: 'Montserrat', sans-serif;
     font-style: normal;
@@ -294,7 +292,6 @@ a {
     transform: translateY(-2px);
 }
 
-/* Sol Alt Hızlı Bilgi Şeridi */
 .hero-stats {
     display: flex;
     align-items: center;
@@ -331,30 +328,70 @@ a {
 }
 
 /* =========================================================
-   SAĞ TARAF: TAM ORİJİNAL ATATÜRK BÖLÜMÜ (BİREBİR AYNI)
+   SAĞ TARAF: ORİJİNAL ATATÜRK BÖLÜMÜ + HOVER BİYOGRAFİ PANELİ
    ========================================================= */
 .hero-right {
+    position: relative;
     flex: 0 0 380px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    cursor: pointer;
+    z-index: 10;
 }
 
 .hero-image {
+    position: relative;
     width: 100%;
     max-width: 360px;
     border-radius: 16px 16px 6px 6px;
     overflow: hidden;
     border: 2px solid var(--primary-red);
     box-shadow: 0 15px 40px rgba(227, 10, 23, 0.35);
+    transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.hero-right:hover .hero-image {
+    border-color: var(--bright-red);
+    box-shadow: 0 18px 50px rgba(227, 10, 23, 0.6);
 }
 
 .hero-image img {
     width: 100%;
     height: auto;
     display: block;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.hero-right:hover .hero-image img {
+    transform: scale(1.02);
+}
+
+/* Sağ Üstte Zarif "Tanımak için üzerine gelin" İpucu */
+.hover-cue {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(12, 10, 11, 0.82);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 224, 138, 0.5);
+    color: #ffe08a;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.hero-right:hover .hover-cue {
+    opacity: 0;
+    transform: translateY(-5px);
+}
+
+/* Orijinal Çift Çerçeveli Süslü İsim Tabelası */
 .ornate-nameplate {
     position: relative;
     width: 100%;
@@ -365,6 +402,7 @@ a {
     border-radius: 12px;
     padding: 5px;
     z-index: 2;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
 }
 
 .corner {
@@ -402,6 +440,7 @@ a {
     white-space: nowrap;
 }
 
+/* Orijinal 1881 - 193∞ Tarih Etiketi */
 .ornate-dateplate {
     margin-top: 6px;
     background: linear-gradient(90deg, #b80712 0%, #e30a17 50%, #b80712 100%);
@@ -411,6 +450,7 @@ a {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    box-shadow: 0 0 18px rgba(227, 10, 23, 0.55);
 }
 
 .date-wings {
@@ -426,6 +466,7 @@ a {
     color: #ffffff;
     display: inline-flex;
     align-items: center;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
 }
 
 .infinity-eight {
@@ -437,6 +478,119 @@ a {
     color: #ffffff;
     display: inline-block;
     transform: translateY(1px);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* =========================================================
+   SAĞ BOŞLUĞA DOĞRU YUMUŞAK ANİMASYONLA AÇILAN BİYOGRAFİ KARTI
+   ========================================================= */
+.ataturk-bio-drawer {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 18px);
+    width: 315px;
+    background: linear-gradient(155deg, rgba(24, 15, 18, 0.97) 0%, rgba(12, 10, 11, 0.98) 100%);
+    border: 1px solid var(--primary-red);
+    border-left: 4px solid var(--bright-red);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.85),
+        0 0 30px rgba(227, 10, 23, 0.3);
+    backdrop-filter: blur(14px);
+    
+    /* Başlangıçta gizli ve hafif sola/yukarı çekilmiş halde */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-50%) translateX(-18px) scaleY(0.92);
+    transform-origin: top left;
+    transition: 
+        opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0.4s ease;
+    pointer-events: none;
+    z-index: 20;
+}
+
+/* Sol kenardaki ince bağlantı oku */
+.ataturk-bio-drawer::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -9px;
+    transform: translateY(-50%) rotate(45deg);
+    width: 14px;
+    height: 14px;
+    background-color: #180f12;
+    border-left: 2px solid var(--bright-red);
+    border-bottom: 2px solid var(--bright-red);
+}
+
+/* Hover Durumunda Sağ Boşluğa Doğru Açılma */
+.hero-right:hover .ataturk-bio-drawer {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0) scaleY(1);
+    pointer-events: auto;
+}
+
+.bio-header {
+    border-bottom: 1px solid rgba(227, 10, 23, 0.3);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+}
+
+.bio-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--gold-accent);
+    background-color: rgba(227, 10, 23, 0.2);
+    border: 1px solid rgba(255, 224, 138, 0.4);
+    padding: 3px 10px;
+    border-radius: 50px;
+    margin-bottom: 8px;
+}
+
+.bio-header h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.5px;
+}
+
+.bio-body p {
+    font-size: 0.84rem;
+    color: #d4d4dc;
+    line-height: 1.6;
+    margin-bottom: 11px;
+    text-align: left;
+}
+
+.bio-body strong {
+    color: #fff;
+    font-weight: 700;
+}
+
+.bio-highlight {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: rgba(227, 10, 23, 0.14);
+    border-left: 3px solid var(--bright-red);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.8rem;
+    color: #ffccd0;
+    line-height: 1.5;
+    text-align: left;
+}
+
+.bio-highlight i {
+    color: var(--bright-red);
+    margin-right: 5px;
 }
 
 /* =========================================================
@@ -477,7 +631,6 @@ a {
     font-size: 1rem;
 }
 
-/* 2x2 Ferah Bento Kart Düzeni */
 .bento-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -638,7 +791,28 @@ a {
     font-size: 0.85rem;
 }
 
-/* Mobil Uyumluluk */
+/* Mobil ve Orta Ekran Uyumluluk */
+@media (max-width: 1580px) {
+    /* Ekran kenarı daraldığında sağ boşluk yetmezse kartın taşmaması için sol üst/iç kısma hizalanır */
+    .ataturk-bio-drawer {
+        left: auto;
+        right: calc(100% + 18px);
+        transform: translateY(-50%) translateX(18px) scaleY(0.92);
+        transform-origin: top right;
+    }
+    .ataturk-bio-drawer::before {
+        left: auto;
+        right: -9px;
+        border-left: none;
+        border-bottom: none;
+        border-right: 2px solid var(--bright-red);
+        border-top: 2px solid var(--bright-red);
+    }
+    .hero-right:hover .ataturk-bio-drawer {
+        transform: translateY(-50%) translateX(0) scaleY(1);
+    }
+}
+
 @media (max-width: 900px) {
     .hero-grid {
         flex-direction: column;
@@ -655,7 +829,20 @@ a {
     }
     .hero-right {
         flex: auto;
+        max-width: 320px;
+    }
+    .ataturk-bio-drawer {
+        position: static;
         width: 100%;
+        margin-top: 16px;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        pointer-events: auto;
+    }
+    .ataturk-bio-drawer::before,
+    .hover-cue {
+        display: none;
     }
     .bento-grid {
         grid-template-columns: 1fr;
