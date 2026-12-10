@@ -1,15 +1,15 @@
-/* Temel Ayarlar ve Renk Değişkenleri */
+/* Sadece Siyah & Kırmızı Minimalist Tema Değişkenleri */
 :root {
-    --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
-    --bright-red: #ff2a38;       /* Aydınlatılmış Parlak Kırmızı */
-    --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
-    --gold-accent: #f3c669;      /* Asil Altın Çerçeve Detayı */
-    --glow-red: rgba(227, 10, 23, 0.45);
-    --bg-dark: #0f0f11;          /* Ana Arka Plan */
-    --bg-card: #18181c;          /* Kart Arka Planı */
-    --text-main: #f5f5f7;        /* Ana Metin */
-    --text-muted: #a1a1aa;       /* İkincil Metin */
-    --border-color: #2c2c35;     /* İnce Çizgiler */
+    --red: #E30A17;
+    --red-dark: #99050e;
+    --red-subtle: rgba(227, 10, 23, 0.12);
+    --red-border: rgba(227, 10, 23, 0.38);
+    --black-bg: #08080a;
+    --black-surface: #111114;
+    --black-hover: #161213;
+    --text-white: #f4f4f6;
+    --text-gray: #9ca3af;
+    --border-dark: #222227;
 }
 
 * {
@@ -20,33 +20,33 @@
 
 body {
     font-family: 'Montserrat', sans-serif;
-    background-color: var(--bg-dark);
-    color: var(--text-main);
-    line-height: 1.6;
+    background-color: var(--black-bg);
+    color: var(--text-white);
+    line-height: 1.65;
     overflow-x: hidden;
 }
 
 .container {
-    width: 90%;
-    max-width: 1200px;
+    width: 92%;
+    max-width: 1240px;
     margin: 0 auto;
 }
 
 a {
     text-decoration: none;
     color: inherit;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
 }
 
 /* Üst Menü (Navbar) */
 .navbar {
-    background-color: rgba(15, 15, 17, 0.95);
-    border-bottom: 2px solid var(--primary-red);
+    background-color: rgba(8, 8, 10, 0.94);
+    border-bottom: 1px solid var(--red-border);
     position: sticky;
     top: 0;
     z-index: 1000;
-    padding: 14px 0;
-    backdrop-filter: blur(10px);
+    padding: 15px 0;
+    backdrop-filter: blur(12px);
 }
 
 .nav-container {
@@ -55,34 +55,26 @@ a {
     align-items: center;
 }
 
-/* Sol Üst Şekilli Kırmızı Logo ve Net Türk Bayrağı */
 .logo-fancy {
     display: flex;
     align-items: center;
     gap: 12px;
     padding: 6px 14px;
-    background: linear-gradient(135deg, rgba(227, 10, 23, 0.22) 0%, rgba(158, 6, 15, 0.08) 100%);
-    border: 1px solid var(--primary-red);
-    border-radius: 10px;
-    box-shadow: 0 0 18px rgba(227, 10, 23, 0.25);
+    background-color: var(--black-surface);
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
 }
 
 .logo-fancy:hover {
-    box-shadow: 0 0 25px var(--glow-red);
-    transform: translateY(-1px);
+    border-color: var(--red);
 }
 
 .logo-flag-box {
-    width: 48px;
-    height: 34px;
-    border-radius: 6px;
+    width: 46px;
+    height: 32px;
+    border-radius: 5px;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #E30A17;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 3px 10px rgba(227, 10, 23, 0.45);
+    background-color: var(--red);
     flex-shrink: 0;
 }
 
@@ -104,32 +96,31 @@ a {
     font-size: 1.25rem;
     font-weight: 800;
     letter-spacing: 2px;
-    color: #fff;
-    text-shadow: 0 0 10px rgba(227, 10, 23, 0.6);
+    color: var(--text-white);
 }
 
 .logo-sub {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 1.5px;
-    color: #ff999f;
+    color: var(--red);
 }
 
 .nav-links {
     display: flex;
-    gap: 24px;
+    gap: 26px;
 }
 
 .nav-links a {
     font-weight: 600;
-    font-size: 0.94rem;
-    color: var(--text-muted);
+    font-size: 0.92rem;
+    color: var(--text-gray);
     position: relative;
 }
 
 .nav-links a:hover,
 .nav-links a.active {
-    color: #fff;
+    color: var(--text-white);
 }
 
 .nav-links a.active::after {
@@ -138,13 +129,12 @@ a {
     bottom: -6px;
     left: 0;
     width: 100%;
-    height: 3px;
-    background-color: var(--primary-red);
-    border-radius: 2px;
+    height: 2px;
+    background-color: var(--red);
 }
 
 .btn-discord-nav {
-    background-color: var(--primary-red);
+    background-color: var(--red);
     color: #fff;
     padding: 10px 20px;
     border-radius: 6px;
@@ -156,368 +146,310 @@ a {
 }
 
 .btn-discord-nav:hover {
-    background-color: var(--dark-red);
-    box-shadow: 0 0 15px var(--glow-red);
+    background-color: var(--red-dark);
 }
 
-/* Hero (Karşılama) Bölümü - İki Sütunlu Yapı */
+/* Karşılama Alanı (Hero) */
 .hero {
-    position: relative;
-    padding: 80px 0;
-    background: radial-gradient(circle at top right, #3a0408, var(--bg-dark) 70%);
-    border-bottom: 1px solid var(--border-color);
+    padding: 85px 0 95px;
+    background: radial-gradient(circle at 82% 30%, rgba(227, 10, 23, 0.14) 0%, var(--black-bg) 55%);
+    border-bottom: 1px solid var(--border-dark);
 }
 
 .hero-grid {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 50px;
+    gap: 60px;
 }
 
 .hero-content {
     flex: 1;
-    max-width: 630px;
-    text-align: left;
-    position: relative;
-    z-index: 2;
+    max-width: 640px;
 }
 
 .badge {
     display: inline-block;
-    background-color: rgba(227, 10, 23, 0.15);
-    color: var(--primary-red);
-    border: 1px solid var(--primary-red);
-    padding: 6px 16px;
-    border-radius: 50px;
-    font-size: 0.8rem;
+    background-color: var(--red-subtle);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 0.76rem;
     font-weight: 800;
-    letter-spacing: 1.5px;
-    margin-bottom: 20px;
+    letter-spacing: 1.8px;
+    margin-bottom: 22px;
 }
 
 .hero h1 {
-    font-size: 3.1rem;
+    font-size: 3.4rem;
     font-weight: 800;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    line-height: 1.2;
+    line-height: 1.12;
+    letter-spacing: -0.5px;
+    margin-bottom: 24px;
+    color: var(--text-white);
 }
 
+.hero h1 span {
+    color: var(--red);
+}
+
+/* Düz, Net ve Göz Yormayan Söz Kutusu */
 .hero-quote {
     font-family: 'Montserrat', sans-serif;
-    font-style: italic;
-    font-size: 1.3rem;
-    color: #ffccd0;
-    margin-bottom: 20px;
-    padding: 15px;
-    border-left: 4px solid var(--primary-red);
-    background: rgba(255, 255, 255, 0.03);
+    font-style: normal;
+    font-weight: 500;
+    font-size: 1.08rem;
+    color: #e5e7eb;
+    margin-bottom: 22px;
+    padding: 16px 20px;
+    border-left: 3px solid var(--red);
+    background-color: var(--black-surface);
     border-radius: 0 8px 8px 0;
 }
 
 .hero-desc {
-    color: var(--text-muted);
-    font-size: 1.05rem;
-    margin-bottom: 35px;
+    color: var(--text-gray);
+    font-size: 1rem;
+    margin-bottom: 36px;
+    max-width: 580px;
 }
 
 .hero-buttons {
     display: flex;
-    justify-content: flex-start;
-    gap: 20px;
+    gap: 16px;
     flex-wrap: wrap;
 }
 
 .btn-primary {
-    background-color: var(--primary-red);
+    background-color: var(--red);
     color: #fff;
-    padding: 14px 30px;
+    padding: 14px 28px;
     border-radius: 8px;
     font-weight: 700;
-    font-size: 1rem;
-    display: flex;
+    font-size: 0.96rem;
+    display: inline-flex;
     align-items: center;
     gap: 10px;
-    box-shadow: 0 4px 20px var(--glow-red);
 }
 
 .btn-primary:hover {
-    background-color: var(--dark-red);
+    background-color: var(--red-dark);
     transform: translateY(-2px);
 }
 
 .btn-secondary {
-    background-color: var(--bg-card);
-    color: #fff;
-    border: 1px solid var(--border-color);
-    padding: 14px 30px;
+    background-color: var(--black-surface);
+    color: var(--text-white);
+    border: 1px solid var(--border-dark);
+    padding: 14px 28px;
     border-radius: 8px;
     font-weight: 600;
-    font-size: 1rem;
-    display: flex;
+    font-size: 0.96rem;
+    display: inline-flex;
     align-items: center;
     gap: 10px;
 }
 
 .btn-secondary:hover {
-    border-color: var(--primary-red);
-    background-color: #221416;
+    border-color: var(--red);
+    background-color: var(--black-hover);
 }
 
-/* Sağ Sütun: Atatürk Fotoğrafı ve Süslü İsim Etiketleri */
-.hero-right-column {
-    flex: 0 0 390px;
+/* Sağ Taraf: Minimalist Siyah & Kırmızı Atatürk Portresi ve İsim Alanı */
+.hero-right {
+    flex: 0 0 380px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.portrait-wrapper {
+    width: 100%;
+    max-width: 370px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
 }
 
-.hero-image {
+.portrait-frame {
     width: 100%;
-    max-width: 340px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--red-border);
+    background-color: var(--black-surface);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
 }
 
-.hero-image img {
+.portrait-frame img {
     width: 100%;
     height: auto;
-    border-radius: 16px;
-    border: 2px solid var(--primary-red);
-    box-shadow: 0 15px 40px rgba(227, 10, 23, 0.35);
-    object-fit: cover;
     display: block;
+    object-fit: cover;
 }
 
-/* Süslü İsim Etiketi Kapsayıcısı */
-.ornate-tag-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: -22px;
-    position: relative;
-    z-index: 10;
+/* Sadece Siyah & Kırmızı Sade İsim Çubuğu */
+.minimal-nameplate {
     width: 100%;
-}
-
-/* Ana İsim Etiketi (Motifli ve Çift Çerçeveli) */
-.ornate-nameplate {
-    position: relative;
-    background: linear-gradient(135deg, #330509 0%, #141215 50%, #330509 100%);
-    border: 2px solid var(--primary-red);
-    border-radius: 14px;
-    padding: 6px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), 0 0 20px rgba(227, 10, 23, 0.5);
-    max-width: 380px;
-    width: 100%;
-    z-index: 2;
-}
-
-/* İç İnce Çerçeve */
-.plate-inner {
-    border: 1px dashed rgba(243, 198, 105, 0.65);
-    border-radius: 9px;
-    padding: 10px 14px;
+    margin-top: 14px;
+    background-color: var(--black-surface);
+    border: 1px solid var(--red-border);
+    border-radius: 8px;
+    padding: 12px 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    background: radial-gradient(circle, rgba(227, 10, 23, 0.16) 0%, transparent 80%);
+    gap: 14px;
 }
 
-.leader-name {
+.name-line {
+    flex: 1;
+    height: 1px;
+    background-color: var(--red);
+    opacity: 0.6;
+}
+
+.minimal-nameplate h2 {
     font-family: 'Cinzel', serif;
-    font-weight: 900;
-    font-size: 0.94rem;
-    letter-spacing: 1.2px;
-    color: #fff;
-    text-shadow: 0 2px 8px rgba(227, 10, 23, 0.7);
+    font-size: 0.98rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text-white);
     white-space: nowrap;
 }
 
-.star-wing {
-    color: var(--gold-accent);
-    font-size: 0.75rem;
-    letter-spacing: -1px;
-    opacity: 0.9;
-}
-
-/* Köşe Süslemeleri */
-.corner-deco {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border: 2px solid var(--gold-accent);
-    pointer-events: none;
-}
-
-.corner-deco.top-left {
-    top: -3px;
-    left: -3px;
-    border-right: none;
-    border-bottom: none;
-    border-top-left-radius: 6px;
-}
-
-.corner-deco.top-right {
-    top: -3px;
-    right: -3px;
-    border-left: none;
-    border-bottom: none;
-    border-top-right-radius: 6px;
-}
-
-.corner-deco.bottom-left {
-    bottom: -3px;
-    left: -3px;
-    border-right: none;
-    border-top: none;
-    border-bottom-left-radius: 6px;
-}
-
-.corner-deco.bottom-right {
-    bottom: -3px;
-    right: -3px;
-    border-left: none;
-    border-top: none;
-    border-bottom-right-radius: 6px;
-}
-
-/* Altındaki Hafif Aşağı Ayarlanmış, Dengeli Parlaklıkta Tarih Etiketi */
-.ornate-dateplate {
-    margin-top: 6px;
-    background: linear-gradient(135deg, #c20813 0%, #e30a17 50%, #c20813 100%);
-    border: 1.5px solid var(--gold-accent);
-    border-radius: 12px;
-    padding: 8px 28px;
+/* Sadece Kırmızı & Beyaz Sade Tarih Etiketi */
+.minimal-dateplate {
+    margin-top: 8px;
+    background-color: var(--red);
+    border-radius: 6px;
+    padding: 6px 24px;
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    box-shadow: 
-        0 6px 20px rgba(227, 10, 23, 0.55),
-        0 0 12px rgba(243, 198, 105, 0.25);
-    position: relative;
-    z-index: 3;
-}
-
-.date-wings {
-    color: var(--gold-accent);
-    font-size: 0.9rem;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
-}
-
-.date-text {
+    justify-content: center;
     font-family: 'Cinzel', serif;
-    font-weight: 900;
-    font-size: 1.02rem;
-    letter-spacing: 2.8px;
-    color: #ffffff;
-    text-shadow: 
-        0 2px 4px rgba(0, 0, 0, 0.85),
-        0 0 6px rgba(255, 255, 255, 0.35);
-    display: inline-flex;
-    align-items: center;
+    font-weight: 800;
+    font-size: 0.96rem;
+    letter-spacing: 2.5px;
+    color: #fff;
 }
 
-.infinity-eight {
+.inf-symbol {
     font-family: 'Montserrat', sans-serif;
-    font-size: 1.65rem;
-    font-weight: 900;
+    font-size: 1.45rem;
+    font-weight: 800;
     line-height: 0.85;
     margin-left: 2px;
-    color: #ffffff;
     display: inline-block;
-    transform: translateY(0px);
-    text-shadow: 
-        0 2px 4px rgba(0, 0, 0, 0.9),
-        0 0 10px rgba(255, 255, 255, 0.75);
+    transform: translateY(1px);
 }
 
-/* Kategoriler Vitrini */
+/* Alt Bölüm: Sağa-Sola Genişleyen Yatay Bento Kart Düzeni */
 .categories {
-    padding: 80px 0;
+    padding: 85px 0 95px;
 }
 
-.section-title {
-    text-align: center;
-    margin-bottom: 50px;
+.section-header-left {
+    margin-bottom: 45px;
+    border-left: 3px solid var(--red);
+    padding-left: 18px;
 }
 
-.section-title h2 {
-    font-size: 2.2rem;
+.sub-label {
+    display: block;
+    font-size: 0.75rem;
     font-weight: 800;
-    margin-bottom: 10px;
+    letter-spacing: 2px;
+    color: var(--red);
+    margin-bottom: 6px;
 }
 
-.section-title p {
-    color: var(--text-muted);
+.section-header-left h2 {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--text-white);
+    margin-bottom: 6px;
 }
 
-.grid-cards {
+.section-header-left p {
+    color: var(--text-gray);
+    font-size: 0.96rem;
+}
+
+.bento-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 25px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
 }
 
-.card {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-color);
+.bento-card {
+    background-color: var(--black-surface);
+    border: 1px solid var(--border-dark);
     border-radius: 12px;
-    padding: 30px;
-    transition: all 0.3s ease;
+    padding: 28px;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    align-items: flex-start;
+    gap: 22px;
+    transition: all 0.25s ease;
 }
 
-.card:hover {
-    transform: translateY(-6px);
-    border-color: var(--primary-red);
-    box-shadow: 0 10px 30px rgba(227, 10, 23, 0.15);
+.bento-card:hover {
+    border-color: var(--red);
+    background-color: var(--black-hover);
+    transform: translateY(-3px);
 }
 
-.card-icon {
-    width: 55px;
-    height: 55px;
-    background-color: rgba(227, 10, 23, 0.15);
-    color: var(--primary-red);
+.bento-icon {
+    width: 52px;
+    height: 52px;
+    background-color: var(--red-subtle);
+    border: 1px solid var(--red-border);
+    color: var(--red);
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
-    margin-bottom: 20px;
+    font-size: 1.35rem;
+    flex-shrink: 0;
 }
 
-.card h3 {
-    font-size: 1.25rem;
-    margin-bottom: 12px;
+.bento-body {
+    flex: 1;
 }
 
-.card p {
-    color: var(--text-muted);
-    font-size: 0.92rem;
-    margin-bottom: 25px;
-}
-
-.card-link {
-    color: var(--primary-red);
-    font-weight: 700;
-    font-size: 0.9rem;
-    display: inline-flex;
+.bento-top {
+    display: flex;
+    justify-content: space-between;
     align-items: center;
-    gap: 6px;
+    margin-bottom: 10px;
 }
 
-.card-link:hover {
-    gap: 10px;
+.bento-top h3 {
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--text-white);
+}
+
+.bento-arrow {
+    color: var(--text-gray);
+    font-size: 0.95rem;
+    transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.bento-card:hover .bento-arrow {
+    color: var(--red);
+    transform: translateX(4px);
+}
+
+.bento-body p {
+    color: var(--text-gray);
+    font-size: 0.92rem;
+    line-height: 1.6;
 }
 
 /* Alt Bilgi (Footer) */
 .footer {
-    background-color: #09090b;
-    border-top: 2px solid var(--primary-red);
+    background-color: #050506;
+    border-top: 1px solid var(--red-border);
     padding-top: 60px;
 }
 
@@ -529,21 +461,22 @@ a {
 }
 
 .footer-brand h3 {
-    color: var(--primary-red);
-    font-size: 1.4rem;
+    color: var(--red);
+    font-size: 1.35rem;
     margin-bottom: 12px;
 }
 
 .footer-brand p,
 .footer-invite p {
-    color: var(--text-muted);
+    color: var(--text-gray);
     font-size: 0.9rem;
 }
 
 .footer-links h4,
 .footer-invite h4 {
     margin-bottom: 15px;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
+    color: var(--text-white);
 }
 
 .footer-links ul {
@@ -555,19 +488,19 @@ a {
 }
 
 .footer-links a {
-    color: var(--text-muted);
+    color: var(--text-gray);
     font-size: 0.9rem;
 }
 
 .footer-links a:hover {
-    color: var(--primary-red);
+    color: var(--red);
 }
 
 .btn-discord-footer {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background-color: var(--primary-red);
+    background-color: var(--red);
     color: #fff;
     padding: 10px 18px;
     border-radius: 6px;
@@ -577,33 +510,30 @@ a {
 }
 
 .btn-discord-footer:hover {
-    background-color: var(--dark-red);
+    background-color: var(--red-dark);
 }
 
 .footer-bottom {
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid var(--border-dark);
     text-align: center;
     padding: 20px 0;
-    color: var(--text-muted);
+    color: var(--text-gray);
     font-size: 0.85rem;
 }
 
 /* Mobil Uyumluluk */
-@media (max-width: 900px) {
+@media (max-width: 920px) {
     .hero-grid {
         flex-direction: column;
-        text-align: center;
+        text-align: left;
     }
-    .hero-content {
-        text-align: center;
-    }
-    .hero-buttons {
-        justify-content: center;
-    }
-    .hero-right-column {
+    .hero-right {
         flex: auto;
         width: 100%;
-        max-width: 360px;
+        justify-content: center;
+    }
+    .bento-grid {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -612,9 +542,6 @@ a {
         display: none;
     }
     .hero h1 {
-        font-size: 2.2rem;
-    }
-    .leader-name {
-        font-size: 0.82rem;
+        font-size: 2.3rem;
     }
 }
