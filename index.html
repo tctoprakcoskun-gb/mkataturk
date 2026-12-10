@@ -3,57 +3,214 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MKA Discord Sunucusu</title>
-    <link rel="stylesheet" href="style.css">
+    <title>MKA | Mustafa Kemal Atatürk Discord Sunucusu</title>
+    <link rel="icon" type="image/png" href="sekmeresmi.png?v=2">
+    <!-- Google Fonts: Cinzel ve Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome İkon Kütüphanesi -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bağlı CSS Dosyası -->
+    <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
+    <!-- Üst Menü (Navbar) -->
     <header class="navbar">
-        <div class="nav-container">
-            <a href="index.html" class="logo-box">
-                <div class="flag-icon">
-                    <span class="crescent">☪</span>
+        <div class="container nav-container">
+            <a href="index.html" class="logo-fancy">
+                <div class="logo-flag-box">
+                    <img src="türkbayragi.png" alt="Türk Bayrağı">
                 </div>
-                <div class="logo-text">
-                    <span class="title">MKA</span>
-                    <span class="subtitle">DİSCORD SUNUCUSU</span>
+                <div class="logo-text-group">
+                    <span class="logo-main">MKA</span>
+                    <span class="logo-sub">DİSCORD SUNUCUSU</span>
                 </div>
             </a>
-
             <nav class="nav-links">
                 <a href="index.html" class="active">Ana Sayfa</a>
                 <a href="ataturk-kosesi.html">Atatürk Köşesi</a>
-                <a href="ataturk-resimleri.html">Atatürk Resimleri</a>
-                <a href="#kanallar">Kanallar & Oyunlar</a>
-                <a href="#kurallar">Kurallar & Bilgi</a>
-                <a href="#basvuru">Yetkili Başvuru</a>
-                <a href="#destek">Destek</a>
+                <a href="kanallar.html">Kanallar & Oyunlar</a>
+                <a href="kurallar.html">Kurallar & Bilgi</a>
+                <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
+                <a href="destek.html">Destek</a>
             </nav>
-
-            <a href="https://discord.com" target="_blank" class="discord-btn">
+            <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-nav">
                 <i class="fa-brands fa-discord"></i> Sunucuya Katıl
             </a>
         </div>
     </header>
 
-    <main class="hero-section">
-        <div class="hero-content">
-            <h1>Fikirler Ölmez, İzindeyiz!</h1>
-            <p>Mustafa Kemal Atatürk'ün ilke ve inkılapları ışığında bir araya gelen topluluğumuza katılın.</p>
-        </div>
+    <!-- Karşılama Alanı (Hero Section) -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <!-- Sol Taraf: Yazılar ve Butonlar -->
+            <div class="hero-content">
+                <div class="badge">
+                    <span class="badge-dot"></span> RESMİ ATATÜRK DİSCORD SUNUCUSU
+                </div>
+                <h1>Fikirler Ölmez, <span>İzindeyiz!</span></h1>
+                <p class="hero-quote">"Benim naçiz vücudum elbet bir gün toprak olacaktır, ancak Türkiye Cumhuriyeti ilelebet payidar kalacaktır."</p>
+                <p class="hero-desc">
+                    Saygı, sevgi ve Cumhuriyet değerleri çerçevesinde buluştuğumuz; sohbet, tarih, kültür ve oyun dolu Discord topluluğumuza davetlisiniz.
+                </p>
+                <div class="hero-buttons">
+                    <a href="https://discord.gg/mkataturk" target="_blank" class="btn-primary">
+                        <i class="fa-brands fa-discord"></i> discord.gg/mkataturk
+                    </a>
+                    <a href="ataturk-kosesi.html" class="btn-secondary">
+                        <i class="fa-solid fa-book-open"></i> Atatürk Köşesini İncele
+                    </a>
+                </div>
 
-        <div class="ataturk-showcase">
-            <div class="ataturk-image-container">
-                <img src="ataturk.png" alt="Mustafa Kemal Atatürk">
-                <a href="https://tr.wikipedia.org/wiki/Mustafa_Kemal_Atat%C3%BCrk" target="_blank" rel="noopener noreferrer" class="ataturk-hover-card">
-                    <h3>Mustafa Kemal Atatürk</h3>
-                    <p>1881 - 1938 • Türkiye Cumhuriyeti'nin Kurucusu</p>
-                    <span class="wiki-hint">Detaylı biyografi için tıklayın →</span>
+                <!-- Hızlı Bilgi Şeridi -->
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-num">1881 - 193∞</span>
+                        <span class="stat-label">Ebedi İzinde</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-num">7/24 Aktif</span>
+                        <span class="stat-label">Sohbet & Ses Odaları</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-num">14+ Oyun</span>
+                        <span class="stat-label">Özel Takım & Oda Sistemi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Taraf: Orijinal Atatürk Bölümü + Hover ile Sağa Açılan Biyografi Paneli -->
+            <div class="hero-right">
+                <div class="hero-image">
+                    <img src="atatürk3.png" alt="Mustafa Kemal Atatürk">
+                    <div class="hover-cue">
+                        <i class="fa-solid fa-circle-info"></i> Tanımak için üzerine gelin
+                    </div>
+                </div>
+                <div class="ornate-nameplate">
+                    <span class="corner c-tl"></span>
+                    <span class="corner c-tr"></span>
+                    <span class="corner c-bl"></span>
+                    <span class="corner c-br"></span>
+                    <div class="nameplate-inner">
+                        <span class="wing">★ ━━</span>
+                        <span class="name-text">MUSTAFA KEMAL ATATÜRK</span>
+                        <span class="wing">━━ ★</span>
+                    </div>
+                </div>
+                <div class="ornate-dateplate">
+                    <span class="date-wings">❖</span>
+                    <span class="date-text">1881 - 193<span class="infinity-eight">∞</span></span>
+                    <span class="date-wings">❖</span>
+                </div>
+
+                <!-- Mouse İmleci Üzerine Geldiğinde Sağ Boşluğa Açılan Zarif Kart -->
+                <div class="ataturk-bio-drawer">
+                    <div class="bio-header">
+                        <span class="bio-badge"><i class="fa-solid fa-star"></i> KURUCU LİDER</span>
+                        <h3>Gazi Mustafa Kemal Atatürk</h3>
+                    </div>
+                    <div class="bio-body">
+                        <p>
+                            <strong>1881'de Selanik'te doğan</strong> Mustafa Kemal Atatürk, Osmanlı İmparatorluğu'nun en zorlu döneminde Çanakkale'den Sakarya'ya destansı zaferlerle <strong>Türk Kurtuluş Savaşı'nı</strong> zafere ulaştırdı.
+                        </p>
+                        <p>
+                            <strong>29 Ekim 1923'te Türkiye Cumhuriyeti'ni</strong> kurarak egemenliği kayıtsız şartsız millete teslim etti; eğitimden hukuka, bilimden kadın haklarına yaptığı devrimlerle çağdaş bir ülke inşa etti.
+                        </p>
+                        <div class="bio-highlight">
+                            <i class="fa-solid fa-heart"></i> Türk milleti için o, yalnızca bağımsızlığın mimarı değil; aklın, bilimin ve özgürlüğün ebedi yol göstericisidir.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sunucu Kategorileri Vitrini -->
+    <section class="categories">
+        <div class="container">
+            <div class="section-title">
+                <span class="section-tag">TOPLULUK REHBERİ</span>
+                <h2>Sunucumuzda Neler Var?</h2>
+                <p>Zengin kanal yapımızla hem öğreniyor hem eğleniyoruz.</p>
+            </div>
+
+            <div class="bento-grid">
+                <div class="bento-card">
+                    <div class="card-top">
+                        <div class="card-icon"><i class="fa-solid fa-landmark"></i></div>
+                        <span class="card-tag">MİLLİ DEĞERLER</span>
+                    </div>
+                    <h3>Atatürk Köşesi</h3>
+                    <p>1881-193∞, Atatürk İlkeleri, Gençliğe Hitabe, İstiklal Marşı, 10. Yıl Nutku, Andımız ve Aziz Şehitlerimiz kanalları.</p>
+                    <a href="ataturk-kosesi.html" class="card-link">Sayfaya Git <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="bento-card">
+                    <div class="card-top">
+                        <div class="card-icon"><i class="fa-solid fa-comments"></i></div>
+                        <span class="card-tag">AKTİF TOPLULUK</span>
+                    </div>
+                    <h3>Aktif Sohbet & Özel Ses Odaları</h3>
+                    <p>Sohbet, kendi ses kanalını oluşturma sistemi, şarkı öneri, geceye bir söz bırak, çekilişler ve seviye sistemi.</p>
+                    <a href="kanallar.html" class="card-link">Kanalları Gör <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="bento-card">
+                    <div class="card-top">
+                        <div class="card-icon"><i class="fa-solid fa-dice"></i></div>
+                        <span class="card-tag">EĞLENCE</span>
+                    </div>
+                    <h3>Eğlence & Bot Oyunları</h3>
+                    <p>OwO, Kelime Oyunu, Sayı Sayma, Sayı Tahmin ve Boom kanallarıyla sunucu içi rekabet ve eğlence.</p>
+                    <a href="kanallar.html#eglence" class="card-link">Oyunları İncele <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <div class="bento-card">
+                    <div class="card-top">
+                        <div class="card-icon"><i class="fa-solid fa-gamepad"></i></div>
+                        <span class="card-tag">OYUN ARKADAŞI</span>
+                    </div>
+                    <h3>Oyuncu Bul (14+ Oyun)</h3>
+                    <p>Valorant, CS2, LoL, PUBG Mobile, Minecraft, FiveM GTA V, Goose Goose Duck, Roblox ve daha fazlası için takım arkadaşı bul.</p>
+                    <a href="kanallar.html#oyuncu-bul" class="card-link">Oyun Listesi <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <h3>1881 - 193∞ MKA</h3>
+                <p>Mustafa Kemal Atatürk'ün izinde, saygı ve kardeşlik temelli Discord topluluğu.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Hızlı Bağlantılar</h4>
+                <ul>
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="ataturk-kosesi.html">Atatürk Köşesi</a></li>
+                    <li><a href="kanallar.html">Kanallar & Oyunlar</a></li>
+                    <li><a href="kurallar.html">Kurallar & Kayıt</a></li>
+                    <li><a href="yetkili-basvuru.html">Yetkili Başvuru</a></li>
+                    <li><a href="destek.html">Destek</a></li>
+                </ul>
+            </div>
+            <div class="footer-invite">
+                <h4>Aramıza Katıl</h4>
+                <p>Hemen sunucuya gel, rolünü seç ve sohbete başla!</p>
+                <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-footer">
+                    <i class="fa-brands fa-discord"></i> discord.gg/mkataturk
                 </a>
             </div>
         </div>
-    </main>
+        <div class="footer-bottom">
+            <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
+        </div>
+    </footer>
 
 </body>
 </html>
