@@ -1,13 +1,14 @@
-/* Temel Ayarlar ve Renk Değişkenleri */
 :root {
-    --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
-    --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
-    --glow-red: rgba(227, 10, 23, 0.45);
-    --bg-dark: #0f0f11;          /* Ana Arka Plan */
-    --bg-card: #18181c;          /* Kart Arka Planı */
-    --text-main: #f5f5f7;        /* Ana Metin */
-    --text-muted: #a1a1aa;       /* İkincil Metin */
-    --border-color: #2c2c35;     /* İnce Çizgiler */
+    --primary-red: #E30A17;      /* Canlı Türk Bayrağı Kırmızısı */
+    --bright-red: #ff2a38;       /* Parlak Vurgu Kırmızısı */
+    --dark-red: #9e060f;         /* Koyu Yakut Kırmızısı */
+    --glow-red: rgba(227, 10, 23, 0.5);
+    --bg-dark: #12080a;          /* Derin Yakut-Kızıl Zemin */
+    --bg-card: #1f0d11;          /* Sıcak Koyu Bordo-Kırmızı Kart */
+    --bg-card-hover: #2b1117;    /* Hover Durumunda Canlanan Kırmızı Kart */
+    --text-main: #ffffff;        /* Net Beyaz Metin */
+    --text-muted: #cbc5c7;       /* Okunaklı Aydınlık Gri Metin */
+    --border-color: rgba(227, 10, 23, 0.42);
 }
 
 * {
@@ -18,7 +19,7 @@
 
 body {
     font-family: 'Montserrat', sans-serif;
-    background-color: var(--bg-dark);
+    background: linear-gradient(180deg, #16090c 0%, #100709 50%, #17090c 100%);
     color: var(--text-main);
     line-height: 1.6;
     overflow-x: hidden;
@@ -38,13 +39,14 @@ a {
 
 /* Üst Menü (Navbar) */
 .navbar {
-    background-color: rgba(15, 15, 17, 0.95);
+    background: linear-gradient(90deg, rgba(26, 10, 14, 0.95) 0%, rgba(18, 8, 10, 0.95) 100%);
     border-bottom: 2px solid var(--primary-red);
+    box-shadow: 0 6px 30px rgba(227, 10, 23, 0.25);
     position: sticky;
     top: 0;
     z-index: 1000;
     padding: 14px 0;
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
 }
 
 .nav-container {
@@ -59,14 +61,14 @@ a {
     align-items: center;
     gap: 12px;
     padding: 6px 14px;
-    background: linear-gradient(135deg, rgba(227, 10, 23, 0.22) 0%, rgba(158, 6, 15, 0.08) 100%);
+    background: linear-gradient(135deg, rgba(227, 10, 23, 0.36) 0%, rgba(158, 6, 15, 0.18) 100%);
     border: 1px solid var(--primary-red);
     border-radius: 10px;
-    box-shadow: 0 0 18px rgba(227, 10, 23, 0.25);
+    box-shadow: 0 0 22px rgba(227, 10, 23, 0.35);
 }
 
 .logo-fancy:hover {
-    box-shadow: 0 0 25px var(--glow-red);
+    box-shadow: 0 0 30px var(--glow-red);
     transform: translateY(-1px);
 }
 
@@ -79,8 +81,8 @@ a {
     align-items: center;
     justify-content: center;
     background-color: #E30A17;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 3px 10px rgba(227, 10, 23, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 3px 14px rgba(227, 10, 23, 0.6);
     flex-shrink: 0;
 }
 
@@ -103,24 +105,24 @@ a {
     font-weight: 800;
     letter-spacing: 2px;
     color: #fff;
-    text-shadow: 0 0 10px rgba(227, 10, 23, 0.6);
+    text-shadow: 0 0 14px rgba(227, 10, 23, 0.8);
 }
 
 .logo-sub {
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 1.5px;
-    color: #ff999f;
+    color: #ffadb2;
 }
 
 .nav-links {
     display: flex;
-    gap: 24px;
+    gap: 22px;
 }
 
 .nav-links a {
     font-weight: 600;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
     color: var(--text-muted);
     position: relative;
 }
@@ -128,6 +130,7 @@ a {
 .nav-links a:hover,
 .nav-links a.active {
     color: #fff;
+    text-shadow: 0 0 10px rgba(227, 10, 23, 0.5);
 }
 
 .nav-links a.active::after {
@@ -138,62 +141,74 @@ a {
     width: 100%;
     height: 3px;
     background-color: var(--primary-red);
+    box-shadow: 0 0 12px var(--bright-red);
     border-radius: 2px;
 }
 
 .btn-discord-nav {
-    background-color: var(--primary-red);
+    background: linear-gradient(90deg, var(--primary-red), var(--bright-red));
     color: #fff;
     padding: 10px 20px;
     border-radius: 6px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.9rem;
     display: flex;
     align-items: center;
     gap: 8px;
+    box-shadow: 0 4px 18px rgba(227, 10, 23, 0.45);
 }
 
 .btn-discord-nav:hover {
-    background-color: var(--dark-red);
-    box-shadow: 0 0 15px var(--glow-red);
+    background: var(--dark-red);
+    box-shadow: 0 0 24px var(--glow-red);
 }
 
-/* Sayfa Başlığı */
+/* Sayfa Başlığı (Destek Sayfası ile Birebir Aynı Kızıl Ambiyans) */
 .page-header {
-    padding: 60px 0;
-    background: linear-gradient(180deg, #2b0306 0%, var(--bg-dark) 100%);
+    padding: 70px 0 60px;
+    background: 
+        radial-gradient(circle at 50% 20%, rgba(227, 10, 23, 0.32) 0%, rgba(135, 10, 20, 0.16) 45%, transparent 72%),
+        linear-gradient(180deg, #1b0a0e 0%, var(--bg-dark) 100%);
     text-align: center;
     border-bottom: 1px solid var(--border-color);
 }
 
 .badge {
-    display: inline-block;
-    background-color: rgba(227, 10, 23, 0.15);
-    color: var(--primary-red);
-    border: 1px solid var(--primary-red);
-    padding: 6px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(227, 10, 23, 0.24);
+    color: #ff6670;
+    border: 1px solid rgba(227, 10, 23, 0.75);
+    padding: 6px 18px;
     border-radius: 50px;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 1.5px;
     margin-bottom: 20px;
+    box-shadow: 0 0 20px rgba(227, 10, 23, 0.28);
 }
 
 .page-header h1 {
-    font-size: 2.6rem;
+    font-size: 2.5rem;
     font-weight: 800;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    color: #fff;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 18px rgba(227, 10, 23, 0.35);
 }
 
 .page-header p {
     color: var(--text-muted);
     max-width: 680px;
     margin: 0 auto;
+    font-size: 0.98rem;
 }
 
 /* Kurallar Bölümü */
 .rules-section {
-    padding: 60px 0 80px;
+    padding: 65px 0 90px;
+    background: radial-gradient(circle at bottom center, rgba(227, 10, 23, 0.18) 0%, var(--bg-dark) 75%);
 }
 
 .info-block {
@@ -202,7 +217,7 @@ a {
 
 .block-header {
     margin-bottom: 28px;
-    padding-bottom: 12px;
+    padding-bottom: 14px;
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -213,55 +228,67 @@ a {
     align-items: center;
     gap: 12px;
     margin-bottom: 6px;
+    color: #fff;
 }
 
 .block-header h2 i {
-    color: var(--primary-red);
+    color: var(--bright-red);
 }
 
 .block-header p {
     color: var(--text-muted);
-    font-size: 0.92rem;
+    font-size: 0.93rem;
 }
 
 /* Kayıt Adımları */
 .steps-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 22px;
+    gap: 24px;
 }
 
 .step-card {
-    background-color: var(--bg-card);
+    background: linear-gradient(145deg, var(--bg-card) 0%, #15090c 100%);
     border: 1px solid var(--border-color);
     border-top: 3px solid var(--primary-red);
-    border-radius: 12px;
-    padding: 26px;
+    border-radius: 14px;
+    padding: 28px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), inset 0 0 22px rgba(227, 10, 23, 0.05);
+}
+
+.step-card:hover {
+    transform: translateY(-5px);
+    background: linear-gradient(145deg, var(--bg-card-hover) 0%, #1d0c10 100%);
+    border-color: var(--bright-red);
+    box-shadow: 0 14px 36px rgba(227, 10, 23, 0.3);
 }
 
 .step-num {
     display: inline-block;
-    background-color: rgba(227, 10, 23, 0.18);
-    color: var(--primary-red);
+    background-color: rgba(227, 10, 23, 0.24);
+    border: 1px solid rgba(227, 10, 23, 0.5);
+    color: #ff6670;
     font-weight: 800;
-    font-size: 0.9rem;
-    padding: 4px 12px;
-    border-radius: 6px;
-    margin-bottom: 14px;
+    font-size: 0.88rem;
+    padding: 5px 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
 }
 
 .step-card h3 {
     font-size: 1.15rem;
     margin-bottom: 10px;
+    color: #fff;
 }
 
 .step-card p {
     color: var(--text-muted);
-    font-size: 0.92rem;
+    font-size: 0.93rem;
 }
 
 .step-card strong {
-    color: #fff;
+    color: #ffadb2;
 }
 
 /* Kurallar Listesi */
@@ -272,25 +299,34 @@ a {
 }
 
 .rule-item {
-    background-color: var(--bg-card);
+    background: linear-gradient(90deg, rgba(227, 10, 23, 0.14) 0%, var(--bg-card) 45%, #15090c 100%);
     border: 1px solid var(--border-color);
-    border-left: 4px solid var(--primary-red);
-    border-radius: 10px;
-    padding: 22px 25px;
+    border-left: 4px solid var(--bright-red);
+    border-radius: 12px;
+    padding: 24px 26px;
     display: flex;
     align-items: flex-start;
     gap: 18px;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+
+.rule-item:hover {
+    transform: translateX(4px);
+    background: linear-gradient(90deg, rgba(227, 10, 23, 0.22) 0%, var(--bg-card-hover) 50%, #1d0c10 100%);
+    border-color: var(--bright-red);
+    box-shadow: 0 10px 30px rgba(227, 10, 23, 0.25);
 }
 
 .rule-item i {
-    color: var(--primary-red);
+    color: var(--bright-red);
     font-size: 1.4rem;
     margin-top: 3px;
     flex-shrink: 0;
 }
 
 .rule-item h4 {
-    font-size: 1.1rem;
+    font-size: 1.12rem;
     margin-bottom: 6px;
     color: #fff;
 }
@@ -304,20 +340,24 @@ a {
 .perks-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 20px;
+    gap: 22px;
 }
 
 .perk-card {
-    background-color: var(--bg-card);
+    background: linear-gradient(145deg, var(--bg-card) 0%, #15090c 100%);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 24px;
+    border-top: 3px solid var(--primary-red);
+    border-radius: 14px;
+    padding: 26px;
     transition: all 0.3s ease;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), inset 0 0 22px rgba(227, 10, 23, 0.05);
 }
 
 .perk-card:hover {
-    border-color: var(--primary-red);
-    transform: translateY(-4px);
+    background: linear-gradient(145deg, var(--bg-card-hover) 0%, #1d0c10 100%);
+    border-color: var(--bright-red);
+    transform: translateY(-5px);
+    box-shadow: 0 14px 36px rgba(227, 10, 23, 0.3);
 }
 
 .perk-card h3 {
@@ -326,24 +366,25 @@ a {
     display: flex;
     align-items: center;
     gap: 10px;
+    color: #fff;
 }
 
 .perk-card h3 i {
-    color: var(--primary-red);
+    color: var(--bright-red);
 }
 
 .perk-card p {
     color: var(--text-muted);
-    font-size: 0.91rem;
+    font-size: 0.92rem;
 }
 
 .perk-card strong {
-    color: #ffccd0;
+    color: #ffadb2;
 }
 
 /* Alt Bilgi (Footer) */
 .footer {
-    background-color: #09090b;
+    background: linear-gradient(180deg, #13080a 0%, #0b0506 100%);
     border-top: 2px solid var(--primary-red);
     padding-top: 60px;
 }
@@ -356,7 +397,7 @@ a {
 }
 
 .footer-brand h3 {
-    color: var(--primary-red);
+    color: var(--bright-red);
     font-size: 1.4rem;
     margin-bottom: 12px;
 }
@@ -371,6 +412,7 @@ a {
 .footer-invite h4 {
     margin-bottom: 15px;
     font-size: 1.1rem;
+    color: #fff;
 }
 
 .footer-links ul {
@@ -387,40 +429,40 @@ a {
 }
 
 .footer-links a:hover {
-    color: var(--primary-red);
+    color: var(--bright-red);
 }
 
 .btn-discord-footer {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background-color: var(--primary-red);
+    background: linear-gradient(90deg, var(--primary-red), var(--bright-red));
     color: #fff;
-    padding: 10px 18px;
+    padding: 11px 20px;
     border-radius: 6px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.9rem;
     margin-top: 15px;
+    box-shadow: 0 4px 18px rgba(227, 10, 23, 0.45);
 }
 
 .btn-discord-footer:hover {
-    background-color: var(--dark-red);
+    background: var(--dark-red);
 }
 
 .footer-bottom {
-    border-top: 1px solid var(--border-color);
-    text-align: center;
-    padding: 20px 0;
-    color: var(--text-muted);
-    font-size: 0.85rem;
+border-top: 1px solid rgba(227, 10, 23, 0.35);
+text-align: center;
+padding: 20px 0;
+color: var(--text-muted);
+font-size: 0.85rem;
 }
-
 /* Mobil Uyumluluk */
 @media (max-width: 768px) {
-    .nav-links {
-        display: none;
-    }
-    .page-header h1 {
-        font-size: 2.1rem;
-    }
+.nav-links {
+display: none;
+}
+.page-header h1 {
+font-size: 2.1rem;
+}
 }
