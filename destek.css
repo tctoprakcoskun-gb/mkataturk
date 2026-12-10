@@ -1,13 +1,14 @@
-/* Temel Ayarlar ve Renk Değişkenleri */
 :root {
-    --primary-red: #E30A17;      /* Türk Bayrağı Kırmızısı */
-    --dark-red: #9e060f;         /* Koyu Kırmızı Vurgu */
-    --glow-red: rgba(227, 10, 23, 0.35);
-    --bg-dark: #0f0f11;          /* Ana Arka Plan */
-    --bg-card: #18181c;          /* Kart Arka Planı */
-    --text-main: #f5f5f7;        /* Ana Metin */
-    --text-muted: #a1a1aa;       /* İkincil Metin */
-    --border-color: #2c2c35;     /* İnce Çizgiler */
+    --primary-red: #E30A17;      /* Canlı Türk Bayrağı Kırmızısı */
+    --bright-red: #ff2a38;       /* Parlak Vurgu Kırmızısı */
+    --dark-red: #9e060f;         /* Koyu Yakut Kırmızısı */
+    --glow-red: rgba(227, 10, 23, 0.5);
+    --bg-dark: #12080a;          /* Derin Yakut-Kızıl Zemin */
+    --bg-card: #1f0d11;          /* Sıcak Koyu Bordo-Kırmızı Kart */
+    --bg-card-hover: #2b1117;    /* Hover Durumunda Canlanan Kırmızı Kart */
+    --text-main: #ffffff;        /* Net Beyaz Metin */
+    --text-muted: #cbc5c7;       /* Okunaklı Aydınlık Gri Metin */
+    --border-color: rgba(227, 10, 23, 0.42);
 }
 
 * {
@@ -18,7 +19,7 @@
 
 body {
     font-family: 'Montserrat', sans-serif;
-    background-color: var(--bg-dark);
+    background: linear-gradient(180deg, #16090c 0%, #100709 50%, #17090c 100%);
     color: var(--text-main);
     line-height: 1.6;
     overflow-x: hidden;
@@ -38,13 +39,14 @@ a {
 
 /* Üst Menü (Navbar) */
 .navbar {
-    background-color: rgba(15, 15, 17, 0.95);
+    background: linear-gradient(90deg, rgba(26, 10, 14, 0.95) 0%, rgba(18, 8, 10, 0.95) 100%);
     border-bottom: 2px solid var(--primary-red);
+    box-shadow: 0 6px 30px rgba(227, 10, 23, 0.25);
     position: sticky;
     top: 0;
     z-index: 1000;
     padding: 14px 0;
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
 }
 
 .nav-container {
@@ -59,14 +61,14 @@ a {
     align-items: center;
     gap: 12px;
     padding: 6px 14px;
-    background: linear-gradient(135deg, rgba(227, 10, 23, 0.22) 0%, rgba(158, 6, 15, 0.08) 100%);
+    background: linear-gradient(135deg, rgba(227, 10, 23, 0.36) 0%, rgba(158, 6, 15, 0.18) 100%);
     border: 1px solid var(--primary-red);
     border-radius: 10px;
-    box-shadow: 0 0 18px rgba(227, 10, 23, 0.25);
+    box-shadow: 0 0 22px rgba(227, 10, 23, 0.35);
 }
 
 .logo-fancy:hover {
-    box-shadow: 0 0 25px var(--glow-red);
+    box-shadow: 0 0 30px var(--glow-red);
     transform: translateY(-1px);
 }
 
@@ -79,8 +81,8 @@ a {
     align-items: center;
     justify-content: center;
     background-color: #E30A17;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 3px 10px rgba(227, 10, 23, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 3px 14px rgba(227, 10, 23, 0.6);
     flex-shrink: 0;
 }
 
@@ -103,14 +105,14 @@ a {
     font-weight: 800;
     letter-spacing: 2px;
     color: #fff;
-    text-shadow: 0 0 10px rgba(227, 10, 23, 0.6);
+    text-shadow: 0 0 14px rgba(227, 10, 23, 0.8);
 }
 
 .logo-sub {
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 1.5px;
-    color: #ff999f;
+    color: #ffadb2;
 }
 
 .nav-links {
@@ -128,6 +130,7 @@ a {
 .nav-links a:hover,
 .nav-links a.active {
     color: #fff;
+    text-shadow: 0 0 10px rgba(227, 10, 23, 0.5);
 }
 
 .nav-links a.active::after {
@@ -138,82 +141,109 @@ a {
     width: 100%;
     height: 3px;
     background-color: var(--primary-red);
+    box-shadow: 0 0 12px var(--bright-red);
     border-radius: 2px;
 }
 
 .btn-discord-nav {
-    background-color: var(--primary-red);
+    background: linear-gradient(90deg, var(--primary-red), var(--bright-red));
     color: #fff;
     padding: 10px 20px;
     border-radius: 6px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.9rem;
     display: flex;
     align-items: center;
     gap: 8px;
+    box-shadow: 0 4px 18px rgba(227, 10, 23, 0.45);
 }
 
 .btn-discord-nav:hover {
-    background-color: var(--dark-red);
-    box-shadow: 0 0 15px var(--glow-red);
+    background: var(--dark-red);
+    box-shadow: 0 0 24px var(--glow-red);
 }
 
-/* Modern ve Sade Destek Bölümü */
+/* Modern ve Kızıl Ambiyanslı Destek Bölümü */
 .support-section {
-    padding: 70px 0 90px;
-    background: radial-gradient(circle at top center, #2a0407 0%, var(--bg-dark) 65%);
+    padding: 75px 0 95px;
+    background: 
+        radial-gradient(circle at 50% 18%, rgba(227, 10, 23, 0.32) 0%, rgba(135, 10, 20, 0.16) 45%, transparent 72%),
+        radial-gradient(circle at bottom center, rgba(227, 10, 23, 0.18) 0%, var(--bg-dark) 75%);
 }
 
+/* Ortadaki Ana Destek Kartı */
 .modern-support-card {
+    position: relative;
     max-width: 840px;
     margin: 0 auto 60px;
-    background: linear-gradient(180deg, rgba(28, 24, 26, 0.95) 0%, var(--bg-card) 100%);
-    border: 1px solid var(--border-color);
-    border-top: 3px solid var(--primary-red);
-    border-radius: 16px;
-    padding: 50px 40px;
+    background: 
+        radial-gradient(circle at top center, rgba(227, 10, 23, 0.22) 0%, transparent 65%),
+        linear-gradient(165deg, #270e14 0%, #17090c 100%);
+    border: 1px solid rgba(227, 10, 23, 0.55);
+    border-top: 4px solid var(--bright-red);
+    border-bottom: 2px solid rgba(227, 10, 23, 0.45);
+    border-radius: 18px;
+    padding: 52px 42px;
     text-align: center;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    box-shadow: 
+        0 22px 55px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(227, 10, 23, 0.22),
+        inset 0 0 35px rgba(227, 10, 23, 0.08);
+    transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.modern-support-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--bright-red);
+    box-shadow: 
+        0 26px 60px rgba(0, 0, 0, 0.7),
+        0 0 50px rgba(227, 10, 23, 0.32),
+        inset 0 0 40px rgba(227, 10, 23, 0.12);
 }
 
 .support-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background-color: rgba(227, 10, 23, 0.14);
-    color: var(--primary-red);
-    border: 1px solid rgba(227, 10, 23, 0.4);
-    padding: 6px 16px;
+    background-color: rgba(227, 10, 23, 0.24);
+    color: #ff6670;
+    border: 1px solid rgba(227, 10, 23, 0.75);
+    padding: 6px 18px;
     border-radius: 50px;
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 1.5px;
     margin-bottom: 20px;
+    box-shadow: 0 0 20px rgba(227, 10, 23, 0.28);
 }
 
 .modern-support-card h1 {
-    font-size: 2.25rem;
+    font-size: 2.3rem;
     font-weight: 800;
     color: #fff;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
     letter-spacing: -0.5px;
+    text-shadow: 0 2px 18px rgba(227, 10, 23, 0.35);
 }
 
-/* Sade ve Şık Davet Mesajı Alanı */
+/* Kızıl Vurgulu Şık Davet Mesajı Alanı */
 .invite-highlight {
-    background-color: rgba(227, 10, 23, 0.08);
-    border-left: 4px solid var(--primary-red);
-    border-right: 4px solid var(--primary-red);
-    padding: 18px 26px;
-    margin: 0 auto 22px;
+    background: linear-gradient(90deg, rgba(227, 10, 23, 0.24) 0%, rgba(227, 10, 23, 0.12) 50%, rgba(227, 10, 23, 0.24) 100%);
+    border-top: 1px solid rgba(227, 10, 23, 0.35);
+    border-bottom: 1px solid rgba(227, 10, 23, 0.35);
+    border-left: 4px solid var(--bright-red);
+    border-right: 4px solid var(--bright-red);
+    padding: 20px 28px;
+    margin: 0 auto 24px;
     max-width: 700px;
-    border-radius: 8px;
+    border-radius: 10px;
+    box-shadow: 0 6px 24px rgba(227, 10, 23, 0.18);
 }
 
 .invite-highlight p {
-    font-size: 1.2rem;
+    font-size: 1.22rem;
     font-weight: 600;
-    color: #f5f5f7;
+    color: #ffffff;
     line-height: 1.5;
 }
 
@@ -221,35 +251,35 @@ a {
     color: var(--text-muted);
     font-size: 0.98rem;
     max-width: 650px;
-    margin: 0 auto 34px;
+    margin: 0 auto 36px;
 }
 
-/* Sade, Modern ve Zarif Buton */
+/* Parlak Kırmızı Davet Butonu */
 .support-cta {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
 }
 
 .btn-invite-clean {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    background-color: var(--primary-red);
+    background: linear-gradient(90deg, var(--primary-red), var(--bright-red));
     color: #fff;
-    padding: 16px 38px;
+    padding: 16px 40px;
     border-radius: 10px;
     font-size: 1.08rem;
     font-weight: 700;
     letter-spacing: 0.5px;
-    box-shadow: 0 8px 24px var(--glow-red);
+    box-shadow: 0 8px 28px var(--glow-red);
 }
 
 .btn-invite-clean:hover {
-    background-color: var(--dark-red);
+    background: linear-gradient(90deg, var(--dark-red), var(--primary-red));
     transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(227, 10, 23, 0.55);
+    box-shadow: 0 12px 35px rgba(255, 42, 56, 0.68);
 }
 
 .btn-invite-clean i {
@@ -257,12 +287,12 @@ a {
 }
 
 .invite-link-sub {
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     color: var(--text-muted);
 }
 
 .invite-link-sub strong {
-    color: #ffccd0;
+    color: #ff999f;
 }
 
 /* Alt 3 Bilgi Kartı */
@@ -273,51 +303,54 @@ a {
 }
 
 .s-card {
-    background-color: var(--bg-card);
+    background: linear-gradient(145deg, var(--bg-card) 0%, #15090c 100%);
     border: 1px solid var(--border-color);
     border-top: 3px solid var(--primary-red);
-    border-radius: 12px;
-    padding: 28px;
+    border-radius: 14px;
+    padding: 30px;
     transition: all 0.3s ease;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), inset 0 0 22px rgba(227, 10, 23, 0.05);
 }
 
 .s-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--primary-red);
-    box-shadow: 0 10px 25px rgba(227, 10, 23, 0.12);
+    transform: translateY(-5px);
+    background: linear-gradient(145deg, var(--bg-card-hover) 0%, #1d0c10 100%);
+    border-color: var(--bright-red);
+    box-shadow: 0 14px 36px rgba(227, 10, 23, 0.3);
 }
 
 .s-icon {
-    width: 48px;
-    height: 48px;
-    background-color: rgba(227, 10, 23, 0.14);
-    color: var(--primary-red);
-    border-radius: 10px;
+    width: 50px;
+    height: 50px;
+    background-color: rgba(227, 10, 23, 0.24);
+    border: 1px solid rgba(227, 10, 23, 0.5);
+    color: var(--bright-red);
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.35rem;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .s-card h3 {
-    font-size: 1.12rem;
+    font-size: 1.15rem;
     margin-bottom: 10px;
     color: #fff;
 }
 
 .s-card p {
     color: var(--text-muted);
-    font-size: 0.92rem;
+    font-size: 0.93rem;
 }
 
 .s-card strong {
-    color: #ffccd0;
+    color: #ffadb2;
 }
 
 /* Alt Bilgi (Footer) */
 .footer {
-    background-color: #09090b;
+    background: linear-gradient(180deg, #13080a 0%, #0b0506 100%);
     border-top: 2px solid var(--primary-red);
     padding-top: 60px;
 }
@@ -330,7 +363,7 @@ a {
 }
 
 .footer-brand h3 {
-    color: var(--primary-red);
+    color: var(--bright-red);
     font-size: 1.4rem;
     margin-bottom: 12px;
 }
@@ -345,6 +378,7 @@ a {
 .footer-invite h4 {
     margin-bottom: 15px;
     font-size: 1.1rem;
+    color: #fff;
 }
 
 .footer-links ul {
@@ -361,28 +395,29 @@ a {
 }
 
 .footer-links a:hover {
-    color: var(--primary-red);
+    color: var(--bright-red);
 }
 
 .btn-discord-footer {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background-color: var(--primary-red);
+    background: linear-gradient(90deg, var(--primary-red), var(--bright-red));
     color: #fff;
-    padding: 10px 18px;
+    padding: 11px 20px;
     border-radius: 6px;
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.9rem;
     margin-top: 15px;
+    box-shadow: 0 4px 18px rgba(227, 10, 23, 0.45);
 }
 
 .btn-discord-footer:hover {
-    background-color: var(--dark-red);
+    background: var(--dark-red);
 }
 
 .footer-bottom {
-    border-top: 1px solid var(--border-color);
+    border-top: 1px solid rgba(227, 10, 23, 0.35);
     text-align: center;
     padding: 20px 0;
     color: var(--text-muted);
@@ -392,15 +427,15 @@ a {
 /* Mobil Uyumluluk */
 @media (max-width: 768px) {
     .nav-links {
-        display: none;
-    }
-    .modern-support-card {
-        padding: 35px 22px;
-    }
-    .modern-support-card h1 {
-        font-size: 1.7rem;
-    }
-    .invite-highlight p {
-        font-size: 1.05rem;
-    }
+display: none;
+}
+.modern-support-card {
+padding: 35px 22px;
+}
+.modern-support-card h1 {
+font-size: 1.7rem;
+}
+.invite-highlight p {
+font-size: 1.05rem;
+}
 }
