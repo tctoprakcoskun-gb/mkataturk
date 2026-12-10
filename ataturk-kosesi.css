@@ -376,6 +376,7 @@ a {
 
 .stanza p {
     font-family: 'Playfair Display', serif;
+    font-style: italic;
     font-size: 1.02rem;
     line-height: 1.75;
     color: #ebe6e8;
