@@ -10,7 +10,7 @@
     <!-- FontAwesome İkon Kütüphanesi -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Bağlı CSS Dosyası -->
-    <link rel="stylesheet" href="style.css?v=13">
+    <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -81,10 +81,13 @@
                 </div>
             </div>
 
-            <!-- Sağ Taraf: Tam Orijinal Atatürk Bölümü -->
+            <!-- Sağ Taraf: Orijinal Atatürk Bölümü + Hover ile Sağa Açılan Biyografi Paneli -->
             <div class="hero-right">
                 <div class="hero-image">
                     <img src="atatürk3.png" alt="Mustafa Kemal Atatürk">
+                    <div class="hover-cue">
+                        <i class="fa-solid fa-circle-info"></i> Tanımak için üzerine gelin
+                    </div>
                 </div>
                 <div class="ornate-nameplate">
                     <span class="corner c-tl"></span>
@@ -102,11 +105,30 @@
                     <span class="date-text">1881 - 193<span class="infinity-eight">∞</span></span>
                     <span class="date-wings">❖</span>
                 </div>
+
+                <!-- Mouse İmleci Üzerine Geldiğinde Sağ Boşluğa Açılan Zarif Kart -->
+                <div class="ataturk-bio-drawer">
+                    <div class="bio-header">
+                        <span class="bio-badge"><i class="fa-solid fa-star"></i> KURUCU LİDER</span>
+                        <h3>Gazi Mustafa Kemal Atatürk</h3>
+                    </div>
+                    <div class="bio-body">
+                        <p>
+                            <strong>1881'de Selanik'te doğan</strong> Mustafa Kemal Atatürk, Osmanlı İmparatorluğu'nun en zorlu döneminde Çanakkale'den Sakarya'ya destansı zaferlerle <strong>Türk Kurtuluş Savaşı'nı</strong> zafere ulaştırdı.
+                        </p>
+                        <p>
+                            <strong>29 Ekim 1923'te Türkiye Cumhuriyeti'ni</strong> kurarak egemenliği kayıtsız şartsız millete teslim etti; eğitimden hukuka, bilimden kadın haklarına yaptığı devrimlerle çağdaş bir ülke inşa etti.
+                        </p>
+                        <div class="bio-highlight">
+                            <i class="fa-solid fa-heart"></i> Türk milleti için o, yalnızca bağımsızlığın mimarı değil; aklın, bilimin ve özgürlüğün ebedi yol göstericisidir.
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Sunucu Kategorileri Vitrini (Canlı Kırmızı & Siyah Bento Düzeni) -->
+    <!-- Sunucu Kategorileri Vitrini -->
     <section class="categories">
         <div class="container">
             <div class="section-title">
@@ -116,7 +138,6 @@
             </div>
 
             <div class="bento-grid">
-                <!-- Kart 1: Atatürk Köşesi -->
                 <div class="bento-card">
                     <div class="card-top">
                         <div class="card-icon"><i class="fa-solid fa-landmark"></i></div>
@@ -127,7 +148,6 @@
                     <a href="ataturk-kosesi.html" class="card-link">Sayfaya Git <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
-                <!-- Kart 2: Sohbet & Özel Ses Odaları -->
                 <div class="bento-card">
                     <div class="card-top">
                         <div class="card-icon"><i class="fa-solid fa-comments"></i></div>
@@ -138,7 +158,6 @@
                     <a href="kanallar.html" class="card-link">Kanalları Gör <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
-                <!-- Kart 3: Eğlence & Mini Oyunlar -->
                 <div class="bento-card">
                     <div class="card-top">
                         <div class="card-icon"><i class="fa-solid fa-dice"></i></div>
@@ -149,7 +168,6 @@
                     <a href="kanallar.html#eglence" class="card-link">Oyunları İncele <i class="fa-solid fa-arrow-right"></i></a>
                 </div>
 
-                <!-- Kart 4: Oyuncu Bul -->
                 <div class="bento-card">
                     <div class="card-top">
                         <div class="card-icon"><i class="fa-solid fa-gamepad"></i></div>
