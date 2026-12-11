@@ -292,19 +292,20 @@
             if (q.includes('yetkili') || q.includes('başvuru') || q.includes('basvuru') || q.includes('alım') || q.includes('alim')) {
                 return 'Evet, yetkili alımlarımız açıktır! Şartlarımız: <strong>MKA tagı</strong> kullanmak, <strong>17 yaş ve üzeri</strong> olmak ve düzenli aktifliktir. Başvurular sunucudaki <strong>#destek</strong> kanalından ticket açılarak alınır. Sonuçlar sunucumuzda duyuru kısmından açıklanacaktır, haberdar olmak için sunucumuza bekleriz.';
             }
-            if (q.includes('discord') || q.includes('link') || q.includes('davet') || q.includes('sunucu')) {
+            if (q.includes('oyun') || q.includes('kanal') || q.includes('valorant') || q.includes('cs') || q.includes('lol')) {
+                return 'Sunucumuzda <strong>Valorant, CS2, League of Legends, PUBG Mobile, Minecraft, FiveM GTA V, Goose Goose Duck, Roblox, EA FC (FIFA), TFT, War Thunder, Bannerlord ve Among Us</strong> oyun kanalları vardır, sunucumuza bekleriz.';
+            }
+            if (q.includes('discord') || q.includes('link') || q.includes('davet')) {
                 return 'Resmi Discord davet bağlantımız: <a href="https://discord.gg" target="_blank" style="color:#ff6670;text-decoration:underline;font-weight:700;">discord.gg/mkataturk</a>';
             }
             if (q.includes('doğum') || q.includes('dogum') || q.includes('tarih') || q.includes('selanik') || q.includes('1881')) {
                 return 'Gazi Mustafa Kemal Atatürk, <strong>1881 yılında Selanik\'te</strong> doğmuş ve 10 Kasım 1938\'de ebediyete intikal etmiştir. Tüm ilkeleri ve sözleri için <strong>Atatürk Köşesi</strong> sayfamızı inceleyebilirsiniz.';
             }
-            if (q.includes('oyun') || q.includes('kanal') || q.includes('valorant') || q.includes('cs') || q.includes('lol')) {
-                return 'Sunucumuzda <strong>Valorant, CS2, League of Legends, PUBG Mobile, Minecraft, FiveM GTA V, Goose Goose Duck, Roblox, EA FC (FIFA), TFT, War Thunder, Bannerlord ve Among Us</strong> oyun kanalları vardır, sunucumuza bekleriz.';
-            }
             if (q.includes('merhaba') || q.includes('selam') || q.includes('sa')) {
                 return 'Selamlar! Hoş geldin. Sana nasıl yardımcı olabilirim?';
             }
             return 'Bu konuda detaylı yardım için Discord sunucumuzdaki <strong>#destek</strong> kanalından ticket açabilir veya üst menüdeki ilgili sayfaları inceleyebilirsiniz.';
+        }
         }
     </script>
 </body>
