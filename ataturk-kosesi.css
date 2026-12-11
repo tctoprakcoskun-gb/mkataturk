@@ -580,3 +580,64 @@ justify-content: center;
 text-align: center;
 }
 }
+.tab-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    max-width: 1120px;
+    margin: 0 auto 35px;
+}
+
+.tab-btn {
+    padding: 10px 15px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.quotes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.quote-card {
+    background: linear-gradient(145deg, rgba(36, 14, 19, 0.9) 0%, rgba(20, 9, 12, 0.95) 100%);
+    border: 1px solid rgba(227, 10, 23, 0.35);
+    border-left: 3px solid var(--bright-red);
+    border-radius: 12px;
+    padding: 24px 26px;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quote-card:hover {
+    border-color: var(--bright-red);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(227, 10, 23, 0.28);
+}
+
+.quote-num {
+    display: inline-block;
+    width: fit-content;
+    background-color: rgba(227, 10, 23, 0.24);
+    border: 1px solid rgba(227, 10, 23, 0.55);
+    color: #ff6670;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 6px;
+}
+
+.quote-card p {
+    font-family: 'Montserrat', sans-serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.98rem;
+    line-height: 1.7;
+    color: #ebe6e8;
+}
