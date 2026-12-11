@@ -211,6 +211,102 @@
             <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
         </div>
     </footer>
+    <div class="mka-ai-widget">
+        <button id="mkaAiToggle" class="mka-ai-btn" title="MKA Asistan">
+            <i class="fa-solid fa-robot"></i>
+        </button>
+
+        <div id="mkaAiBox" class="mka-ai-box">
+            <div class="mka-ai-header">
+                <div class="mka-ai-title">
+                    <i class="fa-solid fa-star"></i>
+                    <div>
+                        <h4>MKA Asistan</h4>
+                        <span>Çevrimiçi • Topluluk & Tarih Botu</span>
+                    </div>
+                </div>
+                <button id="mkaAiClose" class="mka-ai-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div id="mkaAiMessages" class="mka-ai-messages">
+                <div class="ai-msg bot">
+                    Merhaba! Ben <strong>MKA Asistan</strong>. Sunucumuz, kayıt işlemleri, yetkili alımı, oyun kanalları veya Atatürk hakkında merak ettiklerini bana sorabilirsin.
+                </div>
+            </div>
+
+            <div class="mka-ai-quick">
+                <button onclick="askQuick('Nasıl kayıt olurum?')">Nasıl kayıt olurum?</button>
+                <button onclick="askQuick('Yetkili alımı var mı?')">Yetkili alımı var mı?</button>
+                <button onclick="askQuick('Discord linki ne?')">Discord linki ne?</button>
+                <button onclick="askQuick('Atatürk\'ün doğum tarihi')">Atatürk'ün doğum tarihi</button>
+                <button onclick="askQuick('Oyun kanalları')">Oyun kanalları</button>
+            </div>
+
+            <div class="mka-ai-input">
+                <input type="text" id="mkaAiInput" placeholder="Bir soru yazın..." onkeypress="if(event.key==='Enter') sendMkaMsg()">
+                <button onclick="sendMkaMsg()"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const aiToggle = document.getElementById('mkaAiToggle');
+        const aiBox = document.getElementById('mkaAiBox');
+        const aiClose = document.getElementById('mkaAiClose');
+        const aiMessages = document.getElementById('mkaAiMessages');
+        const aiInput = document.getElementById('mkaAiInput');
+
+        aiToggle.onclick = () => aiBox.classList.toggle('open');
+        aiClose.onclick = () => aiBox.classList.remove('open');
+
+        function askQuick(text) {
+            aiInput.value = text;
+            sendMkaMsg();
+        }
+
+        function sendMkaMsg() {
+            const text = aiInput.value.trim();
+            if (!text) return;
+
+            appendMsg(text, 'user');
+            aiInput.value = '';
+
+            setTimeout(() => {
+                const reply = getMkaReply(text.toLowerCase());
+                appendMsg(reply, 'bot');
+            }, 350);
+        }
+
+        function appendMsg(text, sender) {
+            const div = document.createElement('div');
+            div.className = 'ai-msg ' + sender;
+            div.innerHTML = text;
+            aiMessages.appendChild(div);
+            aiMessages.scrollTop = aiMessages.scrollHeight;
+        }
+
+        function getMkaReply(q) {
+            if (q.includes('kayıt') || q.includes('kayit') || q.includes('nasıl girilir')) {
+                return 'Sunucumuza katıldıktan sonra kayıt kanalında <strong>isminizi</strong> belirtmeniz yeterlidir; kayıt yetkililerimiz sizi kısa sürede içeri alacaktır.';
+            }
+            if (q.includes('yetkili') || q.includes('başvuru') || q.includes('basvuru') || q.includes('alım') || q.includes('alim')) {
+                return 'Evet, yetkili alımlarımız açıktır! Şartlarımız: <strong>MKA tagı</strong> kullanmak, <strong>17 yaş ve üzeri</strong> olmak ve düzenli aktifliktir. Başvurular sunucudaki <strong>#destek</strong> kanalından ticket açılarak alınır.';
+            }
+            if (q.includes('discord') || q.includes('link') || q.includes('davet') || q.includes('sunucu')) {
+                return 'Resmi Discord davet bağlantımız: <a href="https://discord.gg" target="_blank" style="color:#ff6670;text-decoration:underline;font-weight:700;">discord.gg/mkataturk</a>';
+            }
+            if (q.includes('doğum') || q.includes('dogum') || q.includes('tarih') || q.includes('selanik') || q.includes('1881')) {
+                return 'Gazi Mustafa Kemal Atatürk, <strong>1881 yılında Selanik\'te</strong> doğmuş ve 10 Kasım 1938\'de ebediyete intikal etmiştir. Tüm ilkeleri ve sözleri için <strong>Atatürk Köşesi</strong> sayfamızı inceleyebilirsiniz.';
+            }
+            if (q.includes('oyun') || q.includes('kanal') || q.includes('valorant') || q.includes('cs') || q.includes('lol')) {
+                return 'Sunucumuzda <strong>Valorant, CS2, LoL, PUBG Mobile, Minecraft, FiveM GTA V, Roblox, EA FC, TFT, War Thunder, Bannerlord, Among Us</strong> dahil 14+ oyun kanalı ve özel ses odası sistemi bulunmaktadır.';
+            }
+            if (q.includes('merhaba') || q.includes('selam') || q.includes('sa')) {
+                return 'Selamlar! Hoş geldin. Sana nasıl yardımcı olabilirim?';
+            }
+            return 'Bu konuda detaylı yardım için Discord sunucumuzdaki <strong>#destek</strong> kanalından ticket açabilir veya üst menüdeki ilgili sayfaları inceleyebilirsiniz.';
+        }
+    </script>
 
 </body>
 </html>
