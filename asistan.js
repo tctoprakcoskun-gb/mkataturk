@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
         .mka-ai-title h4 { font-size: 0.95rem; color: #fff; margin: 0; }
         .mka-ai-title span { font-size: 0.72rem; color: #ffadb2; }
         .mka-ai-close { background: none; border: none; color: #cbc5c7; font-size: 1.1rem; cursor: pointer; }
-        .mka-ai-messages { padding: 16px; height: 310px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .mka-ai-messages { padding: 16px; height: 375px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
         .ai-msg { padding: 10px 13px; border-radius: 12px; font-size: 0.84rem; line-height: 1.48; max-width: 86%; }
         .ai-msg.bot { background: rgba(38,15,20,0.95); border: 1px solid rgba(227,10,23,0.38); color: #f0ecee; align-self: flex-start; }
         .ai-msg.user { background: linear-gradient(90deg, #E30A17, #ff2a38); color: #fff; align-self: flex-end; }
