@@ -948,12 +948,12 @@ a {
 }
 
 .mka-ai-messages {
-    padding: 14px;
-    height: 225px;
+    padding: 16px;
+    height: 310px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
 }
 
 .ai-msg {
