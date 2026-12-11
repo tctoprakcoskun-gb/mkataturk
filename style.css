@@ -1032,3 +1032,45 @@ a {
 .mka-ai-input button:hover {
     background: var(--bright-red);
 }
+.navbar {
+    position: sticky;
+}
+
+.nav-ataturk-bar-img,
+.atam {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 74px;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--primary-red);
+    box-shadow: 0 0 16px rgba(227, 10, 23, 0.55);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nav-ataturk-bar-img:hover,
+.atam:hover {
+    transform: translateY(-50%) scale(1.06);
+    border-color: var(--bright-red);
+    box-shadow: 0 0 22px rgba(255, 42, 56, 0.85);
+}
+
+.nav-ataturk-bar-img img,
+.atam img,
+img.atam {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+}
+
+@media (max-width: 1420px) {
+    .nav-ataturk-bar-img,
+    .atam {
+        display: none;
+    }
+}
