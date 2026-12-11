@@ -949,11 +949,25 @@ a {
 
 .mka-ai-messages {
     padding: 16px;
-    height: 310px;
+    height: 375px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #E30A17 #14080b;
+}
+.mka-ai-messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+.mka-ai-messages::-webkit-scrollbar-track {
+    background: #14080b;
+}
+
+.mka-ai-messages::-webkit-scrollbar-thumb {
+    background: #E30A17;
+    border-radius: 6px;
 }
 
 .ai-msg {
