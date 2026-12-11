@@ -239,7 +239,7 @@
                 <button onclick="askQuick('Yetkili alımı var mı?')">Yetkili alımı var mı?</button>
                 <button onclick="askQuick('Discord linki ne?')">Discord linki ne?</button>
                 <button onclick="askQuick('Atatürk\'ün doğum tarihi')">Atatürk'ün doğum tarihi</button>
-                <button onclick="askQuick('Oyun kanalları')">Oyun kanalları</button>
+                <button onclick="askQuick('Sunucuda hangi oyun kanalları var')">Sunucuda hangi oyun kanalları var</button>
             </div>
 
             <div class="mka-ai-input">
@@ -290,7 +290,7 @@
                 return 'Sunucumuza katıldıktan sonra kayıt kanalında <strong>isminizi</strong> belirtmeniz yeterlidir; kayıt yetkililerimiz sizi kısa sürede içeri alacaktır.';
             }
             if (q.includes('yetkili') || q.includes('başvuru') || q.includes('basvuru') || q.includes('alım') || q.includes('alim')) {
-                return 'Evet, yetkili alımlarımız açıktır! Şartlarımız: <strong>MKA tagı</strong> kullanmak, <strong>17 yaş ve üzeri</strong> olmak ve düzenli aktifliktir. Başvurular sunucudaki <strong>#destek</strong> kanalından ticket açılarak alınır.';
+                return 'Evet, yetkili alımlarımız açıktır! Şartlarımız: <strong>MKA tagı</strong> kullanmak, <strong>17 yaş ve üzeri</strong> olmak ve düzenli aktifliktir. Başvurular sunucudaki <strong>#destek</strong> kanalından ticket açılarak alınır. Sonuçlar sunucumuzda duyuru kısmından açıklanacaktır, haberdar olmak için sunucumuza bekleriz.';
             }
             if (q.includes('discord') || q.includes('link') || q.includes('davet') || q.includes('sunucu')) {
                 return 'Resmi Discord davet bağlantımız: <a href="https://discord.gg" target="_blank" style="color:#ff6670;text-decoration:underline;font-weight:700;">discord.gg/mkataturk</a>';
@@ -299,7 +299,7 @@
                 return 'Gazi Mustafa Kemal Atatürk, <strong>1881 yılında Selanik\'te</strong> doğmuş ve 10 Kasım 1938\'de ebediyete intikal etmiştir. Tüm ilkeleri ve sözleri için <strong>Atatürk Köşesi</strong> sayfamızı inceleyebilirsiniz.';
             }
             if (q.includes('oyun') || q.includes('kanal') || q.includes('valorant') || q.includes('cs') || q.includes('lol')) {
-                return 'Sunucumuzda <strong>Valorant, CS2, LoL, PUBG Mobile, Minecraft, FiveM GTA V, Roblox, EA FC, TFT, War Thunder, Bannerlord, Among Us</strong> dahil 14+ oyun kanalı ve özel ses odası sistemi bulunmaktadır.';
+                return 'Sunucumuzda <strong>Valorant, CS2, League of Legends, PUBG Mobile, Minecraft, FiveM GTA V, Goose Goose Duck, Roblox, EA FC (FIFA), TFT, War Thunder, Bannerlord ve Among Us</strong> oyun kanalları vardır, sunucumuza bekleriz.';
             }
             if (q.includes('merhaba') || q.includes('selam') || q.includes('sa')) {
                 return 'Selamlar! Hoş geldin. Sana nasıl yardımcı olabilirim?';
@@ -307,6 +307,5 @@
             return 'Bu konuda detaylı yardım için Discord sunucumuzdaki <strong>#destek</strong> kanalından ticket açabilir veya üst menüdeki ilgili sayfaları inceleyebilirsiniz.';
         }
     </script>
-
 </body>
 </html>
