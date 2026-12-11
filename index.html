@@ -278,7 +278,7 @@
         }
     }
 
-    function sendMkaMsg() {
+    async function sendMkaMsg() {
         const aiInput = document.getElementById("mkaAiInput");
         const aiMessages = document.getElementById("mkaAiMessages");
         if (!aiInput || !aiMessages) return;
@@ -289,44 +289,34 @@
         appendMsg(text, "user");
         aiInput.value = "";
 
-        setTimeout(function() {
-            const reply = getMkaReply(text.toLowerCase());
-            appendMsg(reply, "bot");
-        }, 350);
+        const loadingId = "loading-" + Date.now();
+        appendMsg("MKA Asistan düşünüyor...", "bot", loadingId);
+
+        try {
+            const response = await fetch("https://workers.dev", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: text })
+            });
+            const data = await response.json();
+            const loadingEl = document.getElementById(loadingId);
+            if (loadingEl) loadingEl.innerHTML = data.reply;
+        } catch (err) {
+            const loadingEl = document.getElementById(loadingId);
+            if (loadingEl) loadingEl.innerHTML = 'Şu an bağlantı kurulamadı, lütfen sunucumuzdaki <strong>#destek</strong> kanalından bize ulaşın.';
+        }
     }
 
-    function appendMsg(text, sender) {
+    function appendMsg(text, sender, id) {
         const aiMessages = document.getElementById("mkaAiMessages");
         const div = document.createElement("div");
         div.className = "ai-msg " + sender;
+        if (id) div.id = id;
         div.innerHTML = text;
         aiMessages.appendChild(div);
         aiMessages.scrollTop = aiMessages.scrollHeight;
     }
-
-    function getMkaReply(q) {
-        if (q.includes("kayıt") || q.includes("kayit") || q.includes("nasıl girilir")) {
-            return 'Sunucumuza katıldıktan sonra kayıt kanalında <strong>isminizi</strong> belirtmeniz yeterlidir; kayıt yetkililerimiz sizi kısa sürede içeri alacaktır.';
-        }
-        if (q.includes("yetkili") || q.includes("başvuru") || q.includes("basvuru") || q.includes("alım") || q.includes("alim")) {
-            return 'Evet, yetkili alımlarımız açıktır! Şartlarımız: <strong>MKA tagı</strong> kullanmak, <strong>17 yaş ve üzeri</strong> olmak ve düzenli aktifliktir. Başvurular sunucudaki <strong>#destek</strong> kanalından ticket açılarak alınır. Sonuçlar sunucumuzda duyuru kısmından açıklanacaktır, haberdar olmak için sunucumuza bekleriz.';
-        }
-        if (q.includes("oyun") || q.includes("kanal") || q.includes("valorant") || q.includes("cs") || q.includes("lol")) {
-            return 'Sunucumuzda <strong>Valorant, CS2, League of Legends, PUBG Mobile, Minecraft, FiveM GTA V, Goose Goose Duck, Roblox, EA FC (FIFA), TFT, War Thunder, Bannerlord ve Among Us</strong> oyun kanalları vardır, sunucumuza bekleriz.';
-        }
-        if (q.includes("discord") || q.includes("link") || q.includes("davet")) {
-            return 'Resmi Discord davet bağlantımız: <a href="https://discord.gg" target="_blank" style="color:#ff6670;text-decoration:underline;font-weight:700;">discord.gg/mkataturk</a>';
-        }
-        if (q.includes("doğum") || q.includes("dogum") || q.includes("tarih") || q.includes("selanik") || q.includes("1881")) {
-            return 'Gazi Mustafa Kemal Atatürk, <strong>1881 yılında Selanik\'te</strong> doğmuş ve 10 Kasım 1938\'de ebediyete intikal etmiştir. Tüm ilkeleri ve sözleri için <strong>Atatürk Köşesi</strong> sayfamızı inceleyebilirsiniz.';
-        }
-        if (q.includes("merhaba") || q.includes("selam") || q.includes("sa")) {
-            return 'Selamlar! Hoş geldin. Sana nasıl yardımcı olabilirim?';
-        }
-        return 'Bu konuda detaylı yardım için Discord sunucumuzdaki <strong>#destek</strong> kanalından ticket açabilir veya üst menüdeki ilgili sayfaları inceleyebilirsiniz.';
-    }
 </script>
-
     
 </body>
 </html>
