@@ -252,65 +252,81 @@
             </div>
         </div>
     </div>
-
     <script>
-        const aiToggle = document.getElementById('mkaAiToggle');
-        const aiBox = document.getElementById('mkaAiBox');
-        const aiClose = document.getElementById('mkaAiClose');
-        const aiMessages = document.getElementById('mkaAiMessages');
-        const aiInput = document.getElementById('mkaAiInput');
+    document.addEventListener("DOMContentLoaded", function() {
+        const aiToggle = document.querySelector(".mka-ai-btn");
+        const aiBox = document.querySelector(".mka-ai-box");
+        const aiClose = document.querySelector(".mka-ai-close");
 
-        aiToggle.onclick = () => aiBox.classList.toggle('open');
-        aiClose.onclick = () => aiBox.classList.remove('open');
+        if (aiToggle && aiBox) {
+            aiToggle.addEventListener("click", function() {
+                aiBox.classList.toggle("open");
+            });
+        }
+        if (aiClose && aiBox) {
+            aiClose.addEventListener("click", function() {
+                aiBox.classList.remove("open");
+            });
+        }
+    });
 
-        function askQuick(text) {
+    function askQuick(text) {
+        const aiInput = document.getElementById("mkaAiInput");
+        if (aiInput) {
             aiInput.value = text;
             sendMkaMsg();
         }
+    }
 
-        function sendMkaMsg() {
-            const text = aiInput.value.trim();
-            if (!text) return;
+    function sendMkaMsg() {
+        const aiInput = document.getElementById("mkaAiInput");
+        const aiMessages = document.getElementById("mkaAiMessages");
+        if (!aiInput || !aiMessages) return;
 
-            appendMsg(text, 'user');
-            aiInput.value = '';
+        const text = aiInput.value.trim();
+        if (!text) return;
 
-            setTimeout(() => {
-                const reply = getMkaReply(text.toLowerCase());
-                appendMsg(reply, 'bot');
-            }, 350);
+        appendMsg(text, "user");
+        aiInput.value = "";
+
+        setTimeout(function() {
+            const reply = getMkaReply(text.toLowerCase());
+            appendMsg(reply, "bot");
+        }, 350);
+    }
+
+    function appendMsg(text, sender) {
+        const aiMessages = document.getElementById("mkaAiMessages");
+        const div = document.createElement("div");
+        div.className = "ai-msg " + sender;
+        div.innerHTML = text;
+        aiMessages.appendChild(div);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+    }
+
+    function getMkaReply(q) {
+        if (q.includes("kayıt") || q.includes("kayit") || q.includes("nasıl girilir")) {
+            return 'Sunucumuza katıldıktan sonra kayıt kanalında <strong>isminizi</strong> belirtmeniz yeterlidir; kayıt yetkililerimiz sizi kısa sürede içeri alacaktır.';
         }
+        if (q.includes("yetkili") || q.includes("başvuru") || q.includes("basvuru") || q.includes("alım") || q.includes("alim")) {
+            return 'Evet, yetkili alımlarımız açıktır! Şartlarımız: <strong>MKA tagı</strong> kullanmak, <strong>17 yaş ve üzeri</strong> olmak ve düzenli aktifliktir. Başvurular sunucudaki <strong>#destek</strong> kanalından ticket açılarak alınır. Sonuçlar sunucumuzda duyuru kısmından açıklanacaktır, haberdar olmak için sunucumuza bekleriz.';
+        }
+        if (q.includes("oyun") || q.includes("kanal") || q.includes("valorant") || q.includes("cs") || q.includes("lol")) {
+            return 'Sunucumuzda <strong>Valorant, CS2, League of Legends, PUBG Mobile, Minecraft, FiveM GTA V, Goose Goose Duck, Roblox, EA FC (FIFA), TFT, War Thunder, Bannerlord ve Among Us</strong> oyun kanalları vardır, sunucumuza bekleriz.';
+        }
+        if (q.includes("discord") || q.includes("link") || q.includes("davet")) {
+            return 'Resmi Discord davet bağlantımız: <a href="https://discord.gg" target="_blank" style="color:#ff6670;text-decoration:underline;font-weight:700;">discord.gg/mkataturk</a>';
+        }
+        if (q.includes("doğum") || q.includes("dogum") || q.includes("tarih") || q.includes("selanik") || q.includes("1881")) {
+            return 'Gazi Mustafa Kemal Atatürk, <strong>1881 yılında Selanik\'te</strong> doğmuş ve 10 Kasım 1938\'de ebediyete intikal etmiştir. Tüm ilkeleri ve sözleri için <strong>Atatürk Köşesi</strong> sayfamızı inceleyebilirsiniz.';
+        }
+        if (q.includes("merhaba") || q.includes("selam") || q.includes("sa")) {
+            return 'Selamlar! Hoş geldin. Sana nasıl yardımcı olabilirim?';
+        }
+        return 'Bu konuda detaylı yardım için Discord sunucumuzdaki <strong>#destek</strong> kanalından ticket açabilir veya üst menüdeki ilgili sayfaları inceleyebilirsiniz.';
+    }
+</script>
 
-        function appendMsg(text, sender) {
-            const div = document.createElement('div');
-            div.className = 'ai-msg ' + sender;
-            div.innerHTML = text;
-            aiMessages.appendChild(div);
-            aiMessages.scrollTop = aiMessages.scrollHeight;
-        }
-
-        function getMkaReply(q) {
-            if (q.includes('kayıt') || q.includes('kayit') || q.includes('nasıl girilir')) {
-                return 'Sunucumuza katıldıktan sonra kayıt kanalında <strong>isminizi</strong> belirtmeniz yeterlidir; kayıt yetkililerimiz sizi kısa sürede içeri alacaktır.';
-            }
-            if (q.includes('yetkili') || q.includes('başvuru') || q.includes('basvuru') || q.includes('alım') || q.includes('alim')) {
-                return 'Evet, yetkili alımlarımız açıktır! Şartlarımız: <strong>MKA tagı</strong> kullanmak, <strong>17 yaş ve üzeri</strong> olmak ve düzenli aktifliktir. Başvurular sunucudaki <strong>#destek</strong> kanalından ticket açılarak alınır. Sonuçlar sunucumuzda duyuru kısmından açıklanacaktır, haberdar olmak için sunucumuza bekleriz.';
-            }
-            if (q.includes('oyun') || q.includes('kanal') || q.includes('valorant') || q.includes('cs') || q.includes('lol')) {
-                return 'Sunucumuzda <strong>Valorant, CS2, League of Legends, PUBG Mobile, Minecraft, FiveM GTA V, Goose Goose Duck, Roblox, EA FC (FIFA), TFT, War Thunder, Bannerlord ve Among Us</strong> oyun kanalları vardır, sunucumuza bekleriz.';
-            }
-            if (q.includes('discord') || q.includes('link') || q.includes('davet')) {
-                return 'Resmi Discord davet bağlantımız: <a href="https://discord.gg" target="_blank" style="color:#ff6670;text-decoration:underline;font-weight:700;">discord.gg/mkataturk</a>';
-            }
-            if (q.includes('doğum') || q.includes('dogum') || q.includes('tarih') || q.includes('selanik') || q.includes('1881')) {
-                return 'Gazi Mustafa Kemal Atatürk, <strong>1881 yılında Selanik\'te</strong> doğmuş ve 10 Kasım 1938\'de ebediyete intikal etmiştir. Tüm ilkeleri ve sözleri için <strong>Atatürk Köşesi</strong> sayfamızı inceleyebilirsiniz.';
-            }
-            if (q.includes('merhaba') || q.includes('selam') || q.includes('sa')) {
-                return 'Selamlar! Hoş geldin. Sana nasıl yardımcı olabilirim?';
-            }
-            return 'Bu konuda detaylı yardım için Discord sunucumuzdaki <strong>#destek</strong> kanalından ticket açabilir veya üst menüdeki ilgili sayfaları inceleyebilirsiniz.';
-        }
-        }
-    </script>
+    
 </body>
 </html>
