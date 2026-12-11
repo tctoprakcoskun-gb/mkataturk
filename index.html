@@ -292,8 +292,10 @@
         const loadingId = "loading-" + Date.now();
         appendMsg("MKA Asistan düşünüyor...", "bot", loadingId);
 
+        const workerUrl = "https://" + "mka-sistem.tctoprakcoskun.workers.dev";
+
         try {
-            const response = await fetch("https://workers.dev", {
+            const response = await fetch(workerUrl, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ message: text })
@@ -317,6 +319,7 @@
         aiMessages.scrollTop = aiMessages.scrollHeight;
     }
 </script>
+
     
 </body>
 </html>
