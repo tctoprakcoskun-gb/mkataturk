@@ -528,3 +528,37 @@ grid-template-rows: repeat(10, 28px);
 }
 .bs-cell { width: 28px; height: 28px; }
 }
+/* =========================================================
+   👇 BURADAN AŞAĞISINI KOPYALAYIP EN ALTA YAPIŞTIR 👇
+   ========================================================= */
+.arena-warn-toast {
+    position: fixed;
+    top: 85px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: linear-gradient(135deg, #2b0c12 0%, #16070a 100%);
+    border: 1px solid var(--bright-red);
+    border-left: 4px solid var(--bright-red);
+    color: #fff;
+    padding: 13px 22px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), 0 0 20px rgba(227, 10, 23, 0.45);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+.arena-warn-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.arena-warn-toast i {
+    color: var(--bright-red);
+    font-size: 1.15rem;
+}
