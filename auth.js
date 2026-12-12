@@ -4,18 +4,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const authStyle = document.createElement("style");
     authStyle.innerHTML = `
-        /* Orta menünün sağ tarafındaki boş alana Giriş Yap + Atatürk Fotoğrafı ekler */
+        .nav-container {
+            position: relative !important;
+        }
+        /* Sunucuya Katıl butonunun hemen 16px sağına yerleşir, orta menüyü bozmaz */
         .nav-outer-right {
             position: absolute;
-            right: 24px;
+            left: calc(100% + 16px);
             top: 50%;
             transform: translateY(-50%);
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             z-index: 1002;
         }
-        /* Atatürk fotoğrafını bu sağ grubun en sağına sabitler */
         .nav-ataturk-bar-img,
         .atam {
             position: static !important;
@@ -27,7 +29,6 @@ document.addEventListener("DOMContentLoaded", function () {
             height: 46px !important;
             flex-shrink: 0;
         }
-        /* Yazıların asla alt satıra düşmemesi için tek satır kilidi */
         .nav-links a,
         .btn-discord-nav,
         .btn-discord-login {
@@ -37,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
             background: rgba(227, 10, 23, 0.18);
             color: #fff;
             border: 1px solid #E30A17;
-            padding: 10px 18px;
+            padding: 10px 16px;
             border-radius: 6px;
             font-weight: 700;
             font-size: 0.9rem;
@@ -93,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
             background: #E30A17;
             color: #fff;
         }
-        @media (max-width: 1580px) {
+        @media (max-width: 1620px) {
             .nav-outer-right {
                 display: none;
             }
@@ -107,7 +108,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const accessToken = params.get("access_token");
 
     if (accessToken) {
-        fetch("https://" + "https://discord.com", {
+        const apiUrl = "https://" + "https://discord.com";
+        fetch(apiUrl, {
             headers: { Authorization: "Bearer " + accessToken }
         })
             .then((res) => res.json())
@@ -133,17 +135,17 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function renderAuthUI() {
-        const navbar = document.querySelector(".navbar");
-        if (!navbar) return;
+        const navContainer = document.querySelector(".nav-container");
+        if (!navContainer) return;
 
-        let outerRight = navbar.querySelector(".nav-outer-right");
+        let outerRight = navContainer.querySelector(".nav-outer-right");
         if (!outerRight) {
             outerRight = document.createElement("div");
             outerRight.className = "nav-outer-right";
-            navbar.appendChild(outerRight);
+            navContainer.appendChild(outerRight);
         }
 
-        const ataturkPhoto = navbar.querySelector(".nav-ataturk-bar-img, .atam");
+        const ataturkPhoto = document.querySelector(".nav-ataturk-bar-img, .atam");
         if (ataturkPhoto && ataturkPhoto.parentElement !== outerRight) {
             outerRight.appendChild(ataturkPhoto);
         }
@@ -170,8 +172,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 renderAuthUI();
             };
         } else {
-            const oauthBase = "https://" + "https://discord.com";
-            const authUrl = `${oauthBase}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
+            const oauthUrl = "https://" + "https://discord.com";
+            const authUrl = `${oauthUrl}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
             authSlot.innerHTML = `
                 <a href="${authUrl}" class="btn-discord-login">
                     <i class="fa-solid fa-right-to-bracket"></i> Giriş Yap
