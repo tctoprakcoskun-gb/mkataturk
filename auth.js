@@ -1,13 +1,12 @@
 document.addEventListener("DOMContentLoaded", function () {
     const CLIENT_ID = "1581301184604405842";
-    const REDIRECT_URI = "https://" + "tctoprakcoskun-gb.github.io/mkataturk/";
+    const REDIRECT_URI = "https://github.io";
 
     const authStyle = document.createElement("style");
     authStyle.innerHTML = `
         .nav-container {
             position: relative !important;
         }
-        /* Sunucuya Katıl butonunun hemen 16px sağına yerleşir, orta menüyü bozmaz */
         .nav-outer-right {
             position: absolute;
             left: calc(100% + 16px);
@@ -108,17 +107,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const accessToken = params.get("access_token");
 
     if (accessToken) {
-        const apiUrl = "https://" + "https://discord.com";
-        fetch(apiUrl, {
+        fetch("https://discord.com", {
             headers: { Authorization: "Bearer " + accessToken }
         })
             .then((res) => res.json())
             .then((user) => {
                 if (user && user.id) {
-                    const cdnBase = "https://" + "https://discordapp.com";
                     const avatarUrl = user.avatar
-                        ? `${cdnBase}/avatars/${user.id}/${user.avatar}.png`
-                        : `${cdnBase}/embed/avatars/0.png`;
+                        ? `https://discordapp.com{user.id}/${user.avatar}.png`
+                        : `https://discordapp.com`;
                     const userData = {
                         id: user.id,
                         name: user.global_name || user.username,
@@ -172,8 +169,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 renderAuthUI();
             };
         } else {
-            const oauthUrl = "https://" + "https://discord.com";
-            const authUrl = `${oauthUrl}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
+            const authUrl = `https://discord.com{CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
             authSlot.innerHTML = `
                 <a href="${authUrl}" class="btn-discord-login">
                     <i class="fa-solid fa-right-to-bracket"></i> Giriş Yap
