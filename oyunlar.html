@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oyunlar ve Eğlence | 1881 - 193∞ MKA</title>
-    <link rel="icon" type="image/png" href="atam.png">
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="sekmeresmi.png">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="https://cloudflare.com">
     <link rel="stylesheet" href="oyunlar.css">
 </head>
 <body>
@@ -27,12 +27,12 @@
                 </div>
             </a>
             <nav class="nav-links">
-                <a href="index.html" style="color:#ff6670; font-weight:800;">Ana Sayfaya Dön</a>
-                <a href="#" onclick="openArenaModal(event)">Atatürk Köşesi</a>
-                <a href="#" onclick="openArenaModal(event)">Kanallar & Oyunlar</a>
-                <a href="#" onclick="openArenaModal(event)">Kurallar & Bilgi</a>
-                <a href="#" onclick="openArenaModal(event)">Yetkili Başvuru</a>
-                <a href="#" onclick="openArenaModal(event)">Destek</a>
+                <a href="index.html">Ana Sayfa</a>
+                <a href="ataturk-kosesi.html">Atatürk Köşesi</a>
+                <a href="kanallar.html">Kanallar & Oyunlar</a>
+                <a href="kurallar.html">Kurallar & Bilgi</a>
+                <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
+                <a href="destek.html">Destek</a>
             </nav>
             <a href="https://discord.gg" target="_blank" class="btn-discord-nav">
                 <i class="fa-brands fa-discord"></i> Sunucuya Katıl
@@ -40,26 +40,12 @@
         </div>
     </header>
 
-    <!-- Yakut Kırmızısı Orta Uyarı Penceresi -->
-    <div id="arenaModalOverlay" class="arena-modal-overlay">
-        <div class="arena-modal-box">
-            <div class="arena-modal-icon">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3>Sayfa Değişikliği Kilitli</h3>
-            <p>Oyun arenasından çıkmak için lütfen üst menüdeki <strong>"Ana Sayfaya Dön"</strong> tuşuna basınız.</p>
-            <div class="arena-modal-actions">
-                <button class="btn-game secondary" onclick="closeArenaModal()">Oyunda Kal</button>
-                <a href="index.html" class="btn-game"><i class="fa-solid fa-house"></i> Ana Sayfaya Dön</a>
-            </div>
-        </div>
-    </div>
     <!-- Başlık ve Oyuncu Profil Barı -->
     <section class="page-header">
         <div class="container">
             <div class="badge"><i class="fa-solid fa-gamepad"></i> MKA OYUN ARENASI</div>
             <h1>Oyunlar ve Eğlence</h1>
-            <p style="color: var(--text-muted);">Topluluk üyelerimize özel Okey masası ve Amiral Battı savaşı.</p>
+            <p style="color: var(--text-muted);">Topluluk üyelerimize özel 4 Kişilik Okey ve 2 Kişilik Amiral Battı masaları.</p>
 
             <div id="playerProfileBar" class="player-status-bar" style="display:none;">
                 <img id="playerAvatar" src="" alt="Avatar">
@@ -69,35 +55,48 @@
         </div>
     </section>
 
-    <!-- Oyun Seçimi ve Alanı -->
+    <!-- Oyun Seçim Lobisi ve Masalar -->
     <section class="games-arena">
         <div class="container">
-            <div class="game-selector">
-                <button class="game-tab-btn active" onclick="switchGame('okeyPanel', this)">
-                    <i class="fa-solid fa-border-all"></i> 106 Taş Okey (4 Kişilik)
-                </button>
-                <button class="game-tab-btn" onclick="switchGame('battleshipPanel', this)">
-                    <i class="fa-solid fa-ship"></i> Amiral Battı
-                </button>
+
+            <!-- 1. AŞAMA: KARE OYUN KARTLARI -->
+            <div id="gameLobby">
+                <h2 class="lobby-title">Oyunlar</h2>
+                <div class="game-cards-grid">
+                    <div class="game-square-card" onclick="openGameBoard('okeyPanel')">
+                        <div class="game-square-icon"><i class="fa-solid fa-border-all"></i></div>
+                        <h3>Okey</h3>
+                        <span class="game-player-badge"><i class="fa-solid fa-users"></i> 4 Kişilik Masa</span>
+                        <span class="game-play-cta">Masaya Otur</span>
+                    </div>
+
+                    <div class="game-square-card" onclick="openGameBoard('battleshipPanel')">
+                        <div class="game-square-icon"><i class="fa-solid fa-ship"></i></div>
+                        <h3>Amiral Battı</h3>
+                        <span class="game-player-badge"><i class="fa-solid fa-user-group"></i> 2 Kişilik Savaş</span>
+                        <span class="game-play-cta">Savaşa Başla</span>
+                    </div>
+                </div>
             </div>
 
-            <!-- ==================== 1. OKEY OYUNU ==================== -->
-            <div id="okeyPanel" class="game-panel active">
+            <!-- 2. AŞAMA: 4 KİŞİLİK OKEY MASASI -->
+            <div id="okeyPanel" class="game-panel">
                 <div class="arena-card">
                     <div class="okey-top-info">
-                        <h2><i class="fa-solid fa-chess-board" style="color:var(--bright-red);"></i> Klasik Okey Masası</h2>
-                        <div id="okeyMsg" class="okey-status-msg">Sıra sende! 15 taşın var, ıstakadan bir taş seçip sağa at veya El Aç.</div>
+                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <button class="btn-game secondary" onclick="backToLobby()"><i class="fa-solid fa-arrow-left"></i> Oyunlara Dön</button>
+                            <h2><i class="fa-solid fa-chess-board" style="color:var(--bright-red);"></i> 4 Kişilik Klasik Okey</h2>
+                        </div>
+                        <div id="okeyMsg" class="okey-status-msg">Sıra sende! 15 taşın var, ıstakadan bir taş seçip sağa at.</div>
                     </div>
 
                     <div class="okey-table">
-                        <!-- Rakipler -->
                         <div class="okey-bots-row">
-                            <div class="bot-seat" id="seatWest"><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Sol Rakip (Bot 3) • <span id="westCount">14</span> Taş</div>
-                            <div class="bot-seat" id="seatNorth"><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Karşı Rakip (Bot 2) • <span id="northCount">14</span> Taş</div>
-                            <div class="bot-seat" id="seatEast"><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Sağ Rakip (Bot 1) • <span id="eastCount">14</span> Taş</div>
+                            <div class="bot-seat" id="seatWest"><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Sol Rakip (Bot 3) • 14 Taş</div>
+                            <div class="bot-seat" id="seatNorth"><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Karşı Rakip (Bot 2) • 14 Taş</div>
+                            <div class="bot-seat" id="seatEast"><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Sağ Rakip (Bot 1) • 14 Taş</div>
                         </div>
 
-                        <!-- Orta Alan (Soldan Al / Gösterge / Deste / Sağa At) -->
                         <div class="okey-center-area">
                             <div class="center-box-item">
                                 <span>Soldan Atılan (Çek)</span>
@@ -120,7 +119,6 @@
                             </div>
                         </div>
 
-                        <!-- Oyuncu Istakası -->
                         <div>
                             <div class="istaka-board">
                                 <div class="istaka-row" id="istakaRow0"></div>
@@ -139,12 +137,15 @@
                 </div>
             </div>
 
-            <!-- ==================== 2. AMİRAL BATTI ==================== -->
+            <!-- 3. AŞAMA: 2 KİŞİLİK AMİRAL BATTI -->
             <div id="battleshipPanel" class="game-panel">
                 <div class="arena-card">
                     <div class="okey-top-info">
-                        <h2><i class="fa-solid fa-crosshairs" style="color:var(--bright-red);"></i> Amiral Battı Savaşı</h2>
-                        <div id="bsMsg" class="okey-status-msg">Gemilerini yerleştirmek için "Gemileri Karıştır"a bas veya doğrudan "Savaşı Başlat"a tıkla!</div>
+                        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <button class="btn-game secondary" onclick="backToLobby()"><i class="fa-solid fa-arrow-left"></i> Oyunlara Dön</button>
+                            <h2><i class="fa-solid fa-crosshairs" style="color:var(--bright-red);"></i> 2 Kişilik Amiral Battı</h2>
+                        </div>
+                        <div id="bsMsg" class="okey-status-msg">Gemilerin hazır! İstersen karıştır, ardından "Savaşı Başlat"a tıkla.</div>
                     </div>
 
                     <div class="okey-controls" style="margin-bottom: 15px;">
@@ -154,19 +155,21 @@
 
                     <div class="battleship-wrapper">
                         <div class="bs-board-box">
-                            <h3><i class="fa-solid fa-shield-halved"></i> Senin Filon</h3>
+                            <h3><i class="fa-solid fa-shield-halved"></i> Senin Filon (1. Oyuncu)</h3>
                             <div id="playerGrid" class="bs-grid"></div>
                         </div>
                         <div class="bs-board-box">
-                            <h3><i class="fa-solid fa-radar"></i> Düşman Radarı (Ateş Et)</h3>
+                            <h3><i class="fa-solid fa-radar"></i> Rakip Radarı (2. Oyuncu - Ateş Et)</h3>
                             <div id="enemyGrid" class="bs-grid"></div>
                         </div>
                     </div>
                 </div>
             </div>
+
         </div>
     </section>
 
+    <!-- Tek Footer -->
     <footer class="footer">
         <div class="container">
             <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
@@ -176,250 +179,192 @@
     <!-- Ortak Auth ve Asistan -->
     <script src="auth.js"></script>
     <script src="asistan.js"></script>
-
-    <!-- =========================================================
-         👇 BURADAN AŞAĞISINI ESKİ <script> YERİNE TAMAMEN YAPIŞTIR 👇
-         ========================================================= -->
-    <!-- =========================================================
-     BURASI oyunlar.html DOSYANDA ZATEN VAR OLAN 10 SATIR
-     ========================================================= -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
-        </div>
-    </footer>
-
-    <!-- Ortak Auth ve Asistan -->
-    <script src="auth.js"></script>
-    <script src="asistan.js"></script>
-
-    <!-- =========================================================
-         👇 BURADAN AŞAĞISINI ESKİ <script> YERİNE TAMAMEN YAPIŞTIR 👇
-         ========================================================= -->
     <script>
-        /* 1. UYARI PENCERESİ (KİLİTLİ SEKMELER İÇİN) */
-        function openArenaModal(e) {
-            if (e) e.preventDefault();
-            const modal = document.getElementById("arenaModalOverlay");
-            if (modal) {
-                modal.classList.add("show");
-            } else {
-                alert("Lütfen üst menüdeki 'Ana Sayfaya Dön' tuşuna basınız.");
-            }
-        }
-
-        function closeArenaModal() {
-            const modal = document.getElementById("arenaModalOverlay");
-            if (modal) modal.classList.remove("show");
-        }
-
-        /* 2. OYUNCU PROFİLİ VE OYUN SEKMELERİ */
-        function loadGameProfile() {
-            const user = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
-            const bar = document.getElementById("playerProfileBar");
-            if (user && bar) {
-                bar.style.display = "inline-flex";
-                document.getElementById("playerAvatar").src = user.avatar;
-                document.getElementById("playerName").textContent = user.name;
-            }
-        }
-
-        window.addEventListener("mkaUserUpdated", loadGameProfile);
-        document.addEventListener("DOMContentLoaded", function () {
-            setTimeout(loadGameProfile, 300);
-            initOkey();
-            setupBattleship();
-        });
-
-        const logoutBtn = document.getElementById("logoutGamesBtn");
-        if (logoutBtn) {
-            logoutBtn.onclick = function () {
-                localStorage.removeItem("mka_discord_user");
-                window.location.href = "index.html";
-            };
-        }
-
-        function switchGame(panelId, btn) {
-            document.querySelectorAll(".game-panel").forEach(p => p.classList.remove("active"));
-            document.querySelectorAll(".game-tab-btn").forEach(b => b.classList.remove("active"));
-            document.getElementById(panelId).classList.add("active");
-            btn.classList.add("active");
-        }
-
-        /* 3. OKEY OYUNU */
-        let okeyDeck = new Array();
-        let indicatorTile = null, okeyColor = "", okeyNum = 0;
-        let rack = new Array(28).fill(null);
-        let selectedSlot = null;
-        let leftDiscard = new Array();
-        let rightDiscard = new Array();
-        let botHands = new Array(new Array(), new Array(), new Array());
-        let isPlayerTurn = true, hasDrawn = true, gameOverOkey = false;
-
-        function initOkey() {
-            const colors = new Array("red", "black", "blue", "yellow");
-            okeyDeck = new Array();
-            let idCounter = 1;
-
-            for (let copy = 0; copy < 2; copy++) {
-                for (let c of colors) {
-                    for (let n = 1; n <= 13; n++) {
-                        okeyDeck.push({ id: idCounter++, color: c, num: n, isFalseJoker: false });
-                    }
-                }
-            }
-            okeyDeck.push({ id: idCounter++, color: "joker", num: 0, isFalseJoker: true });
-            okeyDeck.push({ id: idCounter++, color: "joker", num: 0, isFalseJoker: true });
-
-            for (let i = okeyDeck.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                const temp = okeyDeck[i];
-                okeyDeck[i] = okeyDeck[j];
-                okeyDeck[j] = temp;
-            }
-
-            let indIdx = okeyDeck.findIndex(t => !t.isFalseJoker);
-            indicatorTile = okeyDeck.splice(indIdx, 1)[0];
-            okeyColor = indicatorTile.color;
-            okeyNum = indicatorTile.num === 13 ? 1 : indicatorTile.num + 1;
-
-            rack = new Array(28).fill(null);
-            for (let i = 0; i < 15; i++) rack[i] = okeyDeck.pop();
-            for (let b = 0; b < 3; b++) {
-                botHands[b] = new Array();
-                for (let i = 0; i < 14; i++) botHands[b].push(okeyDeck.pop());
-            }
-
-            leftDiscard = new Array();
-            rightDiscard = new Array();
-            selectedSlot = null;
-            isPlayerTurn = true;
-            hasDrawn = true;
-            gameOverOkey = false;
-
-            setOkeyMsg("Gösterge: " + colorTr(okeyColor) + " " + indicatorTile.num + " | Okey Taşı: " + colorTr(okeyColor) + " " + okeyNum + ". Sıra sende, bir taş seçip sağa at!");
-            renderOkey();
-        }
-
-        function colorTr(c) {
-            return { red: "Kırmızı", black: "Siyah", blue: "Mavi", yellow: "Sarı" }[c] || "";
-        }
-
-        function isRealOkey(tile) {
-            return !tile.isFalseJoker && tile.color === okeyColor && tile.num === okeyNum;
-        }
-
-        function getEffectiveTile(tile) {
-            if (isRealOkey(tile)) return { isWild: true };
-            if (tile.isFalseJoker) return { isWild: false, color: okeyColor, num: okeyNum };
-            return { isWild: false, color: tile.color, num: tile.num };
-        }
-
-        function setOkeyMsg(txt) {
-            const el = document.getElementById("okeyMsg");
-            if (el) el.textContent = txt;
-        }
-
-        function renderTileHtml(tile, extraClass, onclickStr) {
-            extraClass = extraClass || "";
-            onclickStr = onclickStr || "";
-            if (!tile) return '<div class="okey-tile empty-slot ' + extraClass + '" ' + onclickStr + '></div>';
-            const okeyStar = isRealOkey(tile) ? '<span class="okey-badge-star">★</span>' : "";
-            if (tile.isFalseJoker) {
-                return '<div class="okey-tile tile-joker ' + extraClass + '" ' + onclickStr + '>SAHTE<span class="tile-dot"></span></div>';
-            }
-            return '<div class="okey-tile tile-' + tile.color + ' ' + extraClass + '" ' + onclickStr + '>' + okeyStar + tile.num + '<span class="tile-dot"></span></div>';
-        }
-
-        function renderOkey() {
-            document.getElementById("deckCount").textContent = okeyDeck.length;
-            document.getElementById("indicatorSlot").outerHTML = renderTileHtml(indicatorTile, "", 'id="indicatorSlot"');
-
-            const lTop = leftDiscard.length ? leftDiscard[leftDiscard.length - 1] : null;
-            document.getElementById("leftDiscardSlot").outerHTML = renderTileHtml(lTop, "", 'id="leftDiscardSlot" onclick="drawFromLeft()"');
-
-            const rTop = rightDiscard.length ? rightDiscard[rightDiscard.length - 1] : null;
-            document.getElementById("rightDiscardSlot").outerHTML = renderTileHtml(rTop, "", 'id="rightDiscardSlot"');
-
-            const r0 = document.getElementById("istakaRow0");
-            const r1 = document.getElementById("istakaRow1");
-            r0.innerHTML = "";
-            r1.innerHTML = "";
-
-            for (let i = 0; i < 28; i++) {
-                const sel = selectedSlot === i ? "selected" : "";
-                const html = renderTileHtml(rack[i], sel, 'onclick="onSlotClick(' + i + ')"');
-                if (i < 14) r0.innerHTML += html;
-                else r1.innerHTML += html;
-            }
-        }
-
-        function onSlotClick(idx) {
-            if (selectedSlot === null) {
-                if (rack[idx]) selectedSlot = idx;
-            } else if (selectedSlot === idx) {
-                selectedSlot = null;
-            } else {
-                const temp = rack[selectedSlot];
-                rack[selectedSlot] = rack[idx];
-                rack[idx] = temp;
-                selectedSlot = null;
-            }
-            renderOkey();
-        }
-
-        function drawFromDeck() {
-            if (gameOverOkey || !isPlayerTurn || hasDrawn) {
-                setOkeyMsg("Şu an taş çekemezsin! Önce ıstakadan bir taş atmalısın.");
-                return;
-            }
-            if (!okeyDeck.length) {
-                setOkeyMsg("Ortada taş kalmadı! Oyun berabere bitti.");
-                gameOverOkey = true;
-                return;
-            }
-            const emptyIdx = rack.findIndex(s => s === null);
-            rack[emptyIdx] = okeyDeck.pop();
-            hasDrawn = true;
-            setOkeyMsg("Ortadan taş çektin. Şimdi bir taş at veya elin bittiyse 'Bitir (El Aç)' butonuna bas!");
-            renderOkey();
-        }
-
-        function drawFromLeft() {
-            if (gameOverOkey || !isPlayerTurn || hasDrawn) {
-                setOkeyMsg("Şu an soldan taş alamazsın!");
-                return;
-            }
-            if (!leftDiscard.length) {
-                setOkeyMsg("Sol rakibin attığı taş yok, ortadan çekebilirsin.");
-                return;
-            }
-            const emptyIdx = rack.findIndex(s => s === null);
-            rack[emptyIdx] = leftDiscard.pop();
-            hasDrawn = true;
-            setOkeyMsg("Sol rakibin attığı taşı aldın. Şimdi ıstakadan bir taş at!");
-            renderOkey();
-        }
-
-        function discardSelected() {
-            if (gameOverOkey || !isPlayerTurn || !hasDrawn) {
-                setOkeyMsg("Önce ortadan veya soldan bir taş çekmelisin!");
-                return;
-            }
-            if (selectedSlot === null || !rack[selectedSlot]) {
-                setOkeyMsg("Atmak için ıstakadan bir taşa tıkla!");
-                return;
-            }
-            const tile = rack[selectedSlot];
-            rack[selectedSlot] = null;
-            selectedSlot = null;
-            rightDiscard.push(tile);
-            hasDrawn = false;
-            isPlayerTurn = false;
-            renderOkey();
-            runBotsTurn();
-        }
-        function runBotsTurn() {
+        /* ==================== PROFİL VE LOBİ GEÇİŞLERİ ==================== */
+function loadGameProfile() {
+const user = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+const bar = document.getElementById("playerProfileBar");
+if (user && bar) {
+bar.style.display = "inline-flex";
+document.getElementById("playerAvatar").src = user.avatar;
+document.getElementById("playerName").textContent = user.name;
+}
+}
+window.addEventListener("mkaUserUpdated", loadGameProfile);
+document.addEventListener("DOMContentLoaded", function () {
+setTimeout(loadGameProfile, 300);
+initOkey();
+setupBattleship();
+});
+document.getElementById("logoutGamesBtn").onclick = function () {
+localStorage.removeItem("mka_discord_user");
+window.location.href = "index.html";
+};
+function openGameBoard(panelId) {
+document.getElementById("gameLobby").style.display = "none";
+document.querySelectorAll(".game-panel").forEach(p => p.classList.remove("active"));
+document.getElementById(panelId).classList.add("active");
+if (panelId === "okeyPanel") renderOkey();
+if (panelId === "battleshipPanel") renderBattleship();
+}
+function backToLobby() {
+document.querySelectorAll(".game-panel").forEach(p => p.classList.remove("active"));
+document.getElementById("gameLobby").style.display = "block";
+}
+/* ==================== 4 KİŞİLİK GERÇEK KURALLI OKEY ==================== */
+let okeyDeck = new Array();
+let indicatorTile = null, okeyColor = "", okeyNum = 0;
+let rack = new Array(28).fill(null);
+let selectedSlot = null;
+let leftDiscard = new Array();
+let rightDiscard = new Array();
+let botHands = new Array(new Array(), new Array(), new Array());
+let isPlayerTurn = true, hasDrawn = true, gameOverOkey = false;
+function initOkey() {
+const colors = new Array("red", "black", "blue", "yellow");
+okeyDeck = new Array();
+let idCounter = 1;
+for (let copy = 0; copy < 2; copy++) {
+for (let c of colors) {
+for (let n = 1; n <= 13; n++) {
+okeyDeck.push({ id: idCounter++, color: c, num: n, isFalseJoker: false });
+}
+}
+}
+okeyDeck.push({ id: idCounter++, color: "joker", num: 0, isFalseJoker: true });
+okeyDeck.push({ id: idCounter++, color: "joker", num: 0, isFalseJoker: true });
+for (let i = okeyDeck.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+const tmp = okeyDeck.at(i);
+okeyDeck.splice(i, 1, okeyDeck.at(j));
+okeyDeck.splice(j, 1, tmp);
+}
+let indIdx = okeyDeck.findIndex(t => !t.isFalseJoker);
+indicatorTile = okeyDeck.splice(indIdx, 1).at(0);
+okeyColor = indicatorTile.color;
+okeyNum = indicatorTile.num === 13 ? 1 : indicatorTile.num + 1;
+rack = new Array(28).fill(null);
+for (let i = 0; i < 15; i++) rack.splice(i, 1, okeyDeck.pop());
+for (let b = 0; b < 3; b++) {
+const h = new Array();
+for (let i = 0; i < 14; i++) h.push(okeyDeck.pop());
+botHands.splice(b, 1, h);
+}
+leftDiscard = new Array();
+rightDiscard = new Array();
+selectedSlot = null;
+isPlayerTurn = true;
+hasDrawn = true;
+gameOverOkey = false;
+setOkeyMsg("Gösterge: " + colorTr(okeyColor) + " " + indicatorTile.num + " | Okey: " + colorTr(okeyColor) + " " + okeyNum + ". Sıra sende, bir taş seçip sağa at!");
+renderOkey();
+}
+function colorTr(c) {
+return { red: "Kırmızı", black: "Siyah", blue: "Mavi", yellow: "Sarı" }[c] || "";
+}
+function isRealOkey(tile) {
+return !tile.isFalseJoker && tile.color === okeyColor && tile.num === okeyNum;
+}
+function getEffectiveTile(tile) {
+if (isRealOkey(tile)) return { isWild: true };
+if (tile.isFalseJoker) return { isWild: false, color: okeyColor, num: okeyNum };
+return { isWild: false, color: tile.color, num: tile.num };
+}
+function setOkeyMsg(txt) {
+const el = document.getElementById("okeyMsg");
+if (el) el.textContent = txt;
+}
+function renderTileHtml(tile, extraClass, onclickStr) {
+extraClass = extraClass || "";
+onclickStr = onclickStr || "";
+if (!tile) return '<div class="okey-tile empty-slot ' + extraClass + '" ' + onclickStr + '>';
+const star = isRealOkey(tile) ? '★' : "";
+if (tile.isFalseJoker) {
+return '<div class="okey-tile tile-joker ' + extraClass + '" ' + onclickStr + '>SAHTE';
+}
+return '<div class="okey-tile tile-' + tile.color + ' ' + extraClass + '" ' + onclickStr + '>' + star + tile.num + '';
+}
+function renderOkey() {
+document.getElementById("deckCount").textContent = okeyDeck.length;
+document.getElementById("indicatorSlot").outerHTML = renderTileHtml(indicatorTile, "", 'id="indicatorSlot"');
+const lTop = leftDiscard.length ? leftDiscard.at(leftDiscard.length - 1) : null;
+document.getElementById("leftDiscardSlot").outerHTML = renderTileHtml(lTop, "", 'id="leftDiscardSlot" onclick="drawFromLeft()"');
+const rTop = rightDiscard.length ? rightDiscard.at(rightDiscard.length - 1) : null;
+document.getElementById("rightDiscardSlot").outerHTML = renderTileHtml(rTop, "", 'id="rightDiscardSlot"');
+const r0 = document.getElementById("istakaRow0");
+const r1 = document.getElementById("istakaRow1");
+r0.innerHTML = "";
+r1.innerHTML = "";
+for (let i = 0; i < 28; i++) {
+const sel = selectedSlot === i ? "selected" : "";
+const html = renderTileHtml(rack.at(i), sel, 'onclick="onSlotClick(' + i + ')"');
+if (i < 14) r0.innerHTML += html;
+else r1.innerHTML += html;
+}
+}
+function onSlotClick(idx) {
+if (selectedSlot === null) {
+if (rack.at(idx)) selectedSlot = idx;
+} else if (selectedSlot === idx) {
+selectedSlot = null;
+} else {
+const tmp = rack.at(selectedSlot);
+rack.splice(selectedSlot, 1, rack.at(idx));
+rack.splice(idx, 1, tmp);
+selectedSlot = null;
+}
+renderOkey();
+}
+function drawFromDeck() {
+if (gameOverOkey || !isPlayerTurn || hasDrawn) {
+setOkeyMsg("Şu an taş çekemezsin! Önce ıstakadan bir taş atmalısın.");
+return;
+}
+if (!okeyDeck.length) {
+setOkeyMsg("Ortada taş kalmadı! Oyun berabere bitti.");
+gameOverOkey = true;
+return;
+}
+const emptyIdx = rack.findIndex(s => s === null);
+rack.splice(emptyIdx, 1, okeyDeck.pop());
+hasDrawn = true;
+setOkeyMsg("Ortadan taş çektin. Şimdi bir taş at veya elin bittiyse 'Bitir (El Aç)' butonuna bas!");
+renderOkey();
+}
+function drawFromLeft() {
+if (gameOverOkey || !isPlayerTurn || hasDrawn) {
+setOkeyMsg("Şu an soldan taş alamazsın!");
+return;
+}
+if (!leftDiscard.length) {
+setOkeyMsg("Sol rakibin attığı taş yok, ortadan çekebilirsin.");
+return;
+}
+const emptyIdx = rack.findIndex(s => s === null);
+rack.splice(emptyIdx, 1, leftDiscard.pop());
+hasDrawn = true;
+setOkeyMsg("Sol rakibin attığı taşı aldın. Şimdi ıstakadan bir taş at!");
+renderOkey();
+}
+function discardSelected() {
+if (gameOverOkey || !isPlayerTurn || !hasDrawn) {
+setOkeyMsg("Önce ortadan veya soldan bir taş çekmelisin!");
+return;
+}
+if (selectedSlot === null || !rack.at(selectedSlot)) {
+setOkeyMsg("Atmak için ıstakadan bir taşa tıkla!");
+return;
+}
+const tile = rack.at(selectedSlot);
+rack.splice(selectedSlot, 1, null);
+selectedSlot = null;
+rightDiscard.push(tile);
+hasDrawn = false;
+isPlayerTurn = false;
+renderOkey();
+runBotsTurn();
+}
+function runBotsTurn() {
 if (gameOverOkey) return;
 const seats = new Array("seatEast", "seatNorth", "seatWest");
 let step = 0;
@@ -431,15 +376,16 @@ setOkeyMsg("Sıra sende! Ortadan taş çek veya sol rakibin attığı taşı al.
 return;
 }
 document.querySelectorAll(".bot-seat").forEach(s => s.classList.remove("active-turn"));
-document.getElementById(seats[step]).classList.add("active-turn");
+document.getElementById(seats.at(step)).classList.add("active-turn");
 if (!okeyDeck.length) {
 setOkeyMsg("Ortada taş bitti, oyun berabere!");
 gameOverOkey = true;
 return;
 }
-botHands[step].push(okeyDeck.pop());
-botHands[step].sort((a, b) => (isRealOkey(a) ? 1 : 0) - (isRealOkey(b) ? 1 : 0));
-const thrown = botHands[step].shift();
+const curHand = botHands.at(step);
+curHand.push(okeyDeck.pop());
+curHand.sort((a, b) => (isRealOkey(a) ? 1 : 0) - (isRealOkey(b) ? 1 : 0));
+const thrown = curHand.shift();
 if (step === 2) {
 leftDiscard.push(thrown);
 renderOkey();
@@ -458,7 +404,7 @@ if (eb.isWild) return -1;
 return ea.num - eb.num || ea.color.localeCompare(eb.color);
 });
 rack = new Array(28).fill(null);
-tiles.forEach((t, i) => rack[i] = t);
+tiles.forEach((t, i) => rack.splice(i, 1, t));
 selectedSlot = null;
 renderOkey();
 }
@@ -471,27 +417,27 @@ if (eb.isWild) return -1;
 return ea.color.localeCompare(eb.color) || ea.num - eb.num;
 });
 rack = new Array(28).fill(null);
-tiles.forEach((t, i) => rack[i] = t);
+tiles.forEach((t, i) => rack.splice(i, 1, t));
 selectedSlot = null;
 renderOkey();
 }
 function checkWinHand() {
 const tiles = rack.filter(t => t !== null);
 if (tiles.length !== 15) {
-setOkeyMsg("Bitirmek için elinde 15 taş olmalı (14 taş dizili + 1 taş göstergeye atılacak)!");
+setOkeyMsg("Bitirmek için elinde 15 taş olmalı (14 taş dizili + 1 taş dışarı atılacak)!");
 return;
 }
-if (selectedSlot === null || !rack[selectedSlot]) {
+if (selectedSlot === null || !rack.at(selectedSlot)) {
 setOkeyMsg("Bitirirken dışarı atacağın 15. taşı ıstakadan seçip 'Bitir (El Aç)' butonuna bas!");
 return;
 }
 const hand14 = new Array();
 for (let i = 0; i < 28; i++) {
-if (rack[i] && i !== selectedSlot) hand14.push(rack[i]);
+if (rack.at(i) && i !== selectedSlot) hand14.push(rack.at(i));
 }
 if (canPartitionOkeyHand(hand14)) {
-const finishTile = rack[selectedSlot];
-rack[selectedSlot] = null;
+const finishTile = rack.at(selectedSlot);
+rack.splice(selectedSlot, 1, null);
 rightDiscard.push(finishTile);
 gameOverOkey = true;
 renderOkey();
@@ -510,7 +456,7 @@ else normals.push(eff);
 }
 function solve(rem, w) {
 if (rem.length === 0) return w === 0 || w >= 3;
-const first = rem[0];
+const first = rem.at(0);
 const sameNum = rem.filter(x => x.num === first.num);
 const uniqueByColor = new Array();
 const seenColors = new Set();
@@ -560,7 +506,7 @@ return false;
 }
 return solve(normals, wilds);
 }
-/* 4. AMİRAL BATTI OYUNU */
+/* ==================== 2 KİŞİLİK AMİRAL BATTI ==================== */
 const BS_SIZE = 10;
 const FLEET = new Array(5, 4, 3, 3, 2);
 let pBoard = new Array();
@@ -579,11 +525,15 @@ const r = Math.floor(Math.random() * (horiz ? BS_SIZE : BS_SIZE - len + 1));
 const c = Math.floor(Math.random() * (horiz ? BS_SIZE - len + 1 : BS_SIZE));
 let ok = true;
 for (let i = 0; i < len; i++) {
-if (grid[r + (horiz ? 0 : i)][c + (horiz ? i : 0)] !== 0) { ok = false; break; }
+const rr = r + (horiz ? 0 : i);
+const cc = c + (horiz ? i : 0);
+if (grid.at(rr).at(cc) !== 0) { ok = false; break; }
 }
 if (ok) {
 for (let i = 0; i < len; i++) {
-grid[r + (horiz ? 0 : i)][c + (horiz ? i : 0)] = 1;
+const rr = r + (horiz ? 0 : i);
+const cc = c + (horiz ? i : 0);
+grid.at(rr).splice(cc, 1, 1);
 }
 placed = true;
 }
@@ -607,7 +557,7 @@ function startBattleship() {
 bsStarted = true;
 document.getElementById("btnShuffleShips").style.display = "none";
 document.getElementById("btnStartBs").style.display = "none";
-document.getElementById("bsMsg").textContent = "Savaş başladı! Sağdaki Düşman Radarı'ndan bir kareye tıkla ve ateş et!";
+document.getElementById("bsMsg").textContent = "Savaş başladı! Sağdaki Rakip Radarı'ndan bir kareye tıkla ve ateş et!";
 }
 function renderBattleship() {
 const pEl = document.getElementById("playerGrid");
@@ -616,11 +566,11 @@ pEl.innerHTML = "";
 eEl.innerHTML = "";
 for (let r = 0; r < BS_SIZE; r++) {
 for (let c = 0; c < BS_SIZE; c++) {
-const pv = pBoard[r][c];
+const pv = pBoard.at(r).at(c);
 const pClass = pv === 1 ? "ship" : pv === 2 ? "hit" : pv === 3 ? "miss" : "";
 const pIcon = pv === 2 ? "💥" : pv === 3 ? "•" : "";
 pEl.innerHTML += '' + pIcon + '';
-const ev = eBoard[r][c];
+const ev = eBoard.at(r).at(c);
 const eClass = ev === 2 ? "hit" : ev === 3 ? "miss" : "";
 const eIcon = ev === 2 ? "💥" : ev === 3 ? "•" : "";
 eEl.innerHTML += '' + eIcon + '';
@@ -629,17 +579,18 @@ eEl.innerHTML += '' + eIcon + '';
 }
 function fireAtEnemy(r, c) {
 if (!bsStarted || bsOver) return;
-if (eBoard[r][c] === 2 || eBoard[r][c] === 3) return;
-if (eBoard[r][c] === 1) {
-eBoard[r][c] = 2;
-document.getElementById("bsMsg").textContent = "İSABET! Düşman gemisini vurdun!";
+const val = eBoard.at(r).at(c);
+if (val === 2 || val === 3) return;
+if (val === 1) {
+eBoard.at(r).splice(c, 1, 2);
+document.getElementById("bsMsg").textContent = "İSABET! Rakip gemisini vurdun!";
 } else {
-eBoard[r][c] = 3;
-document.getElementById("bsMsg").textContent = "Iska! Sıra düşmanda...";
+eBoard.at(r).splice(c, 1, 3);
+document.getElementById("bsMsg").textContent = "Iska! Sıra rakipte...";
 }
 renderBattleship();
 if (!eBoard.some(row => row.includes(1))) {
-document.getElementById("bsMsg").textContent = "ZAFER! Düşmanın tüm donanmasını batırdın! 🏆";
+document.getElementById("bsMsg").textContent = "ZAFER! Rakibin tüm donanmasını batırdın! 🏆";
 bsOver = true;
 return;
 }
@@ -650,7 +601,8 @@ if (bsOver) return;
 let r, c;
 while (aiTargets.length > 0) {
 const cand = aiTargets.shift();
-if (pBoard[cand.r][cand.c] === 0 || pBoard[cand.r][cand.c] === 1) {
+const cellVal = pBoard.at(cand.r).at(cand.c);
+if (cellVal === 0 || cellVal === 1) {
 r = cand.r; c = cand.c; break;
 }
 }
@@ -658,21 +610,21 @@ if (r === undefined) {
 do {
 r = Math.floor(Math.random() * BS_SIZE);
 c = Math.floor(Math.random() * BS_SIZE);
-} while (pBoard[r][c] === 2 || pBoard[r][c] === 3);
+} while (pBoard.at(r).at(c) === 2 || pBoard.at(r).at(c) === 3);
 }
-if (pBoard[r][c] === 1) {
-pBoard[r][c] = 2;
+if (pBoard.at(r).at(c) === 1) {
+pBoard.at(r).splice(c, 1, 2);
 const dirs = new Array({ dr: 1, dc: 0 }, { dr: -1, dc: 0 }, { dr: 0, dc: 1 }, { dr: 0, dc: -1 });
 dirs.forEach(d => {
 const nr = r + d.dr, nc = c + d.dc;
 if (nr >= 0 && nr < BS_SIZE && nc >= 0 && nc < BS_SIZE) aiTargets.push({ r: nr, c: nc });
 });
 } else {
-pBoard[r][c] = 3;
+pBoard.at(r).splice(c, 1, 3);
 }
 renderBattleship();
 if (!pBoard.some(row => row.includes(1))) {
-document.getElementById("bsMsg").textContent = "Düşman tüm filonu batırdı! Tekrar denemek için 'Gemileri Karıştır'a bas.";
+document.getElementById("bsMsg").textContent = "Rakip tüm filonu batırdı! Tekrar denemek için 'Gemileri Karıştır'a bas.";
 document.getElementById("btnShuffleShips").style.display = "inline-flex";
 bsOver = true;
 }
