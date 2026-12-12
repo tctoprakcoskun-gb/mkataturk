@@ -14,6 +14,9 @@
     <!-- Üst Menü -->
     <header class="navbar">
         <div class="container nav-container">
+            <div class="nav-ataturk-bar-img">
+                <img src="atam.png" alt="Mustafa Kemal Atatürk">
+            </div>
             <a href="index.html" class="logo-fancy">
                 <div class="logo-flag-box">
                     <img src="türkbayragi.png" alt="Türk Bayrağı">
@@ -24,22 +27,24 @@
                 </div>
             </a>
             <nav class="nav-links">
-                <a href="index.html">Ana Sayfa</a>
-                <a href="ataturk-kosesi.html">Atatürk Köşesi</a>
-                <a href="kanallar.html">Kanallar & Oyunlar</a>
-                <a href="kurallar.html">Kurallar & Bilgi</a>
-                <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
-                <a href="destek.html">Destek</a>
+                <a href="index.html">Ana Sayfaya Dön</a>
+                <a href="#" onclick="warnExitArena(event)">Atatürk Köşesi</a>
+                <a href="#" onclick="warnExitArena(event)">Kanallar & Oyunlar</a>
+                <a href="#" onclick="warnExitArena(event)">Kurallar & Bilgi</a>
+                <a href="#" onclick="warnExitArena(event)">Yetkili Başvuru</a>
+                <a href="#" onclick="warnExitArena(event)">Destek</a>
             </nav>
-            <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-nav">
+            <a href="https://discord.gg" target="_blank" class="btn-discord-nav">
                 <i class="fa-brands fa-discord"></i> Sunucuya Katıl
             </a>
-            <div class="nav-ataturk-bar-img">
-                <img src="atam.png" alt="Mustafa Kemal Atatürk">
-            </div>
         </div>
     </header>
 
+    <!-- Uyarı Bildirim Kutusu -->
+    <div id="arenaWarnToast" class="arena-warn-toast">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span>Lütfen üst menüdeki <strong>"Ana Sayfaya Dön"</strong> butonuna basın.</span>
+    </div>
     <!-- Başlık ve Oyuncu Profil Barı -->
     <section class="page-header">
         <div class="container">
@@ -173,6 +178,18 @@
                 document.getElementById("playerAvatar").src = user.avatar;
                 document.getElementById("playerName").textContent = user.name;
             }
+        }
+        /* =========================================================
+           👇 BURADAN AŞAĞISINI KOPYALAYIP HEMEN ALTINA YAPIŞTIR 👇
+           ========================================================= */
+        function warnExitArena(e) {
+            e.preventDefault();
+            const toast = document.getElementById("arenaWarnToast");
+            toast.classList.add("show");
+            clearTimeout(window.warnTimer);
+            window.warnTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3000);
         }
         window.addEventListener("mkaUserUpdated", loadGameProfile);
         document.addEventListener("DOMContentLoaded", () => {
