@@ -17,11 +17,14 @@
 }
 
 body {
-    font-family: 'Montserrat', sans-serif;
+   font-family: 'Montserrat', sans-serif;
     background: linear-gradient(180deg, #16090c 0%, #100709 50%, #17090c 100%);
     color: var(--text-main);
     line-height: 1.6;
     overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .container {
@@ -215,6 +218,7 @@ a {
 /* Oyun Lobisi Kare Kartları */
 .games-arena {
     padding: 45px 0 80px;
+    flex:1;
 }
 
 .lobby-title {
