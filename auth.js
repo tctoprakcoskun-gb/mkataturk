@@ -2,41 +2,65 @@ document.addEventListener("DOMContentLoaded", function () {
     const CLIENT_ID = "1581301184604405842";
     const REDIRECT_URI = "https://" + "tctoprakcoskun-gb.github.io/mkataturk/";
 
-    // Giriş-Çıkış Butonları İçin Tema Uyumlu Stil
     const authStyle = document.createElement("style");
     authStyle.innerHTML = `
-        .nav-right-group {
+        /* Orta menünün sağ tarafındaki boş alana Giriş Yap + Atatürk Fotoğrafı ekler */
+        .nav-outer-right {
+            position: absolute;
+            right: 24px;
+            top: 50%;
+            transform: translateY(-50%);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 14px;
+            z-index: 1002;
+        }
+        /* Atatürk fotoğrafını bu sağ grubun en sağına sabitler */
+        .nav-ataturk-bar-img,
+        .atam {
+            position: static !important;
+            transform: none !important;
+            left: auto !important;
+            right: auto !important;
+            top: auto !important;
+            width: 72px !important;
+            height: 46px !important;
+            flex-shrink: 0;
+        }
+        /* Yazıların asla alt satıra düşmemesi için tek satır kilidi */
+        .nav-links a,
+        .btn-discord-nav,
+        .btn-discord-login {
+            white-space: nowrap !important;
         }
         .btn-discord-login {
-            background: rgba(227, 10, 23, 0.16);
+            background: rgba(227, 10, 23, 0.18);
             color: #fff;
             border: 1px solid #E30A17;
-            padding: 9px 15px;
+            padding: 10px 18px;
             border-radius: 6px;
-            font-weight: 600;
-            font-size: 0.88rem;
+            font-weight: 700;
+            font-size: 0.9rem;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             cursor: pointer;
             transition: all 0.3s ease;
         }
         .btn-discord-login:hover {
             background: #E30A17;
-            box-shadow: 0 0 15px rgba(227, 10, 23, 0.5);
+            box-shadow: 0 0 16px rgba(227, 10, 23, 0.55);
         }
         .user-profile-pill {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: linear-gradient(135deg, rgba(227, 10, 23, 0.25), rgba(20, 8, 11, 0.95));
+            background: linear-gradient(135deg, rgba(227, 10, 23, 0.28), rgba(20, 8, 11, 0.95));
             border: 1px solid #E30A17;
             padding: 5px 10px 5px 6px;
             border-radius: 50px;
-            box-shadow: 0 0 14px rgba(227, 10, 23, 0.3);
+            box-shadow: 0 0 14px rgba(227, 10, 23, 0.35);
+            white-space: nowrap;
         }
         .user-profile-pill img {
             width: 28px;
@@ -55,7 +79,7 @@ document.addEventListener("DOMContentLoaded", function () {
             white-space: nowrap;
         }
         .btn-logout {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.14);
             color: #ffadb2;
             border: none;
             padding: 4px 8px;
@@ -69,9 +93,9 @@ document.addEventListener("DOMContentLoaded", function () {
             background: #E30A17;
             color: #fff;
         }
-        @media (max-width: 768px) {
-            .btn-discord-nav {
-                display: none !important;
+        @media (max-width: 1580px) {
+            .nav-outer-right {
+                display: none;
             }
         }
     `;
@@ -83,22 +107,22 @@ document.addEventListener("DOMContentLoaded", function () {
     const accessToken = params.get("access_token");
 
     if (accessToken) {
-        fetch("https://discord.com", {
+        fetch("https://" + "https://discord.com", {
             headers: { Authorization: "Bearer " + accessToken }
         })
             .then((res) => res.json())
             .then((user) => {
                 if (user && user.id) {
+                    const cdnBase = "https://" + "https://discordapp.com";
                     const avatarUrl = user.avatar
-                        ? `https://discordapp.com{user.id}/${user.avatar}.png`
-                        : `https://discordapp.com`;
+                        ? `${cdnBase}/avatars/${user.id}/${user.avatar}.png`
+                        : `${cdnBase}/embed/avatars/0.png`;
                     const userData = {
                         id: user.id,
                         name: user.global_name || user.username,
                         avatar: avatarUrl
                     };
                     localStorage.setItem("mka_discord_user", JSON.stringify(userData));
-                    // Adres çubuğundaki uzun token'ı temizle
                     history.replaceState(null, null, window.location.pathname);
                     renderAuthUI();
                 }
@@ -109,18 +133,22 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function renderAuthUI() {
-        const joinBtn = document.querySelector(".btn-discord-nav");
-        if (!joinBtn) return;
+        const navbar = document.querySelector(".navbar");
+        if (!navbar) return;
 
-        let rightGroup = document.querySelector(".nav-right-group");
-        if (!rightGroup) {
-            rightGroup = document.createElement("div");
-            rightGroup.className = "nav-right-group";
-            joinBtn.parentNode.insertBefore(rightGroup, joinBtn);
-            rightGroup.appendChild(joinBtn);
+        let outerRight = navbar.querySelector(".nav-outer-right");
+        if (!outerRight) {
+            outerRight = document.createElement("div");
+            outerRight.className = "nav-outer-right";
+            navbar.appendChild(outerRight);
         }
 
-        const existingAuth = rightGroup.querySelector(".mka-auth-slot");
+        const ataturkPhoto = navbar.querySelector(".nav-ataturk-bar-img, .atam");
+        if (ataturkPhoto && ataturkPhoto.parentElement !== outerRight) {
+            outerRight.appendChild(ataturkPhoto);
+        }
+
+        const existingAuth = outerRight.querySelector(".mka-auth-slot");
         if (existingAuth) existingAuth.remove();
 
         const authSlot = document.createElement("div");
@@ -136,19 +164,20 @@ document.addEventListener("DOMContentLoaded", function () {
                     <button class="btn-logout" id="mkaLogoutBtn" title="Çıkış Yap"><i class="fa-solid fa-right-from-bracket"></i> Çıkış</button>
                 </div>
             `;
-            rightGroup.insertBefore(authSlot, joinBtn);
+            outerRight.insertBefore(authSlot, ataturkPhoto || null);
             document.getElementById("mkaLogoutBtn").onclick = function () {
                 localStorage.removeItem("mka_discord_user");
                 renderAuthUI();
             };
         } else {
-            const authUrl = `https://discord.com{CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
+            const oauthBase = "https://" + "https://discord.com";
+            const authUrl = `${oauthBase}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
             authSlot.innerHTML = `
                 <a href="${authUrl}" class="btn-discord-login">
                     <i class="fa-solid fa-right-to-bracket"></i> Giriş Yap
                 </a>
             `;
-            rightGroup.insertBefore(authSlot, joinBtn);
+            outerRight.insertBefore(authSlot, ataturkPhoto || null);
         }
     }
 });
