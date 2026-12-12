@@ -114,7 +114,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .then((res) => res.json())
             .then((user) => {
                 if (user && user.id) {
-                    const cdnUrl = ["https://", "https://discordapp.com"].join("");
+                    const cdnUrl = ["https://", "cdn", ".discordapp.com"].join("");
                     const avatarUrl = user.avatar
                         ? `${cdnUrl}/avatars/${user.id}/${user.avatar}.png`
                         : `${cdnUrl}/embed/avatars/0.png`;
