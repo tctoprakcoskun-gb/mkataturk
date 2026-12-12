@@ -1,12 +1,29 @@
 document.addEventListener("DOMContentLoaded", function () {
     const CLIENT_ID = "1581301184604405842";
-    const REDIRECT_URI = ["https://", "tctoprakcoskun-gb.github.io", "/mkataturk/"].join("");
+    const GAMES_REDIRECT = ["https://", "tctoprakcoskun-gb.github.io", "/mkataturk/oyunlar.html"].join("");
 
     const authStyle = document.createElement("style");
     authStyle.innerHTML = `
         .nav-container {
             position: relative !important;
         }
+        /* Atatürk fotoğrafını en soldaki MKA logosunun hemen soluna yerleştirir */
+        .nav-ataturk-bar-img,
+        .atam {
+            position: absolute !important;
+            right: calc(100% + 16px) !important;
+            left: auto !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 72px !important;
+            height: 46px !important;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #E30A17;
+            box-shadow: 0 0 16px rgba(227, 10, 23, 0.55);
+            z-index: 1002;
+        }
+        /* Oyunlar ve Eğlence butonunu Sunucuya Katıl butonunun hemen sağına koyar */
         .nav-outer-right {
             position: absolute;
             left: calc(100% + 16px);
@@ -17,27 +34,16 @@ document.addEventListener("DOMContentLoaded", function () {
             gap: 12px;
             z-index: 1002;
         }
-        .nav-ataturk-bar-img,
-        .atam {
-            position: static !important;
-            transform: none !important;
-            left: auto !important;
-            right: auto !important;
-            top: auto !important;
-            width: 72px !important;
-            height: 46px !important;
-            flex-shrink: 0;
-        }
         .nav-links a,
         .btn-discord-nav,
-        .btn-discord-login {
+        .btn-games-nav {
             white-space: nowrap !important;
         }
-        .btn-discord-login {
-            background: rgba(227, 10, 23, 0.18);
+        .btn-games-nav {
+            background: linear-gradient(135deg, rgba(227, 10, 23, 0.25), rgba(20, 8, 11, 0.95));
             color: #fff;
             border: 1px solid #E30A17;
-            padding: 10px 16px;
+            padding: 10px 18px;
             border-radius: 6px;
             font-weight: 700;
             font-size: 0.9rem;
@@ -45,63 +51,25 @@ document.addEventListener("DOMContentLoaded", function () {
             align-items: center;
             gap: 8px;
             cursor: pointer;
+            box-shadow: 0 0 16px rgba(227, 10, 23, 0.35);
             transition: all 0.3s ease;
         }
-        .btn-discord-login:hover {
+        .btn-games-nav:hover {
             background: #E30A17;
-            box-shadow: 0 0 16px rgba(227, 10, 23, 0.55);
+            box-shadow: 0 0 22px rgba(255, 42, 56, 0.7);
+            transform: translateY(-1px);
         }
-        .user-profile-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: linear-gradient(135deg, rgba(227, 10, 23, 0.28), rgba(20, 8, 11, 0.95));
-            border: 1px solid #E30A17;
-            padding: 5px 10px 5px 6px;
-            border-radius: 50px;
-            box-shadow: 0 0 14px rgba(227, 10, 23, 0.35);
-            white-space: nowrap;
-        }
-        .user-profile-pill img {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1px solid #ff6670;
-        }
-        .user-profile-name {
-            color: #fff;
-            font-weight: 700;
-            font-size: 0.84rem;
-            max-width: 110px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .btn-logout {
-            background: rgba(255, 255, 255, 0.14);
-            color: #ffadb2;
-            border: none;
-            padding: 4px 8px;
-            border-radius: 50px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .btn-logout:hover {
-            background: #E30A17;
-            color: #fff;
-        }
-        @media (max-width: 1620px) {
+        @media (max-width: 1640px) {
+            .nav-ataturk-bar-img,
+            .atam,
             .nav-outer-right {
-                display: none;
+                display: none !important;
             }
         }
     `;
     document.head.appendChild(authStyle);
 
-    // Discord OAuth2 Dönüş Token'ını Yakala
+    // Discord OAuth2 Dönüş Token'ını Yakala (oyunlar.html sayfasında)
     const hash = window.location.hash.substring(1);
     const params = new URLSearchParams(hash);
     const accessToken = params.get("access_token");
@@ -125,60 +93,37 @@ document.addEventListener("DOMContentLoaded", function () {
                     };
                     localStorage.setItem("mka_discord_user", JSON.stringify(userData));
                     history.replaceState(null, null, window.location.pathname);
-                    renderAuthUI();
+                    window.dispatchEvent(new Event("mkaUserUpdated"));
                 }
-            })
-            .catch(() => renderAuthUI());
-    } else {
-        renderAuthUI();
+            });
     }
 
-    function renderAuthUI() {
-        const navContainer = document.querySelector(".nav-container");
-        if (!navContainer) return;
+    // Üst Menü Yerleşimi
+    const navContainer = document.querySelector(".nav-container");
+    if (!navContainer) return;
 
-        let outerRight = navContainer.querySelector(".nav-outer-right");
-        if (!outerRight) {
-            outerRight = document.createElement("div");
-            outerRight.className = "nav-outer-right";
-            navContainer.appendChild(outerRight);
-        }
-
-        const ataturkPhoto = document.querySelector(".nav-ataturk-bar-img, .atam");
-        if (ataturkPhoto && ataturkPhoto.parentElement !== outerRight) {
-            outerRight.appendChild(ataturkPhoto);
-        }
-
-        const existingAuth = outerRight.querySelector(".mka-auth-slot");
-        if (existingAuth) existingAuth.remove();
-
-        const authSlot = document.createElement("div");
-        authSlot.className = "mka-auth-slot";
-
-        const savedUser = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
-
-        if (savedUser) {
-            authSlot.innerHTML = `
-                <div class="user-profile-pill">
-                    <img src="${savedUser.avatar}" alt="${savedUser.name}">
-                    <span class="user-profile-name">${savedUser.name}</span>
-                    <button class="btn-logout" id="mkaLogoutBtn" title="Çıkış Yap"><i class="fa-solid fa-right-from-bracket"></i> Çıkış</button>
-                </div>
-            `;
-            outerRight.insertBefore(authSlot, ataturkPhoto || null);
-            document.getElementById("mkaLogoutBtn").onclick = function () {
-                localStorage.removeItem("mka_discord_user");
-                renderAuthUI();
-            };
-        } else {
-            const oauthBase = ["https://", "discord.com", "/oauth2/authorize"].join("");
-            const authUrl = `${oauthBase}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=token&scope=identify`;
-            authSlot.innerHTML = `
-                <a href="${authUrl}" class="btn-discord-login">
-                    <i class="fa-solid fa-right-to-bracket"></i> Giriş Yap
-                </a>
-            `;
-            outerRight.insertBefore(authSlot, ataturkPhoto || null);
-        }
+    const ataturkPhoto = document.querySelector(".nav-ataturk-bar-img, .atam");
+    if (ataturkPhoto && ataturkPhoto.parentElement !== navContainer) {
+        navContainer.appendChild(ataturkPhoto);
     }
+
+    let outerRight = navContainer.querySelector(".nav-outer-right");
+    if (!outerRight) {
+        outerRight = document.createElement("div");
+        outerRight.className = "nav-outer-right";
+        navContainer.appendChild(outerRight);
+    }
+
+    const savedUser = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+    const oauthBase = ["https://", "discord.com", "/oauth2/authorize"].join("");
+    const authUrl = `${oauthBase}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(GAMES_REDIRECT)}&response_type=token&scope=identify`;
+
+    // Kullanıcı zaten giriş yapmışsa direkt oyunlar.html'e, yapmamışsa Discord yetkilendirme ekranına gider
+    const targetHref = savedUser ? "oyunlar.html" : authUrl;
+
+    outerRight.innerHTML = `
+        <a href="${targetHref}" class="btn-games-nav">
+            <i class="fa-solid fa-gamepad"></i> Oyunlar ve Eğlence
+        </a>
+    `;
 });
