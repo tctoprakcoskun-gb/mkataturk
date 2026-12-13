@@ -3,588 +3,188 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Okey Lobisi ve 4 Kişilik Masa | MKA Oyun Arenası</title>
-    <link rel="icon" type="image/png" href="atam.png">
-    <script>
-        (function () {
-            var fa = document.createElement("link");
-            fa.rel = "stylesheet";
-            fa.href = ["https://", "cdnjs.cloudflare.com", "/ajax/libs/font-awesome/6.4.0/css/all.min.css"].join("");
-            document.head.appendChild(fa);
-
-            var gf = document.createElement("link");
-            gf.rel = "stylesheet";
-            gf.href = ["https://", "fonts.googleapis.com", "/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap"].join("");
-            document.head.appendChild(gf);
-        })();
-    </script>
+    <title>Okey Lobisi (4 Kişilik) | MKA Oyun Arenası</title>
+    <link rel="icon" type="image/png" href="sekmeresmi.png">
     <link rel="stylesheet" href="okey.css">
 </head>
 <body>
 
-    <!-- Üst Bar -->
     <div class="top-bar">
         <div class="top-bar-left">
-            <a href="oyunlar.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Oyunlara Dön</a>
-            <span class="table-title" id="headerRoomTitle">OKEY LOBİSİ (4 KİŞİLİK)</span>
+            <a href="oyunlar.html" class="btn-back">&#8592; Oyunlara Dön</a>
+            <span class="table-title">OKEY LOBİSİ (4 KİŞİLİK)</span>
         </div>
         <div class="user-pill">
             <img id="navUserAvatar" src="" alt="Avatar">
-            <span id="navUserName">Misafir Oyuncu</span>
+            <span id="navUserName">MKA Üyesi</span>
         </div>
     </div>
 
-    <!-- Ana Düzen: Sol Lobi/Masa + Sağ Sohbet -->
     <div class="main-layout">
-
-        <!-- SOL TARAF -->
-        <div>
-            <!-- 1. GÖRÜNÜM: OKEY LOBİSİ -->
-            <div class="lobby-container" id="okeyLobbyView">
-                <div class="lobby-actions-grid">
-                    <!-- Oda Kurma -->
-                    <div class="panel-box">
-                        <h3><i class="fa-solid fa-plus-circle"></i> Yeni Okey Odası Oluştur</h3>
-                        <div class="form-row">
-                            <input type="text" id="newRoomNameInput" class="mka-input" placeholder="Oda adı yazın (Örn: MKA Tayfa)..." maxlength="28">
-                            <button class="btn-red" onclick="createNewRoom()"><i class="fa-solid fa-chair"></i> Oda Kur</button>
-                        </div>
-                    </div>
-
-                    <!-- Kodla Katılma -->
-                    <div class="panel-box">
-                        <h3><i class="fa-solid fa-key"></i> Oda Kodu ile Katıl</h3>
-                        <div class="form-row">
-                            <input type="text" id="joinCodeInput" class="mka-input" placeholder="Oda kodu (Örn: MKA101)..." maxlength="10" style="text-transform:uppercase;">
-                            <button class="btn-red" onclick="joinByCode()"><i class="fa-solid fa-right-to-bracket"></i> Katıl</button>
-                        </div>
+        <div class="lobby-container">
+            <div class="lobby-actions-grid">
+                <div class="panel-box">
+                    <h3>+ Yeni Okey Odası Oluştur</h3>
+                    <div class="form-row">
+                        <input type="text" id="newRoomNameInput" class="mka-input" placeholder="Oda adı yazın (Örn: Deneme)..." maxlength="28">
+                        <button type="button" class="btn-red" id="btnCreateRoom">Oda Kur</button>
                     </div>
                 </div>
 
-                <!-- Mevcut Odalar Listesi -->
                 <div class="panel-box">
-                    <h3><i class="fa-solid fa-list-ul"></i> Mevcut Okey Odaları (4 Kişilik)</h3>
-                    <div class="rooms-list" id="roomsListContainer"></div>
+                    <h3># Oda Kodu ile Katıl</h3>
+                    <div class="form-row">
+                        <input type="text" id="joinCodeInput" class="mka-input" placeholder="Oda kodu (Örn: MKA101)..." maxlength="10" style="text-transform:uppercase;">
+                        <button type="button" class="btn-red" id="btnJoinCode">Katıl</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- 2. GÖRÜNÜM: 4 KİŞİLİK OKEY MASASI -->
-            <div class="table-wrapper" id="okeyTableView">
-                <div class="okey-felt">
-                    <div class="table-top-strip">
-                        <button class="btn-back" onclick="leaveRoomToLobby()"><i class="fa-solid fa-door-open"></i> Masadan Kalk (Lobiye Dön)</button>
-                        <div style="font-size:0.85rem; font-weight:700; color:#ffadb2;" id="tableRoomMeta">Oda: MKA Masası • Kod: #MKA101</div>
-                        <div style="font-size:0.84rem; font-weight:800; color:#ffe08a;" id="okeyIndicatorBadge">Gösterge: - | Okey: -</div>
-                    </div>
-
-                    <!-- Rakipler -->
-                    <div class="opponents-row">
-                        <div class="player-seat" id="seatWest"><span><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Sol (Bot 3)</span><span>14 Taş</span></div>
-                        <div class="player-seat" id="seatNorth"><span><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Karşı (Bot 2)</span><span>14 Taş</span></div>
-                        <div class="player-seat" id="seatEast"><span><i class="fa-solid fa-user-shield" style="color:#ff6670;"></i> Sağ (Bot 1)</span><span>14 Taş</span></div>
-                    </div>
-
-                    <!-- Orta Alan -->
-                    <div class="center-zone">
-                        <div class="pile-box">
-                            <span>Soldan Al</span>
-                            <div id="leftDiscardEl" class="tile slot-empty" onclick="drawLeft()"></div>
-                        </div>
-                        <div class="pile-box">
-                            <span>Gösterge</span>
-                            <div id="indicatorEl" class="tile"></div>
-                        </div>
-                        <div class="pile-box">
-                            <span>Ortadan Çek (<span id="deckNum">48</span>)</span>
-                            <div id="deckEl" class="tile back" onclick="drawCenter()">ÇEK</div>
-                        </div>
-                        <div class="pile-box">
-                            <span>Sağa Atılan</span>
-                            <div id="rightDiscardEl" class="tile slot-empty"></div>
-                        </div>
-                    </div>
-
-                    <div class="turn-banner" id="statusBanner">Sıra sende! 15 taşın var, ıstakadan bir taş seçip sağa at.</div>
-
-                    <!-- Istaka -->
-                    <div class="istaka-frame">
-                        <div class="istaka-line" id="rowTop"></div>
-                        <div class="istaka-line" id="rowBot"></div>
-                    </div>
-
-                    <!-- Kontrol Butonları -->
-                    <div class="controls-bar">
-                        <button class="btn-act" onclick="throwSelected()"><i class="fa-solid fa-arrow-up-right-from-square"></i> Seçili Taşı At</button>
-                        <button class="btn-act sec" onclick="sortByPer()"><i class="fa-solid fa-layer-group"></i> Per Diz</button>
-                        <button class="btn-act sec" onclick="sortBySeri()"><i class="fa-solid fa-arrow-down-1-9"></i> Seri Diz</button>
-                        <button class="btn-act win" onclick="finishGame()"><i class="fa-solid fa-trophy"></i> Bitir (El Aç)</button>
-                        <button class="btn-act sec" onclick="startNewOkey()"><i class="fa-solid fa-rotate-right"></i> Yeni El</button>
-                    </div>
-                </div>
+            <div class="panel-box">
+                <h3>Mevcut Okey Odaları (4 Kişilik)</h3>
+                <div class="rooms-list" id="roomsListContainer"></div>
             </div>
         </div>
 
-        <!-- SAĞ TARAF: DİNAMİK SOHBET PANELİ -->
         <aside class="chat-sidebar">
             <div class="chat-header">
-                <h3 id="chatBoxTitle"><i class="fa-solid fa-comments"></i> Genel Okey Lobisi Sohbeti</h3>
-                <span id="chatBoxSubtitle">Discord hesabıyla giriş yapan üyeler yazabilir</span>
+                <h3>Genel Okey Lobisi Sohbeti</h3>
+                <span>Discord hesabıyla giriş yapan üyeler yazabilir</span>
             </div>
             <div class="chat-messages" id="chatMessagesBox"></div>
             <div class="chat-input-area">
-                <input type="text" id="chatTextInput" placeholder="Mesajınızı yazın..." maxlength="180">
-                <button id="chatSendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+                <input type="text" id="chatTextInput" placeholder="Lobi sohbetine yazın..." maxlength="180">
+                <button type="button" id="chatSendBtn">Gönder</button>
             </div>
         </aside>
-
     </div>
 
     <script>
-        /* ==================== DISCORD KULLANICI PROFİLİ ==================== */
-        let currentUser = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
-        if (!currentUser) {
-            currentUser = {
-                id: "guest",
-                name: "MKA Üyesi",
-                avatar: ["https://", "cdn.discordapp.com", "/embed/avatars/0.png"].join("")
+        (function () {
+            const fallbackAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(
+                '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" fill="#E30A17"/><circle cx="32" cy="24" r="12" fill="#fff"/><path d="M14 56c0-10 8-16 18-16s18 6 18 16" fill="#fff"/></svg>'
+            );
+
+            let user = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+            if (!user || !user.name) {
+                user = { name: "MKA Üyesi", avatar: fallbackAvatar };
+            }
+
+            document.getElementById("navUserName").textContent = user.name;
+            document.getElementById("navUserAvatar").src = user.avatar || fallbackAvatar;
+
+            let rooms = JSON.parse(localStorage.getItem("mka_okey_rooms") || "null");
+            if (!Array.isArray(rooms) || rooms.length === 0) {
+                rooms = new Array(
+                    { code: "MKA101", name: "Atatürk Köşesi Masası", players: 3, owner: "MKA Yönetimi" },
+                    { code: "MKA102", name: "Gece Nöbeti Okey", players: 2, owner: "Topluluk Odası" }
+                );
+            }
+
+            function goToTable(code, name) {
+                window.location.href = "okey-masasi.html?oda=" + encodeURIComponent(code) + "&ad=" + encodeURIComponent(name);
+            }
+
+            function renderRooms() {
+                const box = document.getElementById("roomsListContainer");
+                box.innerHTML = "";
+                rooms.forEach(function (r) {
+                    const row = document.createElement("div");
+                    row.className = "room-item";
+
+                    const meta = document.createElement("div");
+                    meta.className = "room-meta";
+
+                    const h4 = document.createElement("h4");
+                    h4.textContent = r.name;
+
+                    const tags = document.createElement("div");
+                    tags.className = "room-tags";
+                    tags.innerHTML = '<span class="code-tag">Kod: ' + r.code + '</span><span>' + r.players + '/4 Oyuncu</span><span>Kurucu: ' + r.owner + '</span>';
+
+                    meta.appendChild(h4);
+                    meta.appendChild(tags);
+
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "btn-red";
+                    btn.textContent = "Masaya Otur";
+                    btn.onclick = function () { goToTable(r.code, r.name); };
+
+                    row.appendChild(meta);
+                    row.appendChild(btn);
+                    box.appendChild(row);
+                });
+            }
+
+            document.getElementById("btnCreateRoom").onclick = function () {
+                const nameVal = document.getElementById("newRoomNameInput").value.trim() || (user.name + " Odası");
+                const newCode = "MKA" + Math.floor(100 + Math.random() * 900);
+                rooms.unshift({ code: newCode, name: nameVal, players: 1, owner: user.name });
+                localStorage.setItem("mka_okey_rooms", JSON.stringify(rooms));
+                goToTable(newCode, nameVal);
             };
-        }
 
-        document.addEventListener("DOMContentLoaded", function () {
-            document.getElementById("navUserName").textContent = currentUser.name;
-            document.getElementById("navUserAvatar").src = currentUser.avatar;
+            document.getElementById("btnJoinCode").onclick = function () {
+                const codeVal = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+                if (!codeVal) {
+                    alert("Lütfen oda kodunu girin!");
+                    return;
+                }
+                const found = rooms.find(function (x) { return x.code === codeVal; });
+                goToTable(codeVal, found ? found.name : ("Oda #" + codeVal));
+            };
+
+            let lobbyMsgs = JSON.parse(localStorage.getItem("mka_okey_lobby_chat") || "null") || new Array(
+                { author: "MKA Sistem", avatar: fallbackAvatar, text: "Okey lobisine hoş geldiniz! Oda kurabilir veya kodla katılabilirsiniz." }
+            );
+
+            function renderLobbyChat() {
+                const box = document.getElementById("chatMessagesBox");
+                box.innerHTML = "";
+                lobbyMsgs.forEach(function (m) {
+                    const item = document.createElement("div");
+                    item.className = "chat-msg-item";
+
+                    const img = document.createElement("img");
+                    img.src = m.avatar || fallbackAvatar;
+
+                    const body = document.createElement("div");
+                    const auth = document.createElement("div");
+                    auth.className = "chat-msg-author";
+                    auth.textContent = m.author;
+
+                    const txt = document.createElement("div");
+                    txt.className = "chat-msg-text";
+                    txt.textContent = m.text;
+
+                    body.appendChild(auth);
+                    body.appendChild(txt);
+                    item.appendChild(img);
+                    item.appendChild(body);
+                    box.appendChild(item);
+                });
+                box.scrollTop = box.scrollHeight;
+            }
+
+            function sendLobbyMsg() {
+                const inp = document.getElementById("chatTextInput");
+                const val = inp.value.trim();
+                if (!val) return;
+                lobbyMsgs.push({ author: user.name, avatar: user.avatar || fallbackAvatar, text: val });
+                localStorage.setItem("mka_okey_lobby_chat", JSON.stringify(lobbyMsgs));
+                inp.value = "";
+                renderLobbyChat();
+            }
+
+            document.getElementById("chatSendBtn").onclick = sendLobbyMsg;
+            document.getElementById("chatTextInput").addEventListener("keypress", function (e) {
+                if (e.key === "Enter") sendLobbyMsg();
+            });
+
             renderRooms();
-            renderChatMessages();
-        });
-
-        /* ==================== ODALAR VE SOHBET YÖNETİMİ ==================== */
-        let rooms = JSON.parse(localStorage.getItem("mka_okey_rooms") || "null") || new Array(
-            { code: "MKA101", name: "Atatürk Köşesi Masası", players: 3, max: 4, owner: "MKA Yönetimi" },
-            { code: "MKA102", name: "Gece Nöbeti Okey", players: 2, max: 4, owner: "Topluluk Odası" }
-        );
-
-        let activeRoom = null;
-        let lobbyMessages = JSON.parse(localStorage.getItem("mka_okey_lobby_chat") || "null") || new Array(
-            { author: "MKA Sistem", avatar: currentUser.avatar, text: "Okey lobisine hoş geldiniz! Oda kurabilir veya mevcut masalara katılabilirsiniz." }
-        );
-        let roomChats = JSON.parse(localStorage.getItem("mka_okey_room_chats") || "{}");
-
-        function saveRooms() {
-            localStorage.setItem("mka_okey_rooms", JSON.stringify(rooms));
-        }
-
-        function renderRooms() {
-            const box = document.getElementById("roomsListContainer");
-            box.innerHTML = "";
-            rooms.forEach(room => {
-                const isFull = room.players >= room.max;
-                const disAttr = isFull ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : "";
-                const btnText = isFull ? "Masa Dolu" : "Masaya Otur";
-                box.innerHTML +=
-                    '<div class="room-item">' +
-                        '<div class="room-meta">' +
-                            '<h4>' + escapeHtml(room.name) + '</h4>' +
-                            '<div class="room-tags">' +
-                                '<span class="code-tag">Kod: ' + room.code + '</span>' +
-                                '<span><i class="fa-solid fa-users"></i> ' + room.players + '/4 Oyuncu</span>' +' Kurucu: ' + escapeHtml(room.owner) + '' +
-'' +
-'' +
-'<button class="btn-red" onclick="enterRoom('' + room.code + '')" ' + disAttr + '>' +
-' ' + btnText +
-'' +
-'';
-});
-}
-function createNewRoom() {
-const input = document.getElementById("newRoomNameInput");
-const customName = input.value.trim() || (currentUser.name + " Odası");
-const randomCode = "MKA" + Math.floor(100 + Math.random() * 900);
-const newRoom = {
-code: randomCode,
-name: customName,
-players: 4,
-max: 4,
-owner: currentUser.name
-};
-rooms.unshift(newRoom);
-saveRooms();
-input.value = "";
-enterRoom(randomCode);
-}
-function joinByCode() {
-const codeVal = document.getElementById("joinCodeInput").value.trim().toUpperCase();
-if (!codeVal) return;
-const found = rooms.find(r => r.code === codeVal);
-if (!found) {
-alert("Bu koda ait bir okey odası bulunamadı! Mevcut odalardan birini seçebilir veya yeni oda kurabilirsiniz.");
-return;
-}
-enterRoom(found.code);
-}
-function enterRoom(code) {
-const room = rooms.find(r => r.code === code);
-if (!room) return;
-activeRoom = room;
-document.getElementById("okeyLobbyView").style.display = "none";
-document.getElementById("okeyTableView").classList.add("active");
-document.getElementById("headerRoomTitle").textContent = room.name.toUpperCase();
-document.getElementById("tableRoomMeta").textContent = "Oda: " + room.name + "  •  Oda Kodu: #" + room.code + " (4/4 Kişi)";
-document.getElementById("chatBoxTitle").innerHTML = ' ' + escapeHtml(room.name) + ' Sohbeti';
-document.getElementById("chatBoxSubtitle").textContent = "Oda Kodu: #" + room.code + " • Sadece bu masadaki 4 oyuncu";
-if (!roomChats[room.code]) {
-roomChats[room.code] = new Array(
-{ author: "Masa Hakemi", avatar: currentUser.avatar, text: '"' + room.name + '" odası kuruldu! 4 kişilik ekip tamamlandı, iyi oyunlar.' }
-);
-}
-renderChatMessages();
-startNewOkey();
-}
-function leaveRoomToLobby() {
-activeRoom = null;
-document.getElementById("okeyTableView").classList.remove("active");
-document.getElementById("okeyLobbyView").style.display = "flex";
-document.getElementById("headerRoomTitle").textContent = "OKEY LOBİSİ (4 KİŞİLİK)";
-document.getElementById("chatBoxTitle").innerHTML = ' Genel Okey Lobisi Sohbeti';
-document.getElementById("chatBoxSubtitle").textContent = "Discord hesabıyla giriş yapan üyeler yazabilir";
-renderRooms();
-renderChatMessages();
-}
-function renderChatMessages() {
-const box = document.getElementById("chatMessagesBox");
-box.innerHTML = "";
-const list = activeRoom ? (roomChats[activeRoom.code] || new Array()) : lobbyMessages;
-list.forEach(m => {
-box.innerHTML +=
-'' +
-'' +
-'' +
-'' + escapeHtml(m.author) + '' +
-'' + escapeHtml(m.text) + '' +
-'' +
-'';
-});
-box.scrollTop = box.scrollHeight;
-}
-function sendChatMessage() {
-const input = document.getElementById("chatTextInput");
-const txt = input.value.trim();
-if (!txt) return;
-const msgObj = {
-author: currentUser.name,
-avatar: currentUser.avatar,
-text: txt
-};
-if (activeRoom) {
-if (!roomChats[activeRoom.code]) roomChats[activeRoom.code] = new Array();
-roomChats[activeRoom.code].push(msgObj);
-localStorage.setItem("mka_okey_room_chats", JSON.stringify(roomChats));
-} else {
-lobbyMessages.push(msgObj);
-localStorage.setItem("mka_okey_lobby_chat", JSON.stringify(lobbyMessages));
-}
-input.value = "";
-renderChatMessages();
-}
-document.getElementById("chatSendBtn").onclick = sendChatMessage;
-document.getElementById("chatTextInput").addEventListener("keypress", function (e) {
-if (e.key === "Enter") sendChatMessage();
-});
-function escapeHtml(str) {
-return String(str)
-.replace(/&/g, "&")
-.replace(/</g, "<")
-.replace(/>/g, ">")
-.replace(/"/g, """)
-.replace(/'/g, "'");
-}
-/* ==================== 4 KİŞİLİK GERÇEK KURALLI OKEY ==================== */
-let deck = new Array();
-let indicator = null, okeyCol = "", okeyVal = 0;
-let rack = new Array(28).fill(null);
-let selectedIdx = null;
-let leftPile = new Array(), rightPile = new Array();
-let bots = new Array(new Array(), new Array(), new Array());
-let myTurn = true, alreadyDrew = true, finished = false;
-function startNewOkey() {
-const colors = new Array("red", "black", "blue", "yellow");
-deck = new Array();
-let uid = 1;
-for (let copy = 0; copy < 2; copy++) {
-for (let c of colors) {
-for (let n = 1; n <= 13; n++) {
-deck.push({ id: uid++, color: c, num: n, fake: false });
-}
-}
-}
-deck.push({ id: uid++, color: "joker", num: 0, fake: true });
-deck.push({ id: uid++, color: "joker", num: 0, fake: true });
-for (let i = deck.length - 1; i > 0; i--) {
-const j = Math.floor(Math.random() * (i + 1));
-const tmp = deck.at(i);
-deck.splice(i, 1, deck.at(j));
-deck.splice(j, 1, tmp);
-}
-const indPos = deck.findIndex(t => !t.fake);
-indicator = deck.splice(indPos, 1).at(0);
-okeyCol = indicator.color;
-okeyVal = indicator.num === 13 ? 1 : indicator.num + 1;
-rack = new Array(28).fill(null);
-for (let i = 0; i < 15; i++) rack.splice(i, 1, deck.pop());
-for (let b = 0; b < 3; b++) {
-const hand = new Array();
-for (let i = 0; i < 14; i++) hand.push(deck.pop());
-bots.splice(b, 1, hand);
-}
-leftPile = new Array();
-rightPile = new Array();
-selectedIdx = null;
-myTurn = true;
-alreadyDrew = true;
-finished = false;
-document.getElementById("okeyIndicatorBadge").textContent =
-"Gösterge: " + trColor(okeyCol) + " " + indicator.num + " | Okey: " + trColor(okeyCol) + " " + okeyVal;
-setBanner("Sıra sende! 15 taşın var; ıstakadan bir taş seçip sağa at.");
-drawBoard();
-}
-function trColor(c) {
-return { red: "Kırmızı", black: "Siyah", blue: "Mavi", yellow: "Sarı" }[c] || "";
-}
-function isOkeyTile(t) {
-return !t.fake && t.color === okeyCol && t.num === okeyVal;
-}
-function effectiveTile(t) {
-if (isOkeyTile(t)) return { wild: true };
-if (t.fake) return { wild: false, color: okeyCol, num: okeyVal };
-return { wild: false, color: t.color, num: t.num };
-}
-function setBanner(msg) {
-document.getElementById("statusBanner").textContent = msg;
-}
-function tileHtml(t, cls, attr) {
-cls = cls || "";
-attr = attr || "";
-if (!t) return '<div class="tile slot-empty ' + cls + '" ' + attr + '>';
-const star = isOkeyTile(t) ? '★' : "";
-if (t.fake) {
-return '<div class="tile c-joker ' + cls + '" ' + attr + '>SAHTE';
-}
-return '<div class="tile c-' + t.color + ' ' + cls + '" ' + attr + '>' + star + t.num + '';
-}
-function drawBoard() {
-document.getElementById("deckNum").textContent = deck.length;
-document.getElementById("indicatorEl").outerHTML = tileHtml(indicator, "", 'id="indicatorEl"');
-const lTop = leftPile.length ? leftPile.at(leftPile.length - 1) : null;
-document.getElementById("leftDiscardEl").outerHTML = tileHtml(lTop, "", 'id="leftDiscardEl" onclick="drawLeft()"');
-const rTop = rightPile.length ? rightPile.at(rightPile.length - 1) : null;
-document.getElementById("rightDiscardEl").outerHTML = tileHtml(rTop, "", 'id="rightDiscardEl"');
-const topRow = document.getElementById("rowTop");
-const botRow = document.getElementById("rowBot");
-topRow.innerHTML = "";
-botRow.innerHTML = "";
-for (let i = 0; i < 28; i++) {
-const sel = selectedIdx === i ? "selected" : "";
-const html = tileHtml(rack.at(i), sel, 'onclick="clickRack(' + i + ')"');
-if (i < 14) topRow.innerHTML += html;
-else botRow.innerHTML += html;
-}
-}
-function clickRack(i) {
-if (selectedIdx === null) {
-if (rack.at(i)) selectedIdx = i;
-} else if (selectedIdx === i) {
-selectedIdx = null;
-} else {
-const tmp = rack.at(selectedIdx);
-rack.splice(selectedIdx, 1, rack.at(i));
-rack.splice(i, 1, tmp);
-selectedIdx = null;
-}
-drawBoard();
-}
-function drawCenter() {
-if (finished || !myTurn || alreadyDrew) {
-setBanner("Şu an taş çekemezsin! Önce ıstakadan bir taş seçip sağa atmalısın.");
-return;
-}
-if (!deck.length) {
-setBanner("Ortada taş kalmadı, el berabere bitti!");
-finished = true;
-return;
-}
-const emptyPos = rack.findIndex(x => x === null);
-rack.splice(emptyPos, 1, deck.pop());
-alreadyDrew = true;
-setBanner("Ortadan taş çektin. Şimdi bir taş at veya elin bittiyse 'Bitir (El Aç)' butonuna bas!");
-drawBoard();
-}
-function drawLeft() {
-if (finished || !myTurn || alreadyDrew) {
-setBanner("Şu an soldan taş alamazsın!");
-return;
-}
-if (!leftPile.length) {
-setBanner("Sol rakibin attığı taş yok, ortadan çekebilirsin.");
-return;
-}
-const emptyPos = rack.findIndex(x => x === null);
-rack.splice(emptyPos, 1, leftPile.pop());
-alreadyDrew = true;
-setBanner("Sol rakibin attığı taşı aldın. Şimdi ıstakadan bir taş at!");
-drawBoard();
-}
-function throwSelected() {
-if (finished || !myTurn || !alreadyDrew) {
-setBanner("Önce ortadan veya soldan bir taş çekmelisin!");
-return;
-}
-if (selectedIdx === null || !rack.at(selectedIdx)) {
-setBanner("Atmak istediğin taşa önce ıstakadan tıkla!");
-return;
-}
-const thrown = rack.at(selectedIdx);
-rack.splice(selectedIdx, 1, null);
-selectedIdx = null;
-rightPile.push(thrown);
-alreadyDrew = false;
-myTurn = false;
-drawBoard();
-playBots();
-}
-function playBots() {
-if (finished) return;
-const seatIds = new Array("seatEast", "seatNorth", "seatWest");
-let turn = 0;
-function stepBot() {
-document.querySelectorAll(".player-seat").forEach(el => el.classList.remove("turn"));
-if (turn >= 3) {
-myTurn = true;
-setBanner("Sıra sende! Ortadan taş çek veya sol rakibin attığı taşı al.");
-return;
-}
-document.getElementById(seatIds.at(turn)).classList.add("turn");
-if (!deck.length) {
-setBanner("Ortada taş bitti, oyun berabere!");
-finished = true;
-return;
-}
-const bHand = bots.at(turn);
-bHand.push(deck.pop());
-bHand.sort((a, b) => (isOkeyTile(a) ? 1 : 0) - (isOkeyTile(b) ? 1 : 0));
-const disc = bHand.shift();
-if (turn === 2) {
-leftPile.push(disc);
-drawBoard();
-}
-turn++;
-setTimeout(stepBot, 450);
-}
-setTimeout(stepBot, 350);
-}
-function sortByPer() {
-const list = rack.filter(x => x !== null);
-list.sort((a, b) => {
-const ea = effectiveTile(a), eb = effectiveTile(b);
-if (ea.wild) return 1;
-if (eb.wild) return -1;
-return ea.num - eb.num || ea.color.localeCompare(eb.color);
-});
-rack = new Array(28).fill(null);
-list.forEach((t, i) => rack.splice(i, 1, t));
-selectedIdx = null;
-drawBoard();
-}
-function sortBySeri() {
-const list = rack.filter(x => x !== null);
-list.sort((a, b) => {
-const ea = effectiveTile(a), eb = effectiveTile(b);
-if (ea.wild) return 1;
-if (eb.wild) return -1;
-return ea.color.localeCompare(eb.color) || ea.num - eb.num;
-});
-rack = new Array(28).fill(null);
-list.forEach((t, i) => rack.splice(i, 1, t));
-selectedIdx = null;
-drawBoard();
-}
-function finishGame() {
-const list = rack.filter(x => x !== null);
-if (list.length !== 15) {
-setBanner("Bitirmek için elinde 15 taş olmalı (14 taş dizili + 1 taş dışarı atılacak)!");
-return;
-}
-if (selectedIdx === null || !rack.at(selectedIdx)) {
-setBanner("Bitirirken dışarı atacağın 15. taşı ıstakadan seçip 'Bitir (El Aç)' butonuna bas!");
-return;
-}
-const hand14 = new Array();
-for (let i = 0; i < 28; i++) {
-if (rack.at(i) && i !== selectedIdx) hand14.push(rack.at(i));
-}
-if (validateOkey14(hand14)) {
-const lastTile = rack.at(selectedIdx);
-rack.splice(selectedIdx, 1, null);
-rightPile.push(lastTile);
-finished = true;
-drawBoard();
-setBanner("TEBRİKLER! Geçerli per/seri dizilimiyle eli kazandın! 🎉");
-} else {
-setBanner("Elin henüz kurallara uygun bitmiyor! Tüm 14 taşın en az 3'lü per veya seri olmalı.");
-}
-}
-function validateOkey14(tiles) {
-let wilds = 0;
-const normals = new Array();
-for (const t of tiles) {
-const eff = effectiveTile(t);
-if (eff.wild) wilds++;
-else normals.push(eff);
-}
-function canSolve(rem, w) {
-if (rem.length === 0) return w === 0 || w >= 3;
-const first = rem.at(0);
-const sameNum = rem.filter(x => x.num === first.num);
-const uniqCol = new Array();
-const seen = new Set();
-for (const it of sameNum) {
-if (!seen.has(it.color)) { seen.add(it.color); uniqCol.push(it); }
-}
-for (let len = 3; len <= 4; len++) {
-const maxR = Math.min(uniqCol.length, len);
-for (let r = maxR; r >= 1; r--) {
-const need = len - r;
-if (need <= w) {
-const pick = uniqCol.slice(0, r);
-const next = rem.slice();
-pick.forEach(p => next.splice(next.indexOf(p), 1));
-if (canSolve(next, w - need)) return true;
-}
-}
-}
-const sameCol = rem.filter(x => x.color === first.color);
-for (let len = 3; len <= 13; len++) {
-for (let start = 1; start <= 13; start++) {
-const seq = new Array();
-for (let k = 0; k < len; k++) {
-const v = ((start - 1 + k) % 13) + 1;
-if (k > 0 && v === 2 && start !== 1) { seq.length = 0; break; }
-seq.push(v);
-}
-if (!seq.includes(first.num) || seq.length !== len) continue;
-const matched = new Array();
-let miss = 0;
-for (const v of seq) {
-const f = sameCol.find(x => x.num === v && !matched.includes(x));
-if (f) matched.push(f);
-else miss++;
-}
-if (miss <= w) {
-const next = rem.slice();
-matched.forEach(m => next.splice(next.indexOf(m), 1));
-if (canSolve(next, w - miss)) return true;
-}
-}
-}
-return false;
-}
-return canSolve(normals, wilds);
-}
+            renderLobbyChat();
+        })();
+    </script>
+</body>
+</html>
