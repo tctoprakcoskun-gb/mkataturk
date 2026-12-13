@@ -1,13 +1,13 @@
 document.addEventListener("DOMContentLoaded", function () {
     const CLIENT_ID = "1581301184604405842";
-    const GAMES_REDIRECT = ["https://", "tctoprakcoskun-gb.github.io", "/mkataturk/oyunlar.html"].join("");
+    const SITE_BASE = ["https://", "tctoprakcoskun-gb.github.io", "/mkataturk"].join("");
+    const GAMES_REDIRECT = SITE_BASE + "/oyunlar.html";
 
     const authStyle = document.createElement("style");
     authStyle.innerHTML = `
         .nav-container {
             position: relative !important;
         }
-        /* Atatürk fotoğrafını en soldaki MKA logosunun hemen soluna yerleştirir */
         .nav-ataturk-bar-img,
         .atam {
             position: absolute !important;
@@ -23,7 +23,6 @@ document.addEventListener("DOMContentLoaded", function () {
             box-shadow: 0 0 16px rgba(227, 10, 23, 0.55);
             z-index: 1002;
         }
-        /* Oyunlar ve Eğlence butonunu Sunucuya Katıl butonunun hemen sağına koyar */
         .nav-outer-right {
             position: absolute;
             left: calc(100% + 16px);
@@ -53,6 +52,7 @@ document.addEventListener("DOMContentLoaded", function () {
             cursor: pointer;
             box-shadow: 0 0 16px rgba(227, 10, 23, 0.35);
             transition: all 0.3s ease;
+            text-decoration: none;
         }
         .btn-games-nav:hover {
             background: #E30A17;
@@ -69,23 +69,50 @@ document.addEventListener("DOMContentLoaded", function () {
     `;
     document.head.appendChild(authStyle);
 
-    // Discord OAuth2 Dönüş Token'ını Yakala
+    function renderMenuButton() {
+        const navContainer = document.querySelector(".nav-container");
+        if (!navContainer) return;
+
+        const ataturkPhoto = document.querySelector(".nav-ataturk-bar-img, .atam");
+        if (ataturkPhoto && ataturkPhoto.parentElement !== navContainer) {
+            navContainer.appendChild(ataturkPhoto);
+        }
+
+        let outerRight = navContainer.querySelector(".nav-outer-right");
+        if (!outerRight) {
+            outerRight = document.createElement("div");
+            outerRight.className = "nav-outer-right";
+            navContainer.appendChild(outerRight);
+        }
+
+        const savedUser = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+        const oauthBase = ["https://", "discord.com", "/oauth2/authorize"].join("");
+        const authUrl = oauthBase + "?client_id=" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(GAMES_REDIRECT) + "&response_type=token&scope=identify";
+
+        const targetHref = savedUser ? "oyunlar.html" : authUrl;
+
+        outerRight.innerHTML =
+            '<a href="' + targetHref + '" class="btn-games-nav">' +
+                '<i class="fa-solid fa-gamepad"></i> Oyunlar ve Eğlence' +
+            '</a>';
+    }
+
     const hash = window.location.hash.substring(1);
     const params = new URLSearchParams(hash);
     const accessToken = params.get("access_token");
 
     if (accessToken) {
-        const userMeUrl = ["https://", "discord.com", "/api/users/@me"].join("");
-        fetch(userMeUrl, {
+        const apiMe = ["https://", "discord.com", "/api/users/@me"].join("");
+        fetch(apiMe, {
             headers: { Authorization: "Bearer " + accessToken }
         })
             .then(function (res) { return res.json(); })
             .then(function (user) {
                 if (user && user.id) {
-                    const cdnUrl = ["https://", "cdn", ".discordapp.com"].join("");
+                    const cdnBase = ["https://", "cdn", ".discordapp.com"].join("");
                     const avatarUrl = user.avatar
-                        ? cdnUrl + "/avatars/" + user.id + "/" + user.avatar + ".png"
-                        : cdnUrl + "/embed/avatars/0.png";
+                        ? cdnBase + "/avatars/" + user.id + "/" + user.avatar + ".png"
+                        : cdnBase + "/embed/avatars/0.png";
                     const userData = {
                         id: user.id,
                         name: user.global_name || user.username,
@@ -95,34 +122,10 @@ document.addEventListener("DOMContentLoaded", function () {
                     history.replaceState(null, null, window.location.pathname);
                     window.dispatchEvent(new Event("mkaUserUpdated"));
                 }
-            });
+                renderMenuButton();
+            })
+            .catch(function () { renderMenuButton(); });
+    } else {
+        renderMenuButton();
     }
-
-    // Üst Menü Yerleşimi
-    const navContainer = document.querySelector(".nav-container");
-    if (!navContainer) return;
-
-    const ataturkPhoto = document.querySelector(".nav-ataturk-bar-img, .atam");
-    if (ataturkPhoto && ataturkPhoto.parentElement !== navContainer) {
-        navContainer.appendChild(ataturkPhoto);
-    }
-
-    let outerRight = navContainer.querySelector(".nav-outer-right");
-    if (!outerRight) {
-        outerRight = document.createElement("div");
-        outerRight.className = "nav-outer-right";
-        navContainer.appendChild(outerRight);
-    }
-
-    const savedUser = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
-    const oauthBase = ["https://", "discord.com", "/oauth2/authorize"].join("");
-    const authUrl = oauthBase + "?client_id=" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(GAMES_REDIRECT) + "&response_type=token&scope=identify";
-
-    // Giriş yapılmışsa direkt oyunlar.html'e, yapılmamışsa Discord yetkilendirme ekranına gider
-    const targetHref = savedUser ? "oyunlar.html" : authUrl;
-
-    outerRight.innerHTML =
-        '<a href="' + targetHref + '" class="btn-games-nav">' +
-            '<i class="fa-solid fa-gamepad"></i> Oyunlar ve Eğlence' +
-        '</a>';
 });
