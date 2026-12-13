@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function () {
     `;
     document.head.appendChild(authStyle);
 
-    // Discord OAuth2 Dönüş Token'ını Yakala (oyunlar.html sayfasında)
+    // Discord OAuth2 Dönüş Token'ını Yakala
     const hash = window.location.hash.substring(1);
     const params = new URLSearchParams(hash);
     const accessToken = params.get("access_token");
@@ -79,13 +79,13 @@ document.addEventListener("DOMContentLoaded", function () {
         fetch(userMeUrl, {
             headers: { Authorization: "Bearer " + accessToken }
         })
-            .then((res) => res.json())
-            .then((user) => {
+            .then(function (res) { return res.json(); })
+            .then(function (user) {
                 if (user && user.id) {
                     const cdnUrl = ["https://", "cdn", ".discordapp.com"].join("");
                     const avatarUrl = user.avatar
-                        ? `${cdnUrl}/avatars/${user.id}/${user.avatar}.png`
-                        : `${cdnUrl}/embed/avatars/0.png`;
+                        ? cdnUrl + "/avatars/" + user.id + "/" + user.avatar + ".png"
+                        : cdnUrl + "/embed/avatars/0.png";
                     const userData = {
                         id: user.id,
                         name: user.global_name || user.username,
@@ -116,14 +116,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const savedUser = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
     const oauthBase = ["https://", "discord.com", "/oauth2/authorize"].join("");
-    const authUrl = `${oauthBase}?client_id=${CLIENT_ID}&redirect_uri=${encodeURIComponent(GAMES_REDIRECT)}&response_type=token&scope=identify`;
+    const authUrl = oauthBase + "?client_id=" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(GAMES_REDIRECT) + "&response_type=token&scope=identify";
 
-    // Kullanıcı zaten giriş yapmışsa direkt oyunlar.html'e, yapmamışsa Discord yetkilendirme ekranına gider
+    // Giriş yapılmışsa direkt oyunlar.html'e, yapılmamışsa Discord yetkilendirme ekranına gider
     const targetHref = savedUser ? "oyunlar.html" : authUrl;
 
-    outerRight.innerHTML = `
-        <a href="${targetHref}" class="btn-games-nav">
-            <i class="fa-solid fa-gamepad"></i> Oyunlar ve Eğlence
-        </a>
-    `;
+    outerRight.innerHTML =
+        '<a href="' + targetHref + '" class="btn-games-nav">' +
+            '<i class="fa-solid fa-gamepad"></i> Oyunlar ve Eğlence' +
+        '</a>';
 });
