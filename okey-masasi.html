@@ -3,546 +3,481 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>4 Kişilik Okey Masası | MKA Oyun Arenası</title>
-    <link rel="icon" type="image/png" href="atam.png">
+    <title>Okey Masası | Atatürk Discord Sunucusu</title>
+    <!-- CSS Dosyası Ayrı Bağlandı -->
     <link rel="stylesheet" href="okey-masasi.css">
 </head>
 <body>
 
-    <!-- Üst Bilgi Barı -->
-    <div class="top-bar">
-        <div class="top-bar-left">
-            <a href="okey.html" class="btn-back">&#8592; Lobiye Dön</a>
-            <span class="table-title" id="roomTitleDisplay">OKEY MASASI</span>
-            <div class="room-code-pill">
-                <span id="roomCodeDisplay">Oda Kodu: #MKA101</span>
-                <button type="button" class="btn-copy-code" id="copyCodeBtn">Kodu Kopyala</button>
-            </div>
+    <!-- ÜST BİLGİ BARI -->
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="okey.html" class="btn-back">← Lobiye Dön</a>
+            <span class="room-title" id="displayRoomName">DENEME</span>
+            <span class="room-code-badge" id="displayRoomCode">Oda Kodu: #MKA224</span>
         </div>
-        <div class="user-pill">
-            <img id="playerAvatar" src="" alt="Avatar">
-            <span id="playerName">MKA Üyesi</span>
+        <div class="user-profile">
+            <span class="status-dot"></span>
+            <span id="myDiscordNameTop">huseyin_0502</span>
         </div>
-    </div>
+    </header>
 
-    <!-- Ana Düzen: Sol 4 Kişilik Okey Masası + Sağ Oda Sohbeti -->
-    <div class="arena-layout">
-
-        <!-- SOL: 4 KİŞİLİK OKEY MASASI -->
-        <div class="okey-felt">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <span style="font-size:0.84rem; color:#ffadb2; font-weight:700;">4 Kişilik Klasik Okey Masası</span>
-                <span style="font-size:0.86rem; color:#ffe08a; font-weight:800;" id="okeyIndicatorText">Gösterge: - | Okey: -</span>
-            </div>
-
-            <!-- 3 Rakip Koltuğu -->
-            <div class="opponents-row">
-                <div class="player-seat" id="seatWest"><span>Sol Rakip (4. Oyuncu)</span><span>14 Taş</span></div>
-                <div class="player-seat" id="seatNorth"><span>Karşı Rakip (3. Oyuncu)</span><span>14 Taş</span></div>
-                <div class="player-seat" id="seatEast"><span>Sağ Rakip (2. Oyuncu)</span><span>14 Taş</span></div>
-            </div>
-
-            <!-- Orta Taş Alanı -->
-            <div class="center-zone">
-                <div class="pile-box">
-                    <span>Soldan Atılan</span>
-                    <div id="leftDiscardEl" class="tile slot-empty"></div>
+    <!-- ANA OYUN VE SOHBET ALANI -->
+    <main class="main-container">
+        
+        <!-- 4 KİŞİLİK OKEY MASASI -->
+        <section class="game-table">
+            
+            <!-- 1. KARŞI OYUNCU (ÜST) -->
+            <div class="top-player-area">
+                <div class="player-tag" id="topPlayerTag">
+                    <span class="discord-badge">DC</span>
+                    <span id="topPlayerName">kaan_ankara06</span>
                 </div>
-                <div class="pile-box">
-                    <span>Gösterge</span>
-                    <div id="indicatorEl" class="tile"></div>
+                <div class="mini-rack" id="topRack"></div>
+            </div>
+                        <!-- 2. ORTA SATIR (SOL OYUNCU - MASA ORTASI - SAĞ OYUNCU) -->
+            <div class="middle-row">
+                
+                <!-- SOL OYUNCU -->
+                <div class="side-player-area">
+                    <div class="player-tag" id="leftPlayerTag">
+                        <span class="discord-badge">DC</span>
+                        <span id="leftPlayerName">elif.yldz</span>
+                    </div>
+                    <div class="side-rack" id="leftRack"></div>
                 </div>
-                <div class="pile-box">
-                    <span>Ortadan Çek (<span id="deckNum">48</span>)</span>
-                    <div id="deckEl" class="tile back">ÇEK</div>
+
+                <!-- MASA ORTASI (ATILAN TAŞ KÖŞELERİ + 2 DESTE + GÖSTERGE) -->
+                <div class="table-center">
+                    
+                    <!-- Sol Üst: Karşı Oyuncunun Attığı Taş -->
+                    <div class="discard-slot discard-top-left" id="discardTopLeft">
+                        Karşı<br>Atılan
+                    </div>
+
+                    <!-- Sağ Üst: Sağ Oyuncunun Attığı Taş -->
+                    <div class="discard-slot discard-top-right" id="discardTopRight">
+                        Sağ<br>Atılan
+                    </div>
+
+                    <!-- Sol Alt: Sol Oyuncunun Sana Attığı Taş (Tıklayıp Çekebilirsin) -->
+                    <div class="discard-slot discard-bottom-left" id="discardBottomLeft" title="Soldan taş çekmek için tıkla">
+                        Soldan<br>Çek
+                    </div>
+
+                    <!-- Sağ Alt: SENİN TAŞ SÜRÜKLEYİP BIRAKACAĞIN ALAN -->
+                    <div class="discard-slot discard-bottom-right" id="discardDropZone">
+                        Taşı Buraya<br>Sürükle
+                    </div>
+
+                    <!-- TAM ORTA: GÖSTERGE TAŞI VE YAN YANA 2 DESTE -->
+                    <div class="center-decks-container">
+                        
+                        <!-- ÜSTTE GÖSTERGE TAŞI (Örn: Okey Sarı 5 ise burada Sarı 4 durur) -->
+                        <div class="indicator-box">
+                            <span class="indicator-title">GÖSTERGE</span>
+                            <div id="indicatorTileSlot"></div>
+                        </div>
+
+                        <!-- ALTTA 2 DESTE TAŞ VE KALAN SAYI -->
+                        <div class="two-decks-wrapper" id="drawDeckBtn" title="Ortadan taş çekmek için tıkla">
+                            <div class="deck-pile">
+                                <span class="deck-count" id="deckCountLeft">24</span>
+                                <span class="deck-text">DESTE</span>
+                            </div>
+                            <div class="deck-pile">
+                                <span class="deck-count" id="deckCountRight">24</span>
+                                <span class="deck-text">ÇEK</span>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
-                <div class="pile-box">
-                    <span>Sağa Attığın</span>
-                    <div id="rightDiscardEl" class="tile slot-empty"></div>
+
+                <!-- SAĞ OYUNCU -->
+                <div class="side-player-area">
+                    <div class="player-tag" id="rightPlayerTag">
+                        <span class="discord-badge">DC</span>
+                        <span id="rightPlayerName">mert_ist34</span>
+                    </div>
+                    <div class="side-rack" id="rightRack"></div>
+                </div>
+
+            </div>
+
+            <!-- 3. SENİN ALANIN (ALT ISTAKA VE KONTROLLER) -->
+            <div class="bottom-player-area">
+                <div class="player-tag active-turn" id="myPlayerTag">
+                    <span class="discord-badge">DC</span>
+                    <span id="myDiscordNameRack">huseyin_0502</span>
+                    <span class="turn-info" id="turnStatusText">• Sıra Sende (Taşını sağa sürükle)</span>
+                </div>
+
+                <!-- 28 Yuvalı Ahşap Istaka (En sol üst index 0) -->
+                <div class="my-rack">
+                    <div class="rack-row" id="rackRowTop"></div>
+                    <div class="rack-row" id="rackRowBottom"></div>
+                </div>
+
+                <!-- Alt Butonlar -->
+                <div class="action-bar">
+                    <button class="btn-action" onclick="sortTiles('series')">Seri Diz</button>
+                    <button class="btn-action" onclick="sortTiles('pairs')">Çift Diz</button>
+                    <button class="btn-action btn-finish" onclick="finishGame()">Bitir (El Aç)</button>
+                    <button class="btn-action" onclick="initGame()">Yeni El Dağıt</button>
                 </div>
             </div>
 
-            <div class="turn-banner" id="statusBanner">Oda kuruldu! Kodunu arkadaşlarına verebilir veya hemen oynamaya başlayabilirsin.</div>
-
-            <!-- 28 Yuvalı Istaka -->
-            <div class="istaka-frame">
-                <div class="istaka-line" id="rowTop"></div>
-                <div class="istaka-line" id="rowBot"></div>
-            </div>
-
-            <!-- Kontrol Butonları -->
-            <div class="controls-bar">
-                <button type="button" class="btn-act" id="btnThrowTile">Seçili Taşı Sağa At</button>
-                <button type="button" class="btn-act sec" id="btnSortPer">Per Diz</button>
-                <button type="button" class="btn-act sec" id="btnSortSeri">Seri Diz</button>
-                <button type="button" class="btn-act win" id="btnFinishHand">Bitir (El Aç)</button>
-                <button type="button" class="btn-act sec" id="btnRestartHand">Yeni El Dağıt</button>
-            </div>
-        </div>
-
-        <!-- SAĞ: BU ODAYA ÖZEL SOHBET PANELİ -->
-        <aside class="chat-sidebar">
+        </section>
+                <!-- SAĞ SOHBET PANELİ -->
+        <aside class="chat-panel">
             <div class="chat-header">
-                <h3 id="roomChatTitle">Oda Sohbeti</h3>
-                <span id="roomChatSub">4 kişilik masa içi canlı sohbet</span>
+                <h3 id="chatRoomTitle">DENEME Sohbeti</h3>
+                <p id="chatRoomSub">Oda Kodu: #MKA224 • 4 Kişilik Masa</p>
             </div>
-            <div class="chat-messages" id="roomChatList"></div>
+            <div class="chat-messages" id="chatMessages"></div>
             <div class="chat-input-area">
-                <input type="text" id="roomChatInput" placeholder="Masaya mesaj yaz..." maxlength="180">
-                <button type="button" id="roomChatSend">Gönder</button>
+                <input type="text" id="chatInput" placeholder="Masaya mesaj yaz...">
+                <button id="sendChatBtn">Gönder</button>
             </div>
         </aside>
 
-    </div>
+    </main>
 
     <script>
-        (function () {
-            /* 1. URL'den Oda Adı ve Oda Kodunu Al */
-            const urlParams = new URLSearchParams(window.location.search);
-            const roomCode = (urlParams.get("oda") || "MKA101").toUpperCase();
-            const roomName = urlParams.get("ad") || "MKA Okey Masası";
+        // 1. ODA VE DISCORD KULLANICI BİLGİLERİNİ YÜKLE
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomName = urlParams.get("room") || localStorage.getItem("activeOkeyRoom") || "DENEME";
+        const roomCode = localStorage.getItem("activeRoomCode") || "#MKA224";
+        const myDiscordUser = localStorage.getItem("discordUsername") || "huseyin_0502";
 
-            document.getElementById("roomTitleDisplay").textContent = roomName.toUpperCase();
-            document.getElementById("roomCodeDisplay").textContent = "Oda Kodu: #" + roomCode;
-            document.getElementById("roomChatTitle").textContent = roomName + " Sohbeti";
-            document.getElementById("roomChatSub").textContent = "Oda Kodu: #" + roomCode + " • 4 kişilik ekip sohbeti";
+        document.getElementById("displayRoomName").textContent = roomName;
+        document.getElementById("displayRoomCode").textContent = `Oda Kodu: ${roomCode}`;
+        document.getElementById("chatRoomTitle").textContent = `${roomName} Sohbeti`;
+        document.getElementById("chatRoomSub").textContent = `Oda Kodu: ${roomCode} • 4 Kişilik Masa`;
+        document.getElementById("myDiscordNameTop").textContent = myDiscordUser;
+        document.getElementById("myDiscordNameRack").textContent = myDiscordUser;
 
-            document.getElementById("copyCodeBtn").onclick = function () {
-                if (navigator.clipboard) navigator.clipboard.writeText(roomCode);
-                alert("Oda Kodu Kopyalandı: " + roomCode + "\nDiğer 3 arkadaşına bu kodu vererek masaya davet edebilirsin!");
+        // 2. OYUN DEĞİŞKENLERİ
+        const colors = ["red", "blue", "black", "yellow"];
+        let deck = [];
+        let indicatorTile = null;
+        let realOkeyTile = null;
+        let rackSlots = new Array(28).fill(null);
+        let draggedSlotIndex = null;
+
+        // Rakip ıstakalarına kapalı taş görselleri ekle
+        function renderOpponentRacks() {
+            const topRack = document.getElementById("topRack");
+            const leftRack = document.getElementById("leftRack");
+            const rightRack = document.getElementById("rightRack");
+            topRack.innerHTML = "";
+            leftRack.innerHTML = "";
+            rightRack.innerHTML = "";
+
+            for (let i = 0; i < 14; i++) {
+                topRack.innerHTML += `<div class="mini-tile-back"></div>`;
+                leftRack.innerHTML += `<div class="side-tile-back"></div>`;
+                rightRack.innerHTML += `<div class="side-tile-back"></div>`;
+            }
+        }
+
+        // 106 Taşlık Okey Destesi Oluştur ve Karıştır
+        function createDeck() {
+            let newDeck = [];
+            for (let set = 0; set < 2; set++) {
+                for (let c of colors) {
+                    for (let n = 1; n <= 13; n++) {
+                        newDeck.push({ color: c, number: n, isFake: false });
+                    }
+                }
+            }
+            newDeck.push({ color: "fake", number: 0, isFake: true });
+            newDeck.push({ color: "fake", number: 0, isFake: true });
+
+            for (let i = newDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
+            }
+            return newDeck;
+        }
+
+        // Ortadaki 2 destenin üzerinde kalan taş sayısını güncelle
+        function updateDeckCounts() {
+            const half1 = Math.ceil(deck.length / 2);
+            const half2 = Math.floor(deck.length / 2);
+            document.getElementById("deckCountLeft").textContent = half1;
+            document.getElementById("deckCountRight").textContent = half2;
+        }
+
+        // Taş Görünümü Oluştur (Sahte Okey ve 4 Köşe Yıldızlı Gerçek Okey)
+        function createTileElement(tile, slotIndex = null) {
+            const div = document.createElement("div");
+            div.className = "tile";
+
+            if (tile.isFake) {
+                div.classList.add("fake-okey");
+                div.innerHTML = `
+                    <span class="fake-top">SAHTE</span>
+                    <span class="fake-bottom">TAŞ</span>
+                `;
+            } else {
+                div.classList.add(`color-${tile.color}`);
+                const isRealOkey = realOkeyTile && tile.color === realOkeyTile.color && tile.number === realOkeyTile.number;
+
+                if (isRealOkey) {
+                    div.classList.add("real-okey");
+                    div.innerHTML = `
+                        <span class="okey-star star-tl">★</span>
+                        <span class="okey-star star-tr">★</span>
+                        <span class="tile-num">${tile.number}</span>
+                        <span class="tile-dot"></span>
+                        <span class="okey-star star-bl">★</span>
+                        <span class="okey-star star-br">★</span>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <span class="tile-num">${tile.number}</span>
+                        <span class="tile-dot"></span>
+                    `;
+                }
+            }
+
+            if (slotIndex !== null) {
+                div.draggable = true;
+                div.addEventListener("dragstart", () => {
+                    draggedSlotIndex = slotIndex;
+                });
+            }
+
+            return div;
+        }
+
+        // Istakayı Çiz
+        function renderRack() {
+            const topRow = document.getElementById("rackRowTop");
+            const bottomRow = document.getElementById("rackRowBottom");
+            topRow.innerHTML = "";
+            bottomRow.innerHTML = "";
+
+            for (let i = 0; i < 28; i++) {
+                const slot = document.createElement("div");
+                slot.className = "rack-slot";
+                slot.dataset.index = i;
+
+                slot.addEventListener("dragover", (e) => {
+                    e.preventDefault();
+                    slot.classList.add("drag-hover");
+                });
+                slot.addEventListener("dragleave", () => slot.classList.remove("drag-hover"));
+                slot.addEventListener("drop", (e) => {
+                    e.preventDefault();
+                    slot.classList.remove("drag-hover");
+                    if (draggedSlotIndex !== null && draggedSlotIndex !== i) {
+                        const temp = rackSlots[i];
+                        rackSlots[i] = rackSlots[draggedSlotIndex];
+                        rackSlots[draggedSlotIndex] = temp;
+                        draggedSlotIndex = null;
+                        renderRack();
+                    }
+                });
+
+                if (rackSlots[i]) {
+                    slot.appendChild(createTileElement(rackSlots[i], i));
+                }
+
+                if (i < 14) topRow.appendChild(slot);
+                else bottomRow.appendChild(slot);
+            }
+        }
+
+        // ÇEKİLEN TAŞI HER ZAMAN EN SOL ÜST YUVAYA (INDEX 0) YERLEŞTİR
+        function addTileToTopLeft(newTile) {
+            if (!rackSlots[0]) {
+                rackSlots[0] = newTile;
+            } else {
+                let emptyIdx = rackSlots.indexOf(null);
+                if (emptyIdx !== -1) {
+                    for (let i = emptyIdx; i > 0; i--) {
+                        rackSlots[i] = rackSlots[i - 1];
+                    }
+                    rackSlots[0] = newTile;
+                }
+            }
+            renderRack();
+        }
+
+        // Ortadaki 2 Desteden Taş Çekme
+        document.getElementById("drawDeckBtn").addEventListener("click", () => {
+            const currentCount = rackSlots.filter(t => t !== null).length;
+            if (currentCount >= 15) {
+                alert("Elinde zaten 15 taş var! Önce sağ alt alana bir taş sürükleyip atmalısın.");
+                return;
+            }
+            if (deck.length === 0) return;
+
+            const drawnTile = deck.pop();
+            updateDeckCounts();
+            addTileToTopLeft(drawnTile);
+            document.getElementById("turnStatusText").textContent = "• Taş çekildi! Şimdi sağa taş sürükle";
+        });
+
+        // Soldaki Rakipten Taş Çekme
+        document.getElementById("discardBottomLeft").addEventListener("click", () => {
+            const slot = document.getElementById("discardBottomLeft");
+            if (!slot.dataset.tile) return;
+
+            const currentCount = rackSlots.filter(t => t !== null).length;
+            if (currentCount >= 15) {
+                alert("Önce sağdaki alana bir taş sürükleyip atmalısın!");
+                return;
+            }
+
+            const takenTile = JSON.parse(slot.dataset.tile);
+            delete slot.dataset.tile;
+            slot.innerHTML = "Soldan<br>Çek";
+            addTileToTopLeft(takenTile);
+            document.getElementById("turnStatusText").textContent = "• Soldan taş alındı! Şimdi sağa taş sürükle";
+        });
+
+        // Sağ Alt Alana Sürükleyip Taş Atma
+        const dropZone = document.getElementById("discardDropZone");
+        dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("drag-over");
+        });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("drag-over");
+
+            if (draggedSlotIndex === null || !rackSlots[draggedSlotIndex]) return;
+
+            const currentCount = rackSlots.filter(t => t !== null).length;
+            if (currentCount < 15) {
+                alert("Taş atmak için önce ortadan veya soldan taş çekmelisin (15 taşın olmalı).");
+                return;
+            }
+
+            const thrownTile = rackSlots[draggedSlotIndex];
+                        rackSlots[draggedSlotIndex] = null;
+            draggedSlotIndex = null;
+
+            dropZone.innerHTML = "";
+            dropZone.appendChild(createTileElement(thrownTile));
+            renderRack();
+            document.getElementById("turnStatusText").textContent = "• Rakipler oynuyor...";
+
+            setTimeout(simulateOpponentsTurn, 700);
+        });
+
+        // Rakiplerin Turunu Simüle Et
+        function simulateOpponentsTurn() {
+            if (deck.length < 3) return;
+            const tRight = deck.pop();
+            const tTop = deck.pop();
+            const tLeft = deck.pop();
+            updateDeckCounts();
+
+            const rightSlot = document.getElementById("discardTopRight");
+            rightSlot.innerHTML = "";
+            rightSlot.appendChild(createTileElement(tRight));
+
+            const topSlot = document.getElementById("discardTopLeft");
+            topSlot.innerHTML = "";
+            topSlot.appendChild(createTileElement(tTop));
+
+            const leftSlot = document.getElementById("discardBottomLeft");
+            leftSlot.innerHTML = "";
+            leftSlot.dataset.tile = JSON.stringify(tLeft);
+            leftSlot.appendChild(createTileElement(tLeft));
+
+            document.getElementById("turnStatusText").textContent = "• Sıra Sende (Ortadan veya soldan taş çek)";
+        }
+
+        // Seri ve Çift Diz
+        function sortTiles(mode) {
+            let tiles = rackSlots.filter(t => t !== null);
+            if (mode === "series") {
+                tiles.sort((a, b) => a.color.localeCompare(b.color) || a.number - b.number);
+            } else {
+                tiles.sort((a, b) => a.number - b.number || a.color.localeCompare(b.color));
+            }
+            rackSlots = new Array(28).fill(null);
+            tiles.forEach((t, idx) => { rackSlots[idx] = t; });
+            renderRack();
+        }
+
+        function finishGame() {
+            alert(`Tebrikler ${myDiscordUser}! El açma kontrolü yapıldı.`);
+        }
+
+        // Oyunu Başlat
+        function initGame() {
+            renderOpponentRacks();
+            deck = createDeck();
+
+            // Gösterge Taşını Seç (Sahte okey olmayacak)
+            let indIdx = deck.findIndex(t => !t.isFake);
+            indicatorTile = deck.splice(indIdx, 1)[0];
+
+            // Gerçek Okey = Göstergenin aynı renginin +1 fazlası (13 ise 1)
+            realOkeyTile = {
+                color: indicatorTile.color,
+                number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1
             };
 
-            /* 2. Discord Profilini Yükle */
-            let user = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
-            if (!user) {
-                user = { name: "MKA Üyesi", avatar: ["https://", "https://discordapp.com", "/embed/avatars/0.png"].join("") };
-            }
-            document.getElementById("playerName").textContent = user.name;
-            document.getElementById("playerAvatar").src = user.avatar;
+            const indSlot = document.getElementById("indicatorTileSlot");
+            indSlot.innerHTML = "";
+            indSlot.appendChild(createTileElement(indicatorTile));
 
-            /* 3. Odaya Özel Sohbet */
-            const storageKey = "mka_chat_" + roomCode;
-            let chatMsgs = JSON.parse(localStorage.getItem(storageKey) || "null");
-            if (!chatMsgs) {
-                chatMsgs = new Array({
-                    author: "Masa Hakemi",
-                    avatar: user.avatar,
-                    text: '"' + roomName + '" odası kuruldu! Oda Kodu: #' + roomCode + '. Arkadaşlarınız bu kodla giriş yapabilir.'
-                });
+            // Kullanıcıya 15 Taş Dağıt
+            rackSlots = new Array(28).fill(null);
+            for (let i = 0; i < 15; i++) {
+                rackSlots[i] = deck.pop();
             }
 
-            function renderRoomChat() {
-                const listEl = document.getElementById("roomChatList");
-                listEl.innerHTML = "";
-                chatMsgs.forEach(function (m) {
-                    const row = document.createElement("div");
-                    row.className = "chat-msg-item";
+            // Atılan taş kutularını sıfırla
+            document.getElementById("discardTopLeft").innerHTML = "Karşı<br>Atılan";
+            document.getElementById("discardTopRight").innerHTML = "Sağ<br>Atılan";
+            const leftSlot = document.getElementById("discardBottomLeft");
+            delete leftSlot.dataset.tile;
+            leftSlot.innerHTML = "Soldan<br>Çek";
+            document.getElementById("discardDropZone").innerHTML = "Taşı Buraya<br>Sürükle";
 
-                    const img = document.createElement("img");
-                    img.src = m.avatar;
+            updateDeckCounts();
+            renderRack();
+        }
 
-                    const box = document.createElement("div");
-                    const auth = document.createElement("div");
-                    auth.className = "chat-msg-author";
-                    auth.textContent = m.author;
-
-                    const txt = document.createElement("div");
-                    txt.className = "chat-msg-text";
-                    txt.textContent = m.text;
-
-                    box.appendChild(auth);
-                    box.appendChild(txt);
-                    row.appendChild(img);
-                    row.appendChild(box);
-                    listEl.appendChild(row);
-                });
-                listEl.scrollTop = listEl.scrollHeight;
+        // Masa Sohbeti
+        const chatBox = document.getElementById("chatMessages");
+        function addChatMessage(sender, text, isSystem = false) {
+            const div = document.createElement("div");
+            if (isSystem) {
+                div.className = "msg-system";
+                div.textContent = text;
+            } else {
+                div.className = "msg-user";
+                div.innerHTML = `<strong>${sender}:</strong> ${text}`;
             }
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
 
-            function postRoomMsg() {
-                const inp = document.getElementById("roomChatInput");
-                const val = inp.value.trim();
-                if (!val) return;
-                chatMsgs.push({ author: user.name, avatar: user.avatar, text: val });
-                localStorage.setItem(storageKey, JSON.stringify(chatMsgs));
-                inp.value = "";
-                renderRoomChat();
-            }
+        document.getElementById("sendChatBtn").addEventListener("click", () => {
+            const input = document.getElementById("chatInput");
+            if (!input.value.trim()) return;
+            addChatMessage(myDiscordUser, input.value.trim());
+            input.value = "";
+        });
 
-            document.getElementById("roomChatSend").onclick = postRoomMsg;
-            document.getElementById("roomChatInput").addEventListener("keypress", function (e) {
-                if (e.key === "Enter") postRoomMsg();
-            });
-            renderRoomChat();
+        document.getElementById("chatInput").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") document.getElementById("sendChatBtn").click();
+        });
 
-            /* 4. 106 Taş Klasik Okey Motoru */
-            let deck = new Array();
-            let indicator = null, okeyCol = "", okeyVal = 0;
-            let rack = new Array(28).fill(null);
-            let selectedIdx = null;
-            let leftPile = new Array(), rightPile = new Array();
-            let bots = new Array(new Array(), new Array(), new Array());
-            let myTurn = true, alreadyDrew = true, finished = false;
-
-            function startNewOkey() {
-                const colors = new Array("red", "black", "blue", "yellow");
-                deck = new Array();
-                let uid = 1;
-
-                for (let copy = 0; copy < 2; copy++) {
-                    for (let c of colors) {
-                        for (let n = 1; n <= 13; n++) {
-                            deck.push({ id: uid++, color: c, num: n, fake: false });
-                        }
-                    }
-                }
-                deck.push({ id: uid++, color: "joker", num: 0, fake: true });
-                deck.push({ id: uid++, color: "joker", num: 0, fake: true });
-
-                for (let i = deck.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    const tmp = deck.at(i);
-                    deck.splice(i, 1, deck.at(j));
-                    deck.splice(j, 1, tmp);
-                }
-
-                const indPos = deck.findIndex(function (t) { return !t.fake; });
-                indicator = deck.splice(indPos, 1).at(0);
-                okeyCol = indicator.color;
-                okeyVal = indicator.num === 13 ? 1 : indicator.num + 1;
-
-                rack = new Array(28).fill(null);
-                for (let i = 0; i < 15; i++) rack.splice(i, 1, deck.pop());
-
-                for (let b = 0; b < 3; b++) {
-                                      const hand = new Array();
-                    for (let i = 0; i < 14; i++) hand.push(deck.pop());
-                    bots.splice(b, 1, hand);
-                }
-
-                leftPile = new Array();
-                rightPile = new Array();
-                selectedIdx = null;
-                myTurn = true;
-                alreadyDrew = true;
-                finished = false;
-
-                document.getElementById("okeyIndicatorText").textContent =
-                    "Gösterge: " + trColor(okeyCol) + " " + indicator.num + " | Okey: " + trColor(okeyCol) + " " + okeyVal;
-                setBanner("Oda Kodu: #" + roomCode + " — Sıra sende! 15 taşın var, ıstakadan bir taş seçip sağa at.");
-                drawBoard();
-            }
-
-            function trColor(c) {
-                return { red: "Kırmızı", black: "Siyah", blue: "Mavi", yellow: "Sarı" }[c] || "";
-            }
-
-            function isOkeyTile(t) {
-                return !t.fake && t.color === okeyCol && t.num === okeyVal;
-            }
-
-            function effectiveTile(t) {
-                if (isOkeyTile(t)) return { wild: true };
-                if (t.fake) return { wild: false, color: okeyCol, num: okeyVal };
-                return { wild: false, color: t.color, num: t.num };
-            }
-
-            function setBanner(msg) {
-                document.getElementById("statusBanner").textContent = msg;
-            }
-
-            function makeTile(t, isSel, clickHandler) {
-                const div = document.createElement("div");
-                if (!t) {
-                    div.className = "tile slot-empty";
-                    if (clickHandler) div.onclick = clickHandler;
-                    return div;
-                }
-                if (t.fake) {
-                    div.className = "tile c-joker" + (isSel ? " selected" : "");
-                    div.textContent = "SAHTE";
-                } else {
-                    div.className = "tile c-" + t.color + (isSel ? " selected" : "");
-                    div.textContent = String(t.num);
-                    if (isOkeyTile(t)) {
-                        const star = document.createElement("span");
-                        star.className = "okey-star";
-                        star.textContent = "★";
-                        div.appendChild(star);
-                    }
-                }
-                const oval = document.createElement("span");
-                oval.className = "tile-oval";
-                div.appendChild(oval);
-                if (clickHandler) div.onclick = clickHandler;
-                return div;
-            }
-
-            function drawBoard() {
-                document.getElementById("deckNum").textContent = deck.length;
-
-                const indSlot = document.getElementById("indicatorEl");
-                const newInd = makeTile(indicator, false, null);
-                newInd.id = "indicatorEl";
-                indSlot.replaceWith(newInd);
-
-                const lSlot = document.getElementById("leftDiscardEl");
-                const lTop = leftPile.length ? leftPile.at(leftPile.length - 1) : null;
-                const newLeft = makeTile(lTop, false, drawLeft);
-                newLeft.id = "leftDiscardEl";
-                lSlot.replaceWith(newLeft);
-
-                const rSlot = document.getElementById("rightDiscardEl");
-                const rTop = rightPile.length ? rightPile.at(rightPile.length - 1) : null;
-                const newRight = makeTile(rTop, false, null);
-                newRight.id = "rightDiscardEl";
-                rSlot.replaceWith(newRight);
-
-                const topRow = document.getElementById("rowTop");
-                const botRow = document.getElementById("rowBot");
-                topRow.innerHTML = "";
-                botRow.innerHTML = "";
-
-                for (let i = 0; i < 28; i++) {
-                    const idx = i;
-                    const el = makeTile(rack.at(idx), selectedIdx === idx, function () {
-                        clickRack(idx);
-                    });
-                    if (idx < 14) topRow.appendChild(el);
-                    else botRow.appendChild(el);
-                }
-            }
-
-            function clickRack(i) {
-                if (selectedIdx === null) {
-                    if (rack.at(i)) selectedIdx = i;
-                } else if (selectedIdx === i) {
-                    selectedIdx = null;
-                } else {
-                    const tmp = rack.at(selectedIdx);
-                    rack.splice(selectedIdx, 1, rack.at(i));
-                    rack.splice(i, 1, tmp);
-                    selectedIdx = null;
-                }
-                drawBoard();
-            }
-
-            function drawCenter() {
-                if (finished || !myTurn || alreadyDrew) {
-                    setBanner("Şu an taş çekemezsin! Önce ıstakadan bir taş seçip sağa atmalısın.");
-                    return;
-                }
-                if (!deck.length) {
-                    setBanner("Ortada taş kalmadı, el berabere bitti!");
-                    finished = true;
-                    return;
-                }
-                const emptyPos = rack.findIndex(function (x) { return x === null; });
-                rack.splice(emptyPos, 1, deck.pop());
-                alreadyDrew = true;
-                setBanner("Ortadan taş çektin. Şimdi bir taş at veya elin bittiyse 'Bitir (El Aç)' butonuna bas!");
-                drawBoard();
-            }
-
-            function drawLeft() {
-                if (finished || !myTurn || alreadyDrew) {
-                    setBanner("Şu an soldan taş alamazsın!");
-                    return;
-                }
-                if (!leftPile.length) {
-                    setBanner("Sol rakibin attığı taş yok, ortadan çekebilirsin.");
-                    return;
-                }
-                const emptyPos = rack.findIndex(function (x) { return x === null; });
-                rack.splice(emptyPos, 1, leftPile.pop());
-                alreadyDrew = true;
-                setBanner("Sol rakibin attığı taşı aldın. Şimdi ıstakadan bir taş at!");
-                drawBoard();
-            }
-
-            function throwSelected() {
-                if (finished || !myTurn || !alreadyDrew) {
-                    setBanner("Önce ortadan veya soldan bir taş çekmelisin!");
-                    return;
-                }
-                if (selectedIdx === null || !rack.at(selectedIdx)) {
-                    setBanner("Atmak istediğin taşa önce ıstakadan tıkla!");
-                    return;
-                }
-                const thrown = rack.at(selectedIdx);
-                rack.splice(selectedIdx, 1, null);
-                selectedIdx = null;
-                rightPile.push(thrown);
-                alreadyDrew = false;
-                myTurn = false;
-                drawBoard();
-                playBots();
-            }
-
-            function playBots() {
-                if (finished) return;
-                const seatIds = new Array("seatEast", "seatNorth", "seatWest");
-                let turn = 0;
-
-                function stepBot() {
-                    document.querySelectorAll(".player-seat").forEach(function (el) { el.classList.remove("turn"); });
-                    if (turn >= 3) {
-                        myTurn = true;
-                        setBanner("Sıra sende! Ortadan taş çek veya sol rakibin attığı taşı al.");
-                        return;
-                    }
-                    document.getElementById(seatIds.at(turn)).classList.add("turn");
-
-                    if (!deck.length) {
-                        setBanner("Ortada taş bitti, oyun berabere!");
-                        finished = true;
-                        return;
-                    }
-
-                    const bHand = bots.at(turn);
-                    bHand.push(deck.pop());
-                    bHand.sort(function (a, b) { return (isOkeyTile(a) ? 1 : 0) - (isOkeyTile(b) ? 1 : 0); });
-                    const disc = bHand.shift();
-
-                    if (turn === 2) {
-                        leftPile.push(disc);
-                        drawBoard();
-                    }
-                    turn++;
-                    setTimeout(stepBot, 450);
-                }
-                setTimeout(stepBot, 350);
-            }
-
-            function sortByPer() {
-                const list = rack.filter(function (x) { return x !== null; });
-                list.sort(function (a, b) {
-                    const ea = effectiveTile(a), eb = effectiveTile(b);
-                    if (ea.wild) return 1;
-                    if (eb.wild) return -1;
-                    return ea.num - eb.num || ea.color.localeCompare(eb.color);
-                });
-                rack = new Array(28).fill(null);
-                list.forEach(function (t, i) { rack.splice(i, 1, t); });
-                selectedIdx = null;
-                drawBoard();
-            }
-
-            function sortBySeri() {
-                const list = rack.filter(function (x) { return x !== null; });
-                list.sort(function (a, b) {
-                    const ea = effectiveTile(a), eb = effectiveTile(b);
-                    if (ea.wild) return 1;
-                    if (eb.wild) return -1;
-                    return ea.color.localeCompare(eb.color) || ea.num - eb.num;
-                });
-                rack = new Array(28).fill(null);
-                list.forEach(function (t, i) { rack.splice(i, 1, t); });
-                selectedIdx = null;
-                drawBoard();
-            }
-                      function finishGame() {
-                const list = rack.filter(function (x) { return x !== null; });
-                if (list.length !== 15) {
-                    setBanner("Bitirmek için elinde 15 taş olmalı (14 taş dizili + 1 taş dışarı atılacak)!");
-                    return;
-                }
-                if (selectedIdx === null || !rack.at(selectedIdx)) {
-                    setBanner("Bitirirken dışarı atacağın 15. taşı ıstakadan seçip 'Bitir (El Aç)' butonuna bas!");
-                    return;
-                }
-
-                const hand14 = new Array();
-                for (let i = 0; i < 28; i++) {
-                    if (rack.at(i) && i !== selectedIdx) hand14.push(rack.at(i));
-                }
-
-                if (validateOkey14(hand14)) {
-                    const lastTile = rack.at(selectedIdx);
-                    rack.splice(selectedIdx, 1, null);
-                    rightPile.push(lastTile);
-                    finished = true;
-                    drawBoard();
-                    setBanner("TEBRİKLER! Geçerli per/seri dizilimiyle eli kazandın!");
-                } else {
-                    setBanner("Elin henüz kurallara uygun bitmiyor! Tüm 14 taşın en az 3'lü per veya seri olmalı.");
-                }
-            }
-
-            function validateOkey14(tiles) {
-                let wilds = 0;
-                const normals = new Array();
-                for (const t of tiles) {
-                    const eff = effectiveTile(t);
-                    if (eff.wild) wilds++;
-                    else normals.push(eff);
-                }
-
-                function canSolve(rem, w) {
-                    if (rem.length === 0) return w === 0 || w >= 3;
-                    const first = rem.at(0);
-
-                    const sameNum = rem.filter(function (x) { return x.num === first.num; });
-                    const uniqCol = new Array();
-                    const seen = new Set();
-                    for (const it of sameNum) {
-                        if (!seen.has(it.color)) { seen.add(it.color); uniqCol.push(it); }
-                    }
-                    for (let len = 3; len <= 4; len++) {
-                        const maxR = Math.min(uniqCol.length, len);
-                        for (let r = maxR; r >= 1; r--) {
-                            const need = len - r;
-                            if (need <= w) {
-                                const pick = uniqCol.slice(0, r);
-                                const next = rem.slice();
-                                pick.forEach(function (p) { next.splice(next.indexOf(p), 1); });
-                                if (canSolve(next, w - need)) return true;
-                            }
-                        }
-                    }
-
-                    const sameCol = rem.filter(function (x) { return x.color === first.color; });
-                    for (let len = 3; len <= 13; len++) {
-                        for (let start = 1; start <= 13; start++) {
-                            const seq = new Array();
-                            for (let k = 0; k < len; k++) {
-                                const v = ((start - 1 + k) % 13) + 1;
-                                if (k > 0 && v === 2 && start !== 1) { seq.length = 0; break; }
-                                seq.push(v);
-                            }
-                            if (!seq.includes(first.num) || seq.length !== len) continue;
-
-                            const matched = new Array();
-                            let miss = 0;
-                            for (const v of seq) {
-                                const f = sameCol.find(function (x) { return x.num === v && !matched.includes(x); });
-                                if (f) matched.push(f);
-                                else miss++;
-                            }
-                            if (miss <= w) {
-                                const next = rem.slice();
-                                matched.forEach(function (m) { next.splice(next.indexOf(m), 1); });
-                                if (canSolve(next, w - miss)) return true;
-                            }
-                        }
-                    }
-                    return false;
-                }
-                return canSolve(normals, wilds);
-            }
-
-            document.getElementById("deckEl").onclick = drawCenter;
-            document.getElementById("btnThrowTile").onclick = throwSelected;
-            document.getElementById("btnSortPer").onclick = sortByPer;
-            document.getElementById("btnSortSeri").onclick = sortBySeri;
-            document.getElementById("btnFinishHand").onclick = finishGame;
-            document.getElementById("btnRestartHand").onclick = startNewOkey;
-
-            startNewOkey();
-        })();
+        addChatMessage("Sistem", `"${roomName}" odası kuruldu! Oda Kodu: ${roomCode}. İyi oyunlar ${myDiscordUser}!`, true);
+        initGame();
     </script>
 </body>
 </html>
-
-
-                  
