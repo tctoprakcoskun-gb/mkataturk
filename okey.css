@@ -1,463 +1,220 @@
 :root {
-    --red: #E30A17;
-    --red-bright: #ff2a38;
-    --dark-red: #9e060f;
-    --bg-main: #11080a;
-    --card-bg: #1e0c10;
-    --felt-center: #2d1016;
-    --felt-edge: #16070a;
-    --wood-top: #5e2c1d;
-    --wood-bot: #3b1a10;
-    --text: #ffffff;
-    --muted: #cfc7c9;
-    --border: rgba(227, 10, 23, 0.45);
+    --bg-dark: #140505;
+    --panel-bg: #220909;
+    --card-bg: #2b0b0b;
+    --border-red: #6e1414;
+    --accent-red: #c91e1e;
+    --text-light: #ffdede;
+    --text-muted: #b87a7a;
 }
 
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-    font-family: 'Montserrat', sans-serif;
-    background: linear-gradient(180deg, #16090c 0%, #100709 100%);
-    color: var(--text);
-    min-height: 100vh;
+    background-color: var(--bg-dark);
+    color: #fff;
+    height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 }
 
-/* Üst Bar */
+/* ÜST BAR */
 .top-bar {
-    background: #18090c;
-    border-bottom: 2px solid var(--red);
-    padding: 12px 24px;
+    height: 60px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-red);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+    justify-content: space-between;
+    padding: 0 24px;
 }
 
-.top-bar-left {
+.top-left {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
 }
 
 .btn-back {
-    background: rgba(227, 10, 23, 0.2);
-    border: 1px solid var(--red);
+    background: #3a1010;
     color: #fff;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.85rem;
+    border: 1px solid var(--border-red);
+    padding: 7px 14px;
+    border-radius: 6px;
     text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
+    font-size: 13px;
     transition: 0.2s;
 }
 
 .btn-back:hover {
-    background: var(--red);
+    background: var(--accent-red);
 }
 
-.table-title {
-    font-family: 'Cinzel', serif;
-    font-size: 1.2rem;
+.lobby-title {
+    font-size: 18px;
     font-weight: 800;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
+    color: var(--text-light);
 }
 
-.user-pill {
+.user-profile {
     display: flex;
     align-items: center;
-    gap: 9px;
-    background: rgba(227, 10, 23, 0.18);
-    border: 1px solid var(--red);
-    padding: 5px 14px 5px 6px;
-    border-radius: 50px;
-    font-size: 0.84rem;
-    font-weight: 700;
+    gap: 8px;
+    background: #330d0d;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-red);
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.user-pill img {
-    width: 28px;
-    height: 28px;
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #2ecc71;
     border-radius: 50%;
-    object-fit: cover;
 }
 
-/* Ana Düzen: Sol Alan + Sağ Chat */
-.main-layout {
-    flex: 1;
-    width: 95%;
-    max-width: 1440px;
-    margin: 22px auto;
-    display: grid;
-    grid-template-columns: 1fr 340px;
-    gap: 22px;
-    align-items: stretch;
-}
-
-/* ==================== SOL: OKEY LOBİSİ ==================== */
+/* ANA KONTEYNER (SOL ODALAR - SAĞ SOHBET) */
 .lobby-container {
+    flex: 1;
+    display: flex;
+    gap: 20px;
+    padding: 20px 24px;
+    height: calc(100vh - 60px);
+}
+
+.rooms-section {
+    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 20px;
+    overflow-y: auto;
 }
 
-.lobby-actions-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-}
-
-.panel-box {
-    background: linear-gradient(160deg, #250d13 0%, #16070a 100%);
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--red-bright);
-    border-radius: 16px;
+/* ODA KURMA VE MEVCUT ODALAR KARTI */
+.create-room-card,
+.active-rooms-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-red);
+    border-radius: 14px;
     padding: 20px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
 }
 
-.panel-box h3 {
-    font-size: 1.05rem;
-    font-weight: 800;
+.create-room-card h2,
+.active-rooms-card h2 {
+    font-size: 16px;
+    color: var(--text-light);
+    margin-bottom: 6px;
+}
+
+.sub-text {
+    font-size: 13px;
+    color: var(--text-muted);
     margin-bottom: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #fff;
 }
 
-.panel-box h3 i {
-    color: var(--red-bright);
-}
-
-.form-row {
+.create-form {
     display: flex;
     gap: 10px;
-    flex-wrap: wrap;
 }
 
-.mka-input {
+.create-form input {
     flex: 1;
-    min-width: 150px;
-    background: #100507;
-    border: 1px solid rgba(227, 10, 23, 0.45);
-    color: #fff;
-    padding: 10px 14px;
+    background: #170606;
+    border: 1px solid var(--border-red);
     border-radius: 8px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 0.88rem;
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 14px;
     outline: none;
 }
 
-.mka-input:focus {
-    border-color: var(--red-bright);
+.create-form input:focus {
+    border-color: var(--accent-red);
 }
 
-.btn-red {
-    background: linear-gradient(90deg, var(--red), var(--red-bright));
+.create-form button {
+    background: var(--accent-red);
     color: #fff;
     border: none;
-    padding: 10px 18px;
+    padding: 0 22px;
     border-radius: 8px;
-    font-family: 'Montserrat', sans-serif;
     font-weight: 700;
-    font-size: 0.86rem;
+    font-size: 14px;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    white-space: nowrap;
     transition: 0.2s;
 }
 
-.btn-red:hover {
-    filter: brightness(1.1);
-    transform: translateY(-1px);
+.create-form button:hover {
+    background: #e02424;
 }
 
-/* Mevcut Odalar Listesi */
-.rooms-list {
+/* MEVCUT ODALAR BAŞLIK VE LİSTE */
+.active-rooms-card {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-}
-
-.room-item {
-    background: rgba(16, 6, 8, 0.85);
-    border: 1px solid rgba(227, 10, 23, 0.35);
-    border-radius: 12px;
-    padding: 14px 18px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    transition: 0.2s;
-}
-
-.room-item:hover {
-    border-color: var(--red-bright);
-    background: rgba(38, 12, 18, 0.9);
-}
-
-.room-meta h4 {
-    font-size: 0.98rem;
-    font-weight: 800;
-    margin-bottom: 4px;
-}
-
-.room-tags {
-    display: flex;
-    gap: 10px;
-    font-size: 0.78rem;
-    color: var(--muted);
-    flex-wrap: wrap;
-}
-
-.code-tag {
-    background: rgba(227, 10, 23, 0.22);
-    border: 1px solid rgba(227, 10, 23, 0.55);
-    color: #ff9ea5;
-    padding: 2px 8px;
-    border-radius: 5px;
-    font-weight: 700;
-}
-
-/* ==================== SOL: 4 KİŞİLİK OKEY MASASI ==================== */
-.table-wrapper {
-    display: none;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.table-wrapper.active {
-    display: flex;
-}
-
-.okey-felt {
-    background: radial-gradient(circle at center, var(--felt-center) 0%, var(--felt-edge) 100%);
-    border: 2px solid var(--border);
-    border-radius: 18px;
-    padding: 18px 20px;
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.table-top-strip {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid rgba(227, 10, 23, 0.3);
-}
-
-.opponents-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-}
-
-.player-seat {
-    background: rgba(15, 6, 8, 0.85);
-    border: 1px solid rgba(227, 10, 23, 0.35);
-    border-radius: 10px;
-    padding: 8px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.8rem;
-}
-
-.player-seat.turn {
-    border-color: #fbbf24;
-    box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
-}
-
-.center-zone {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 28px;
-    flex-wrap: wrap;
-    padding: 8px 0;
-}
-
-.pile-box {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.75rem;
-    color: var(--muted);
-    font-weight: 700;
-}
-
-.tile {
-    width: 46px;
-    height: 64px;
-    background: linear-gradient(180deg, #fffef9 0%, #ebe3d3 100%);
-    border-radius: 7px;
-    border: 1px solid #c7bda8;
-    box-shadow: 0 4px 0 #948975, 0 6px 12px rgba(0, 0, 0, 0.5);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 1.25rem;
-    cursor: pointer;
-    user-select: none;
-    position: relative;
-    transition: transform 0.14s ease;
-}
-
-.tile.selected {
-    transform: translateY(-10px);
-    outline: 3px solid var(--red-bright);
-}
-
-.tile.back {
-    background: linear-gradient(135deg, #c80814 0%, #6d040b 100%);
-    border: 2px solid #ff6670;
-    color: #fff;
-    font-size: 0.8rem;
-}
-
-.tile.slot-empty {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px dashed rgba(255, 255, 255, 0.18);
-    box-shadow: none;
-}
-
-.c-red { color: #d90416; }
-.c-black { color: #18181b; }
-.c-blue { color: #0267c1; }
-.c-yellow { color: #d97706; }
-.c-joker { color: #7c3aed; font-size: 0.82rem; }
-
-.tile-oval {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-    margin-top: 3px;
-}
-
-.okey-star {
-    position: absolute;
-    top: 2px;
-    right: 4px;
-    font-size: 0.65rem;
-    color: #e30a17;
-}
-
-.turn-banner {
-    text-align: center;
-    background: rgba(227, 10, 23, 0.16);
-    border: 1px solid rgba(227, 10, 23, 0.45);
-    padding: 8px 14px;
-    border-radius: 9px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: #ffe4e6;
-}
-
-.istaka-frame {
-    background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-bot) 100%);
-    border: 3px solid #7d3c28;
-    border-radius: 12px;
-    padding: 12px;
-    overflow-x: auto;
-}
-
-.istaka-line {
-    display: grid;
-    grid-template-columns: repeat(14, 48px);
-    gap: 5px;
-    justify-content: center;
-    margin-bottom: 8px;
-}
-
-.istaka-line:last-child {
-    margin-bottom: 0;
-}
-
-.controls-bar {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.btn-act {
-    background: linear-gradient(90deg, var(--red), var(--red-bright));
-    color: #fff;
-    border: none;
-    padding: 9px 15px;
-    border-radius: 8px;
-    font-family: 'Montserrat', sans-serif;
-    font-weight: 700;
-    font-size: 0.82rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.btn-act.sec {
-    background: rgba(255, 255, 255, 0.09);
-    border: 1px solid rgba(227, 10, 23, 0.5);
-}
-
-.btn-act.win {
-    background: linear-gradient(90deg, #15803d, #22c55e);
-}
-
-/* ==================== SAĞ: CANLI SOHBET PANELİ ==================== */
-.chat-sidebar {
-    background: linear-gradient(165deg, #240c12 0%, #14070a 100%);
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--red-bright);
-    border-radius: 16px;
-    display: flex;
-    flex-direction: column;
-    height: 640px;
     overflow: hidden;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #3d1212;
+}
+
+.live-badge {
+    background: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+    border: 1px solid #2ecc71;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+}
+
+.rooms-list {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* SAĞ LOBİ SOHBET PANELİ */
+.lobby-chat-panel {
+    width: 340px;
+    background: var(--panel-bg);
+    border: 1px solid var(--border-red);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .chat-header {
-    background: rgba(227, 10, 23, 0.22);
-    padding: 14px 16px;
-    border-bottom: 1px solid rgba(227, 10, 23, 0.4);
+    padding: 14px 18px;
+    background: #2e0b0b;
+    border-bottom: 1px solid var(--border-red);
 }
 
 .chat-header h3 {
-    font-size: 0.96rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    font-size: 15px;
+    color: var(--text-light);
 }
 
-.chat-header span {
-    font-size: 0.74rem;
-    color: #ffadb2;
-    display: block;
+.chat-header p {
+    font-size: 12px;
+    color: var(--text-muted);
     margin-top: 2px;
 }
 
@@ -467,75 +224,39 @@ body {
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    scrollbar-width: thin;
-    scrollbar-color: #E30A17 #14070a;
+    gap: 8px;
 }
 
-.chat-msg-item {
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-    background: rgba(15, 6, 8, 0.75);
-    border: 1px solid rgba(227, 10, 23, 0.25);
-    padding: 8px 10px;
-    border-radius: 10px;
-}
-
-.chat-msg-item img {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    border: 1px solid var(--red-bright);
-}
-
-.chat-msg-body {
-    flex: 1;
-    min-width: 0;
-}
-
-.chat-msg-author {
-font-size: 0.78rem;
-font-weight: 700;
-color: #ff8a93;
-margin-bottom: 2px;
-}
-.chat-msg-text {
-font-size: 0.83rem;
-color: #f3eff0;
-word-wrap: break-word;
-line-height: 1.4;
-}
 .chat-input-area {
-display: flex;
-border-top: 1px solid rgba(227, 10, 23, 0.4);
-background: #0e0406;
+    padding: 12px;
+    background: #1a0606;
+    border-top: 1px solid var(--border-red);
+    display: flex;
+    gap: 8px;
 }
+
 .chat-input-area input {
-flex: 1;
-background: transparent;
-border: none;
-padding: 12px;
-color: #fff;
-font-family: 'Montserrat', sans-serif;
-font-size: 0.84rem;
-outline: none;
+    flex: 1;
+    background: #2b0b0b;
+    border: 1px solid var(--border-red);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
 }
+
 .chat-input-area button {
-background: var(--red);
-border: none;
-color: #fff;
-padding: 0 16px;
-cursor: pointer;
-font-size: 0.95rem;
+    background: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
 }
+
 .chat-input-area button:hover {
-background: var(--red-bright);
-}
-@media (max-width: 1050px) {
-.main-layout { grid-template-columns: 1fr; }
-.lobby-actions-grid { grid-template-columns: 1fr; }
-.chat-sidebar { height: 420px; }
+    background: #e02424;
 }
