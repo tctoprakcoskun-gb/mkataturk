@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oyunlar ve Eğlence | 1881 - 193∞ MKA</title>
-    <link rel="icon" type="image/png" href="atam.png">
+    <link rel="icon" type="image/png" href="sekmeresmi.png">
     <link rel="stylesheet" href="oyunlar.css">
     <script>
         (function () {
             var fa = document.createElement("link");
             fa.rel = "stylesheet";
-            fa.href = ["https://", "https://cloudflare.com", "/ajax/libs/font-awesome/6.4.0/css/all.min.css"].join("");
+            fa.href = ["https://", "cdnjs", ".cloudflare.com", "/ajax/libs/font-awesome/6.4.0/css/all.min.css"].join("");
             document.head.appendChild(fa);
 
             var gf = document.createElement("link");
             gf.rel = "stylesheet";
-            gf.href = ["https://", "https://googleapis.com", "/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap"].join("");
+            gf.href = ["https://", "fonts", ".googleapis.com", "/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap"].join("");
             document.head.appendChild(gf);
         })();
     </script>
@@ -63,7 +63,14 @@
             <h2 class="lobby-title">Oyunlar</h2>
             <div class="game-cards-grid">
                 <a href="okey.html" class="game-square-card">
-                    <div class="game-square-icon"><i class="fa-solid fa-border-all"></i></div>
+                    <div class="game-square-icon">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                    </div>
                     <h3>Okey</h3>
                     <span class="game-player-badge">4 Kişilik Masa</span>
                     <span class="game-play-cta">Masaya Otur</span>
