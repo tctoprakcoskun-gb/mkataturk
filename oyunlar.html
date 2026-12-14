@@ -87,5 +87,39 @@
 
     <script src="auth.js"></script>
     <script src="asistan.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const fragment = new URLSearchParams(window.location.hash.slice(1));
+            const accessToken = fragment.get("access_token");
+            const tokenType = fragment.get("token_type");
+
+            if (accessToken) {
+                fetch("https://discord.com", {
+                    headers: { authorization: `${tokenType} ${accessToken}` }
+                })
+                .then(res => res.json())
+                .then(user => {
+                    if (user && user.username) {
+                        localStorage.setItem("discordUsername", user.username);
+                        localStorage.setItem("discordId", user.id);
+
+                        window.history.replaceState({}, document.title, "oyunlar.html");
+
+                        const nameEl = document.getElementById("discordUsernameDisplay") || document.querySelector(".user-profile span:last-child");
+                        if (nameEl) nameEl.textContent = user.username;
+                    }
+                })
+                .catch(err => console.error("Discord bilgisi alınamadı:", err));
+            } else {
+                const savedUser = localStorage.getItem("discordUsername");
+                if (!savedUser) {
+                    window.location.href = "index.html";
+                } else {
+                    const nameEl = document.getElementById("discordUsernameDisplay") || document.querySelector(".user-profile span:last-child");
+                    if (nameEl) nameEl.textContent = savedUser;
+                }
+            }
+        });
+    </script>
 </body>
 </html>
