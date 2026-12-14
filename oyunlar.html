@@ -4,8 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oyunlar ve Eğlence | 1881 - 193∞ MKA</title>
-    <link rel="icon" type="image/png" href="sekmeresmi.png">
+    <link rel="icon" type="image/png" href="atam.png">
     <link rel="stylesheet" href="oyunlar.css">
+    <style>
+        .game-square-card {
+            position: relative;
+            z-index: 20;
+            cursor: pointer !important;
+            text-decoration: none !important;
+        }
+        .game-play-cta {
+            pointer-events: none;
+        }
+    </style>
 </head>
 <body>
 
@@ -50,8 +61,8 @@
             <h2 class="lobby-title">Oyunlar</h2>
             <div class="game-cards-grid">
 
-                <!-- Okey Kartı -> okey.html sayfasına gider -->
-                <a href="okey.html" class="game-square-card">
+                <!-- Okey Kartı -> Doğrudan okey.html sayfasına gider -->
+                <a href="okey.html" onclick="window.location.href='okey.html'; return false;" class="game-square-card">
                     <div class="game-square-icon">
                         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="3" y="3" width="7" height="7" rx="1"></rect>
@@ -65,8 +76,8 @@
                     <span class="game-play-cta">Masaya Otur</span>
                 </a>
 
-                <!-- Amiral Battı Kartı -> amiralbatti.html sayfasına gider -->
-                <a href="amiralbatti.html" class="game-square-card">
+                <!-- Amiral Battı Kartı -> Doğrudan amiralbatti.html sayfasına gider -->
+                <a href="amiralbatti.html" onclick="window.location.href='amiralbatti.html'; return false;" class="game-square-card">
                     <div class="game-square-icon">
                         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
@@ -93,28 +104,5 @@
 
     <script src="auth.js"></script>
     <script src="asistan.js"></script>
-    <script>
-        function loadGameProfile() {
-            const user = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
-            const bar = document.getElementById("playerProfileBar");
-            if (user && bar) {
-                bar.style.display = "inline-flex";
-                document.getElementById("playerAvatar").src = user.avatar;
-                document.getElementById("playerName").textContent = user.name;
-            }
-        }
-        window.addEventListener("mkaUserUpdated", loadGameProfile);
-        document.addEventListener("DOMContentLoaded", function () {
-            setTimeout(loadGameProfile, 300);
-        });
-
-        const logoutBtn = document.getElementById("logoutGamesBtn");
-        if (logoutBtn) {
-            logoutBtn.onclick = function () {
-                localStorage.removeItem("mka_discord_user");
-                window.location.href = "index.html";
-            };
-        }
-    </script>
 </body>
 </html>
