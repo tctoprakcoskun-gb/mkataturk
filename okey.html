@@ -3,299 +3,219 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Okey Lobisi (4 Kişilik) | MKA Oyun Arenası</title>
-    <link rel="icon" type="image/png" href="atam.png">
+    <title>Okey Lobisi | Atatürk Discord Sunucusu</title>
     <link rel="stylesheet" href="okey.css">
-    <style>
-        .room-actions-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .btn-delete-room {
-            background: rgba(227, 10, 23, 0.16);
-            color: #ff6670;
-            border: 1px solid rgba(227, 10, 23, 0.65);
-            padding: 10px 14px;
-            border-radius: 8px;
-            font-family: 'Montserrat', sans-serif;
-            font-weight: 700;
-            font-size: 0.84rem;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .btn-delete-room:hover {
-            background: #E30A17;
-            color: #fff;
-        }
-    </style>
 </head>
 <body>
 
-    <div class="top-bar">
-        <div class="top-bar-left">
-            <a href="oyunlar.html" class="btn-back">&#8592; Oyunlara Dön</a>
-            <span class="table-title">OKEY LOBİSİ (4 KİŞİLİK)</span>
+    <!-- ÜST BAR -->
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="index.html" class="btn-back">← Ana Sayfa</a>
+            <h1 class="lobby-title">ATATÜRK SUNUCUSU • OKEY LOBİSİ</h1>
         </div>
-        <div class="user-pill">
-            <img id="navUserAvatar" src="" alt="Avatar">
-            <span id="navUserName">MKA Üyesi</span>
+        <div class="user-profile" id="discordUserBox">
+            <span class="status-dot"></span>
+            <span id="discordUsernameDisplay">Discord Kontrol Ediliyor...</span>
         </div>
-    </div>
+    </header>
 
-    <div class="main-layout">
-        <div class="lobby-container">
-            <div class="lobby-actions-grid">
-                <!-- Oda Kurma -->
-                <div class="panel-box">
-                    <h3>+ Yeni Okey Odası Oluştur</h3>
-                    <div class="form-row">
-                        <input type="text" id="newRoomNameInput" class="mka-input" placeholder="Oda adı yazın..." maxlength="28">
-                        <button type="button" class="btn-red" id="btnCreateRoom">Oda Kur</button>
-                    </div>
-                    <p id="roomNameErrorMsg" style="display:none; color:#ff4d5a; font-size:0.82rem; font-weight:700; margin-top:8px;">
-                        Lütfen ilk önce oda ismini giriniz
-                    </p>
+    <!-- ANA LOBİ KONTEYNERİ -->
+    <main class="lobby-container">
+        
+        <!-- SOL PANEL: ODA KURMA VE AKTİF ODALAR -->
+        <section class="rooms-section">
+            
+            <!-- YENİ ODA KURMA KUTUSU -->
+            <div class="create-room-card">
+                <h2>Yeni Okey Masası Kur</h2>
+                <p class="sub-text">Oda adını yaz ve masayı aç; arkadaşların listeden anında katılsın.</p>
+                
+                <div class="create-form">
+                    <input type="text" id="roomNameInput" placeholder="Örn: Gece Okeyi, Atatürk Masası..." maxlength="25">
+                    <button id="createRoomBtn">Oda Kur</button>
                 </div>
+                <p id="roomErrorMsg" style="color:#ff5252; font-size:13px; margin-top:8px; display:none;"></p>
+            </div>
 
-                <!-- Oda Koduyla Katılma -->
-                <div class="panel-box">
-                    <h3># Oda Kodu ile Katıl</h3>
-                    <div class="form-row">
-                        <input type="text" id="joinCodeInput" class="mka-input" placeholder="Oda kodu (Örn: MKA482)..." maxlength="10" style="text-transform:uppercase;">
-                        <button type="button" class="btn-red" id="btnJoinCode">Katıl</button>
-                    </div>
+            <!-- MEVCUT OKEY ODALARI (CANLI LİSTE) -->
+            <div class="active-rooms-card">
+                <div class="card-header">
+                    <h2>Mevcut Okey Odaları</h2>
+                    <span class="live-badge">● CANLI</span>
+                </div>
+                <div class="rooms-list" id="roomsList">
+                    <p style="color:#b87a7a; font-size:13px; padding:10px;">Odalar yükleniyor...</p>
                 </div>
             </div>
 
-            <!-- Mevcut Odalar -->
-            <div class="panel-box">
-                <h3>Mevcut Okey Odaları (4 Kişilik)</h3>
-                <div class="rooms-list" id="roomsListContainer"></div>
-            </div>
-        </div>
-
-        <!-- Sağ Genel Lobi Sohbeti -->
-        <aside class="chat-sidebar">
+        </section>
+                <!-- SAĞ PANEL: CANLI LOBİ SOHBETİ -->
+        <aside class="lobby-chat-panel">
             <div class="chat-header">
-                <h3>Genel Okey Lobisi Sohbeti</h3>
-                <span>Discord hesabıyla giriş yapan üyeler yazabilir</span>
+                <h3>Lobi Sohbeti</h3>
+                <p>Sunucudaki tüm oyuncularla konuş</p>
             </div>
-            <div class="chat-messages" id="chatMessagesBox"></div>
+            <div class="chat-messages" id="lobbyChatMessages"></div>
             <div class="chat-input-area">
-                <input type="text" id="chatTextInput" placeholder="Lobi sohbetine yazın..." maxlength="180">
-                <button type="button" id="chatSendBtn">&#10148;</button>
+                <input type="text" id="chatTextInput" placeholder="Lobiye mesaj yaz...">
+                <button id="chatSendBtn">Gönder</button>
             </div>
         </aside>
-    </div>
+
+    </main>
+
+    <!-- FIREBASE SDK VE AYAR DOSYASI -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+    <script src="firebase-config.js"></script>
 
     <script>
-        var fallbackAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(
-            '<svg xmlns="http://w3.org" viewBox="0 0 64 64"><rect width="64" height="64" fill="#E30A17"/><circle cx="32" cy="24" r="12" fill="#fff"/><path d="M14 56c0-10 8-16 18-16s18 6 18 16" fill="#fff"/></svg>'
-        );
+        // 1. GERÇEK DISCORD KULLANICI ADINI KONTROL ET (Sabit isim yok!)
+        const currentUser = getDiscordUsername();
+        const userBadge = document.getElementById("discordUsernameDisplay");
 
-        var user = JSON.parse(localStorage.getItem("mka_discord_user") || "null") || {
-            id: "guest",
-            name: "MKA Üyesi",
-            avatar: fallbackAvatar
-        };
-        document.getElementById("navUserName").textContent = user.name;
-        document.getElementById("navUserAvatar").src = user.avatar || fallbackAvatar;
-
-        // Varsayılan örnek masaları tamamen kaldır ve önbellekten temizle
-        var storedRooms = JSON.parse(localStorage.getItem("mka_okey_rooms") || "[]");
-        var rooms = Array.isArray(storedRooms)
-            ? storedRooms.filter(function (r) {
-                return r.code !== "MKA101" && r.code !== "MKA102" && r.owner !== "MKA Yönetimi" && r.owner !== "Topluluk Odası";
-            })
-            : [];
-        localStorage.setItem("mka_okey_rooms", JSON.stringify(rooms));
-
-        function goToTable(code, name) {
-            window.location.href = "okey-masasi.html?oda=" + encodeURIComponent(code) + "&ad=" + encodeURIComponent(name);
+        if (currentUser) {
+            userBadge.textContent = currentUser;
+        } else {
+            userBadge.textContent = "Discord Girişi Gerekli";
+            userBadge.style.color = "#ff6b6b";
         }
 
-        function isRoomOwner(room) {
-            if (room.ownerId && user.id && user.id !== "guest") {
-                return room.ownerId === user.id;
-            }
-            return room.owner === user.name;
-        }
+        // 2. CANLI ODA KURMA (Sadece Discord ile girenler kurabilir)
+        const createRoomBtn = document.getElementById("createRoomBtn");
+        const roomNameInput = document.getElementById("roomNameInput");
+        const roomErrorMsg = document.getElementById("roomErrorMsg");
 
-        function deleteRoom(code) {
-            var target = rooms.find(function (x) { return x.code === code; });
-            if (!target || !isRoomOwner(target)) return;
-
-            rooms = rooms.filter(function (x) { return x.code !== code; });
-            localStorage.setItem("mka_okey_rooms", JSON.stringify(rooms));
-            localStorage.removeItem("mka_chat_" + code);
-            renderRooms();
-        }
-
-        // Oda Kur Butonu
-        document.getElementById("btnCreateRoom").onclick = function () {
-            var inputEl = document.getElementById("newRoomNameInput");
-            var errEl = document.getElementById("roomNameErrorMsg");
-            var nameVal = inputEl.value.trim();
-
-            if (!nameVal) {
-                errEl.style.display = "block";
-                inputEl.focus();
+        createRoomBtn.addEventListener("click", function () {
+            if (!currentUser) {
+                roomErrorMsg.textContent = "Oda kurmak için önce Discord ile yetkilendirme yapmalısınız!";
+                roomErrorMsg.style.display = "block";
                 return;
             }
 
-            errEl.style.display = "none";
-            var newCode = "MKA" + Math.floor(100 + Math.random() * 900);
-            rooms.unshift({
-                code: newCode,
-                name: nameVal,
-                players: 1,
-                owner: user.name,
-                ownerId: user.id || ""
-            });
-            localStorage.setItem("mka_okey_rooms", JSON.stringify(rooms));
-            goToTable(newCode, nameVal);
-        };
+            const roomName = roomNameInput.value.trim();
+            if (!roomName) {
+                roomErrorMsg.textContent = "Lütfen ilk önce oda ismini giriniz";
+                roomErrorMsg.style.display = "block";
+                return;
+            }
 
-        document.getElementById("newRoomNameInput").addEventListener("input", function () {
-            document.getElementById("roomNameErrorMsg").style.display = "none";
+            roomErrorMsg.style.display = "none";
+            createRoomBtn.disabled = true;
+            createRoomBtn.textContent = "Kuruluyor...";
+
+            const roomId = "room_" + Date.now();
+            const roomCode = "#MKA" + Math.floor(100 + Math.random() * 899);
+
+            // Odayı Firebase'e kaydet: 1. koltuk kurucu, diğer 3 koltuk BOŞ ("")
+            db.ref("rooms/" + roomId).set({
+                id: roomId,
+                name: roomName,
+                code: roomCode,
+                host: currentUser,
+                createdAt: Date.now(),
+                seats: {
+                    seat1: currentUser,
+                    seat2: "",
+                    seat3: "",
+                    seat4: ""
+                }
+            }).then(() => {
+                localStorage.setItem("activeOkeyRoom", roomName);
+                localStorage.setItem("activeRoomId", roomId);
+                window.location.href = `okey-masasi.html?roomId=${roomId}`;
+            });
         });
 
-        // Kodla Katıl Butonu
-        document.getElementById("btnJoinCode").onclick = function () {
-            var codeVal = document.getElementById("joinCodeInput").value.trim().toUpperCase();
-            if (!codeVal) return;
-            var found = rooms.find(function (x) { return x.code === codeVal; });
-            goToTable(codeVal, found ? found.name : ("Oda #" + codeVal));
-        };
+        // 3. ODAYA KATILMA FONKSİYONU
+        function joinLiveRoom(roomId, roomName) {
+            if (!currentUser) {
+                alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
+                return;
+            }
+            localStorage.setItem("activeOkeyRoom", roomName);
+            localStorage.setItem("activeRoomId", roomId);
+            window.location.href = `okey-masasi.html?roomId=${roomId}`;
+        }
+                // 4. CANLI MEVCUT ODALARI LİSTELEME (Arkadaşın oda kurduğu an burada görünür)
+        const roomsListContainer = document.getElementById("roomsList");
 
-        function renderRooms() {
-            var box = document.getElementById("roomsListContainer");
-            box.innerHTML = "";
+        db.ref("rooms").on("value", (snapshot) => {
+            roomsListContainer.innerHTML = "";
+            const rooms = snapshot.val();
 
-            if (rooms.length === 0) {
-                box.innerHTML = '<div style="text-align:center; padding:24px; color:var(--muted); font-size:0.88rem; border:1px dashed rgba(227,10,23,0.35); border-radius:10px;">Henüz kurulmuş aktif bir okey odası yok. Yukarıdan kendi odanı oluşturabilirsin!</div>';
+            if (!rooms) {
+                roomsListContainer.innerHTML = `<p style="color:#b87a7a; font-size:13px; padding:10px;">Şu an aktif oda yok. İlk odayı sen kur!</p>`;
                 return;
             }
 
-            rooms.forEach(function (r) {
-                var row = document.createElement("div");
-                row.className = "room-item";
+            Object.values(rooms).forEach((room) => {
+                const seats = room.seats || {};
+                const filledCount = [seats.seat1, seats.seat2, seats.seat3, seats.seat4].filter(Boolean).length;
 
-                var meta = document.createElement("div");
-                meta.className = "room-meta";
+                const card = document.createElement("div");
+                card.className = "room-card";
+                card.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#2b0b0b; border:1px solid #6e1414; padding:12px 15px; border-radius:10px; margin-bottom:10px;";
 
-                var h4 = document.createElement("h4");
-                h4.textContent = r.name;
-
-                var tags = document.createElement("div");
-                tags.className = "room-tags";
-                tags.innerHTML =
-                    '<span class="code-tag">Kod: ' + r.code + '</span>' +
-                    '<span>' + r.players + '/4 Oyuncu</span>' +
-                    '<span>Kurucu: ' + r.owner + '</span>';
-
-                meta.appendChild(h4);
-                meta.appendChild(tags);
-
-                var actions = document.createElement("div");
-                actions.className = "room-actions-group";
-
-                var joinBtn = document.createElement("button");
-                joinBtn.type = "button";
-                joinBtn.className = "btn-red";
-                joinBtn.textContent = "Masaya Otur";
-                joinBtn.onclick = function () { goToTable(r.code, r.name); };
-                actions.appendChild(joinBtn);
-
-                // Sadece odayı kuran kişi için "Odayı Sil" butonu eklenir
-                if (isRoomOwner(r)) {
-                    var delBtn = document.createElement("button");
-                    delBtn.type = "button";
-                    delBtn.className = "btn-delete-room";
-                    delBtn.textContent = "Odayı Sil";
-                    delBtn.onclick = function () { deleteRoom(r.code); };
-                    actions.appendChild(delBtn);
-                }
-
-                row.appendChild(meta);
-                row.appendChild(actions);
-                box.appendChild(row);
+                card.innerHTML = `
+                    <div>
+                        <strong style="color:#ffdede; font-size:15px;">${room.name}</strong>
+                        <span style="color:#ff9999; font-size:12px; margin-left:8px;">(${room.code || ""})</span>
+                        <div style="color:#b87a7a; font-size:12px; margin-top:4px;">
+                            Kurucu: <b style="color:#fff;">${room.host}</b> • Oyuncular: ${filledCount}/4
+                        </div>
+                    </div>
+                    <button onclick="joinLiveRoom('${room.id}', '${room.name}')" 
+                        ${filledCount >= 4 ? "disabled" : ""}
+                        style="background:${filledCount >= 4 ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">
+                        ${filledCount >= 4 ? "Masa Dolu" : "Odaya Katıl"}
+                    </button>
+                `;
+                roomsListContainer.appendChild(card);
             });
+        });
+
+        // 5. CANLI LOBİ SOHBETİ
+        const lobbyChatBox = document.getElementById("lobbyChatMessages");
+        const chatTextInput = document.getElementById("chatTextInput");
+        const chatSendBtn = document.getElementById("chatSendBtn");
+
+        function sendLobbyMsg() {
+            if (!currentUser) {
+                alert("Sohbete yazmak için önce Discord ile yetkilendirme yapmalısınız!");
+                return;
+            }
+            const text = chatTextInput.value.trim();
+            if (!text) return;
+
+            db.ref("lobbyChat").push({
+                sender: currentUser,
+                text: text,
+                time: Date.now()
+            });
+            chatTextInput.value = "";
         }
 
-        var lobbyMsgs = JSON.parse(localStorage.getItem("mka_okey_lobby_chat") || "null") || [
-            { author: "MKA Sistem", avatar: fallbackAvatar, text: "Okey lobisine hoş geldiniz! Oda kurabilir veya kodla katılabilirsiniz." }
-        ];
+        chatSendBtn.addEventListener("click", sendLobbyMsg);
+        chatTextInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendLobbyMsg();
+        });
 
-        function renderLobbyChat() {
-            var box = document.getElementById("chatMessagesBox");
-            box.innerHTML = "";
-            lobbyMsgs.forEach(function (m) {
-                var item = document.createElement("div");
-                item.className = "chat-msg-item";
+        db.ref("lobbyChat").limitToLast(30).on("value", (snapshot) => {
+            lobbyChatBox.innerHTML = "";
+            const msgs = snapshot.val();
+            if (!msgs) return;
 
-                var img = document.createElement("img");
-                img.src = m.avatar || fallbackAvatar;
-                var body = document.createElement("div");
-                var auth = document.createElement("div");
-                auth.className = "chat-msg-author";
-                auth.textContent = m.author;
-                var txt = document.createElement("div");
-                txt.className = "chat-msg-text";
-                txt.textContent = m.text;
-                body.appendChild(auth);
-                body.appendChild(txt);
-                item.appendChild(img);
-                item.appendChild(body);
-                box.appendChild(item);
+            Object.values(msgs).forEach((m) => {
+                const div = document.createElement("div");
+                div.style.cssText = "background:#1a0606; padding:7px 10px; border-radius:6px; margin-bottom:6px; font-size:12px; border:1px solid #3d1212;";
+                div.innerHTML = `<strong style="color:#ff6b6b;">${m.sender}:</strong> <span style="color:#fff;">${m.text}</span>`;
+                lobbyChatBox.appendChild(div);
             });
-                box.scrollTop = box.scrollHeight;
-            }
-                 function sendLobbyMsg() {
-                var inp = document.getElementById("chatTextInput");
-                var val = inp.value.trim();
-                    if (!val) return;
-                    lobbyMsgs.push({ author: user.name, avatar: user.avatar || fallbackAvatar, text: val });
-                    localStorage.setItem("mka_okey_lobby_chat", JSON.stringify(lobbyMsgs));
-                    inp.value = "";
-                    renderLobbyChat();
-            }
-                document.getElementById("chatSendBtn").onclick = sendLobbyMsg;
-                document.getElementById("chatTextInput").addEventListener("keypress", function (e) {
-                    if (e.key === "Enter") sendLobbyMsg();
-            });
-                renderRooms();
-                renderLobbyChat();
-                // Oda ismi boşsa uyarı göster, doluysa okey-masasi.html sayfasına yönlendir
-                const createRoomBtn = document.getElementById("createRoomBtn");
-                const roomNameInput = document.getElementById("roomNameInput");
-                const roomErrorMsg = document.getElementById("roomErrorMsg");
-
-                    if (createRoomBtn) {
-                    createRoomBtn.addEventListener("click", function () {
-                const roomName = roomNameInput ? roomNameInput.value.trim() : "";
-
-                    if (!roomName) {
-                    if (roomErrorMsg) {
-                        roomErrorMsg.textContent = "Lütfen ilk önce oda ismini giriniz";
-                        roomErrorMsg.style.display = "block";
-                    }
-                    return;
-                }
-
-                if (roomErrorMsg) {
-                    roomErrorMsg.style.display = "none";
-                }
-
-                // Oda adını tarayıcı hafızasına kaydet ve masaya yönlendir
-                localStorage.setItem("activeOkeyRoom", roomName);
-                window.location.href = `okey-masasi.html?room=${encodeURIComponent(roomName)}`;
-            });
-        }
+            lobbyChatBox.scrollTop = lobbyChatBox.scrollHeight;
+        });
     </script>
 </body>
 </html>
-
 
