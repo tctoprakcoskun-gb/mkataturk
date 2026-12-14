@@ -145,21 +145,88 @@
 
     </main>
 
-    <script>
-        // 1. ODA VE DISCORD KULLANICI BİLGİLERİNİ YÜKLE
-        const urlParams = new URLSearchParams(window.location.search);
-        const roomName = urlParams.get("room") || localStorage.getItem("activeOkeyRoom") || "DENEME";
-        const roomCode = localStorage.getItem("activeRoomCode") || "#MKA224";
-        const myDiscordUser = localStorage.getItem("discordUsername") || "huseyin_0502";
+        <!-- FIREBASE BAĞLANTI LİNKLERİ -->
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
+    <script src="firebase-config.js"></script>
 
-        document.getElementById("displayRoomName").textContent = roomName;
-        document.getElementById("displayRoomCode").textContent = `Oda Kodu: ${roomCode}`;
-        document.getElementById("chatRoomTitle").textContent = `${roomName} Sohbeti`;
-        document.getElementById("chatRoomSub").textContent = `Oda Kodu: ${roomCode} • 4 Kişilik Masa`;
+    <script>
+        // 1. GERÇEK DISCORD KULLANICISI VE ODA BİLGİSİNİ AL
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomId = urlParams.get("roomId") || localStorage.getItem("activeRoomId");
+        const myDiscordUser = getDiscordUsername();
+
+        // Yetkisiz giriş varsa lobiye geri gönder
+        if (!myDiscordUser || !roomId) {
+            window.location.href = "okey.html";
+        }
+
+        // Sağ üstte ve kendi ıstakanda SADECE kendi gerçek Discord adını göster
         document.getElementById("myDiscordNameTop").textContent = myDiscordUser;
         document.getElementById("myDiscordNameRack").textContent = myDiscordUser;
 
-        // 2. OYUN DEĞİŞKENLERİ
+        const roomRef = db.ref("rooms/" + roomId);
+        let mySeatKey = null;
+
+        // 2. ODADAKİ BOŞ KOLTUĞA OTURMA VE CANLI KOLTUK TAKİBİ
+        roomRef.once("value", (snapshot) => {
+            const room = snapshot.val();
+            if (!room) {
+                alert("Bu oda kapanmış veya bulunamadı!");
+                window.location.href = "okey.html";
+                return;
+            }
+
+            document.getElementById("displayRoomName").textContent = room.name;
+            document.getElementById("displayRoomCode").textContent = `Oda Kodu: ${room.code || "#MKA224"}`;
+            document.getElementById("chatRoomTitle").textContent = `${room.name} Sohbeti`;
+            document.getElementById("chatRoomSub").textContent = `Oda Kodu: ${room.code || "#MKA224"} • Canlı Masa`;
+
+            const seats = room.seats || { seat1: "", seat2: "", seat3: "", seat4: "" };
+
+            // Zaten bir koltukta oturuyor muyum kontrol et
+            for (let key of ["seat1", "seat2", "seat3", "seat4"]) {
+                if (seats[key] === myDiscordUser) {
+                    mySeatKey = key;
+                    break;
+                }
+            }
+
+            // Oturmuyorsam ilk BOŞ koltuğa otur
+            if (!mySeatKey) {
+                for (let key of ["seat1", "seat2", "seat3", "seat4"]) {
+                    if (!seats[key]) {
+                        mySeatKey = key;
+                        roomRef.child("seats/" + key).set(myDiscordUser);
+                        break;
+                    }
+                }
+            }
+
+            // Sayfadan çıkarsa koltuğu tekrar boşalt
+            if (mySeatKey) {
+                roomRef.child("seats/" + mySeatKey).onDisconnect().set("");
+            }
+        });
+
+        // Masadaki 4 koltuğu canlı dinle (Gelenlerin Discord adı, gelmeyenlerin "Boş Koltuk" yazar)
+        roomRef.child("seats").on("value", (snapshot) => {
+            const seats = snapshot.val() || {};
+            const allSeats = ["seat1", "seat2", "seat3", "seat4"];
+            const otherSeats = allSeats.filter(k => k !== mySeatKey);
+
+            const rightUser = seats[otherSeats[0]] || "";
+            const topUser = seats[otherSeats[1]] || "";
+            const leftUser = seats[otherSeats[2]] || "";
+
+            document.getElementById("rightPlayerName").textContent = rightUser ? rightUser : "Boş Koltuk";
+            document.getElementById("topPlayerName").textContent = topUser ? topUser : "Boş Koltuk";
+            document.getElementById("leftPlayerName").textContent = leftUser ? leftUser : "Boş Koltuk";
+
+            renderOpponentRacks(Boolean(topUser), Boolean(leftUser), Boolean(rightUser));
+        });
+
+        // 3. OYUN DEĞİŞKENLERİ VE TAŞ MOTORU
         const colors = ["red", "blue", "black", "yellow"];
         let deck = [];
         let indicatorTile = null;
@@ -167,8 +234,7 @@
         let rackSlots = new Array(28).fill(null);
         let draggedSlotIndex = null;
 
-        // Rakip ıstakalarına kapalı taş görselleri ekle
-        function renderOpponentRacks() {
+        function renderOpponentRacks(hasTop, hasLeft, hasRight) {
             const topRack = document.getElementById("topRack");
             const leftRack = document.getElementById("leftRack");
             const rightRack = document.getElementById("rightRack");
@@ -177,13 +243,12 @@
             rightRack.innerHTML = "";
 
             for (let i = 0; i < 14; i++) {
-                topRack.innerHTML += `<div class="mini-tile-back"></div>`;
-                leftRack.innerHTML += `<div class="side-tile-back"></div>`;
-                rightRack.innerHTML += `<div class="side-tile-back"></div>`;
+                if (hasTop) topRack.innerHTML += `<div class="mini-tile-back"></div>`;
+                if (hasLeft) leftRack.innerHTML += `<div class="side-tile-back"></div>`;
+                if (hasRight) rightRack.innerHTML += `<div class="side-tile-back"></div>`;
             }
         }
 
-        // 106 Taşlık Okey Destesi Oluştur ve Karıştır
         function createDeck() {
             let newDeck = [];
             for (let set = 0; set < 2; set++) {
@@ -202,26 +267,18 @@
             }
             return newDeck;
         }
-
-        // Ortadaki 2 destenin üzerinde kalan taş sayısını güncelle
         function updateDeckCounts() {
-            const half1 = Math.ceil(deck.length / 2);
-            const half2 = Math.floor(deck.length / 2);
-            document.getElementById("deckCountLeft").textContent = half1;
-            document.getElementById("deckCountRight").textContent = half2;
+            document.getElementById("deckCountLeft").textContent = Math.ceil(deck.length / 2);
+            document.getElementById("deckCountRight").textContent = Math.floor(deck.length / 2);
         }
 
-        // Taş Görünümü Oluştur (Sahte Okey ve 4 Köşe Yıldızlı Gerçek Okey)
         function createTileElement(tile, slotIndex = null) {
             const div = document.createElement("div");
             div.className = "tile";
 
             if (tile.isFake) {
                 div.classList.add("fake-okey");
-                div.innerHTML = `
-                    <span class="fake-top">SAHTE</span>
-                    <span class="fake-bottom">TAŞ</span>
-                `;
+                div.innerHTML = `<span class="fake-top">SAHTE</span><span class="fake-bottom">TAŞ</span>`;
             } else {
                 div.classList.add(`color-${tile.color}`);
                 const isRealOkey = realOkeyTile && tile.color === realOkeyTile.color && tile.number === realOkeyTile.number;
@@ -237,24 +294,17 @@
                         <span class="okey-star star-br">★</span>
                     `;
                 } else {
-                    div.innerHTML = `
-                        <span class="tile-num">${tile.number}</span>
-                        <span class="tile-dot"></span>
-                    `;
+                    div.innerHTML = `<span class="tile-num">${tile.number}</span><span class="tile-dot"></span>`;
                 }
             }
 
             if (slotIndex !== null) {
                 div.draggable = true;
-                div.addEventListener("dragstart", () => {
-                    draggedSlotIndex = slotIndex;
-                });
+                div.addEventListener("dragstart", () => { draggedSlotIndex = slotIndex; });
             }
-
             return div;
         }
 
-        // Istakayı Çiz
         function renderRack() {
             const topRow = document.getElementById("rackRowTop");
             const bottomRow = document.getElementById("rackRowBottom");
@@ -264,12 +314,8 @@
             for (let i = 0; i < 28; i++) {
                 const slot = document.createElement("div");
                 slot.className = "rack-slot";
-                slot.dataset.index = i;
 
-                slot.addEventListener("dragover", (e) => {
-                    e.preventDefault();
-                    slot.classList.add("drag-hover");
-                });
+                slot.addEventListener("dragover", (e) => { e.preventDefault(); slot.classList.add("drag-hover"); });
                 slot.addEventListener("dragleave", () => slot.classList.remove("drag-hover"));
                 slot.addEventListener("drop", (e) => {
                     e.preventDefault();
@@ -283,127 +329,58 @@
                     }
                 });
 
-                if (rackSlots[i]) {
-                    slot.appendChild(createTileElement(rackSlots[i], i));
-                }
-
+                if (rackSlots[i]) slot.appendChild(createTileElement(rackSlots[i], i));
                 if (i < 14) topRow.appendChild(slot);
                 else bottomRow.appendChild(slot);
             }
         }
 
-        // ÇEKİLEN TAŞI HER ZAMAN EN SOL ÜST YUVAYA (INDEX 0) YERLEŞTİR
         function addTileToTopLeft(newTile) {
             if (!rackSlots[0]) {
                 rackSlots[0] = newTile;
             } else {
                 let emptyIdx = rackSlots.indexOf(null);
                 if (emptyIdx !== -1) {
-                    for (let i = emptyIdx; i > 0; i--) {
-                        rackSlots[i] = rackSlots[i - 1];
-                    }
+                    for (let i = emptyIdx; i > 0; i--) rackSlots[i] = rackSlots[i - 1];
                     rackSlots[0] = newTile;
                 }
             }
             renderRack();
         }
 
-        // Ortadaki 2 Desteden Taş Çekme
         document.getElementById("drawDeckBtn").addEventListener("click", () => {
-            const currentCount = rackSlots.filter(t => t !== null).length;
-            if (currentCount >= 15) {
+            if (rackSlots.filter(t => t !== null).length >= 15) {
                 alert("Elinde zaten 15 taş var! Önce sağ alt alana bir taş sürükleyip atmalısın.");
                 return;
             }
             if (deck.length === 0) return;
-
-            const drawnTile = deck.pop();
+            addTileToTopLeft(deck.pop());
             updateDeckCounts();
-            addTileToTopLeft(drawnTile);
-            document.getElementById("turnStatusText").textContent = "• Taş çekildi! Şimdi sağa taş sürükle";
         });
 
-        // Soldaki Rakipten Taş Çekme
-        document.getElementById("discardBottomLeft").addEventListener("click", () => {
-            const slot = document.getElementById("discardBottomLeft");
-            if (!slot.dataset.tile) return;
-
-            const currentCount = rackSlots.filter(t => t !== null).length;
-            if (currentCount >= 15) {
-                alert("Önce sağdaki alana bir taş sürükleyip atmalısın!");
-                return;
-            }
-
-            const takenTile = JSON.parse(slot.dataset.tile);
-            delete slot.dataset.tile;
-            slot.innerHTML = "Soldan<br>Çek";
-            addTileToTopLeft(takenTile);
-            document.getElementById("turnStatusText").textContent = "• Soldan taş alındı! Şimdi sağa taş sürükle";
-        });
-
-        // Sağ Alt Alana Sürükleyip Taş Atma
         const dropZone = document.getElementById("discardDropZone");
-        dropZone.addEventListener("dragover", (e) => {
-            e.preventDefault();
-            dropZone.classList.add("drag-over");
-        });
+        dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); });
         dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
         dropZone.addEventListener("drop", (e) => {
             e.preventDefault();
             dropZone.classList.remove("drag-over");
-
             if (draggedSlotIndex === null || !rackSlots[draggedSlotIndex]) return;
-
-            const currentCount = rackSlots.filter(t => t !== null).length;
-            if (currentCount < 15) {
-                alert("Taş atmak için önce ortadan veya soldan taş çekmelisin (15 taşın olmalı).");
+            if (rackSlots.filter(t => t !== null).length < 15) {
+                alert("Taş atmak için önce ortadan taş çekmelisin (15 taşın olmalı).");
                 return;
             }
-
             const thrownTile = rackSlots[draggedSlotIndex];
-                        rackSlots[draggedSlotIndex] = null;
+            rackSlots[draggedSlotIndex] = null;
             draggedSlotIndex = null;
-
             dropZone.innerHTML = "";
             dropZone.appendChild(createTileElement(thrownTile));
             renderRack();
-            document.getElementById("turnStatusText").textContent = "• Rakipler oynuyor...";
-
-            setTimeout(simulateOpponentsTurn, 700);
         });
 
-        // Rakiplerin Turunu Simüle Et
-        function simulateOpponentsTurn() {
-            if (deck.length < 3) return;
-            const tRight = deck.pop();
-            const tTop = deck.pop();
-            const tLeft = deck.pop();
-            updateDeckCounts();
-
-            const rightSlot = document.getElementById("discardTopRight");
-            rightSlot.innerHTML = "";
-            rightSlot.appendChild(createTileElement(tRight));
-
-            const topSlot = document.getElementById("discardTopLeft");
-            topSlot.innerHTML = "";
-            topSlot.appendChild(createTileElement(tTop));
-
-            const leftSlot = document.getElementById("discardBottomLeft");
-            leftSlot.innerHTML = "";
-            leftSlot.dataset.tile = JSON.stringify(tLeft);
-            leftSlot.appendChild(createTileElement(tLeft));
-
-            document.getElementById("turnStatusText").textContent = "• Sıra Sende (Ortadan veya soldan taş çek)";
-        }
-
-        // Seri ve Çift Diz
         function sortTiles(mode) {
             let tiles = rackSlots.filter(t => t !== null);
-            if (mode === "series") {
-                tiles.sort((a, b) => a.color.localeCompare(b.color) || a.number - b.number);
-            } else {
-                tiles.sort((a, b) => a.number - b.number || a.color.localeCompare(b.color));
-            }
+            if (mode === "series") tiles.sort((a, b) => a.color.localeCompare(b.color) || a.number - b.number);
+            else tiles.sort((a, b) => a.number - b.number || a.color.localeCompare(b.color));
             rackSlots = new Array(28).fill(null);
             tiles.forEach((t, idx) => { rackSlots[idx] = t; });
             renderRack();
@@ -413,71 +390,52 @@
             alert(`Tebrikler ${myDiscordUser}! El açma kontrolü yapıldı.`);
         }
 
-        // Oyunu Başlat
         function initGame() {
-            renderOpponentRacks();
             deck = createDeck();
-
-            // Gösterge Taşını Seç (Sahte okey olmayacak)
             let indIdx = deck.findIndex(t => !t.isFake);
             indicatorTile = deck.splice(indIdx, 1)[0];
-
-            // Gerçek Okey = Göstergenin aynı renginin +1 fazlası (13 ise 1)
-            realOkeyTile = {
-                color: indicatorTile.color,
-                number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1
-            };
+            realOkeyTile = { color: indicatorTile.color, number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1 };
 
             const indSlot = document.getElementById("indicatorTileSlot");
             indSlot.innerHTML = "";
             indSlot.appendChild(createTileElement(indicatorTile));
 
-            // Kullanıcıya 15 Taş Dağıt
             rackSlots = new Array(28).fill(null);
-            for (let i = 0; i < 15; i++) {
-                rackSlots[i] = deck.pop();
-            }
-
-            // Atılan taş kutularını sıfırla
-            document.getElementById("discardTopLeft").innerHTML = "Karşı<br>Atılan";
-            document.getElementById("discardTopRight").innerHTML = "Sağ<br>Atılan";
-            const leftSlot = document.getElementById("discardBottomLeft");
-            delete leftSlot.dataset.tile;
-            leftSlot.innerHTML = "Soldan<br>Çek";
-            document.getElementById("discardDropZone").innerHTML = "Taşı Buraya<br>Sürükle";
-
+            for (let i = 0; i < 15; i++) rackSlots[i] = deck.pop();
             updateDeckCounts();
             renderRack();
         }
 
-        // Masa Sohbeti
+        // 4. CANLI MASA SOHBETİ
         const chatBox = document.getElementById("chatMessages");
-        function addChatMessage(sender, text, isSystem = false) {
-            const div = document.createElement("div");
-            if (isSystem) {
-                div.className = "msg-system";
-                div.textContent = text;
-            } else {
-                div.className = "msg-user";
-                div.innerHTML = `<strong>${sender}:</strong> ${text}`;
-            }
-            chatBox.appendChild(div);
-            chatBox.scrollTop = chatBox.scrollHeight;
+        const chatInput = document.getElementById("chatInput");
+        const sendChatBtn = document.getElementById("sendChatBtn");
+
+        function sendRoomChat() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            roomRef.child("chat").push({ sender: myDiscordUser, text: text, time: Date.now() });
+            chatInput.value = "";
         }
 
-        document.getElementById("sendChatBtn").addEventListener("click", () => {
-            const input = document.getElementById("chatInput");
-            if (!input.value.trim()) return;
-            addChatMessage(myDiscordUser, input.value.trim());
-            input.value = "";
+        sendChatBtn.addEventListener("click", sendRoomChat);
+        chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendRoomChat(); });
+
+        roomRef.child("chat").limitToLast(40).on("value", (snapshot) => {
+            chatBox.innerHTML = "";
+            const msgs = snapshot.val();
+            if (!msgs) return;
+            Object.values(msgs).forEach((m) => {
+                const div = document.createElement("div");
+                div.className = "msg-user";
+                div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
+                chatBox.appendChild(div);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
         });
 
-        document.getElementById("chatInput").addEventListener("keypress", (e) => {
-            if (e.key === "Enter") document.getElementById("sendChatBtn").click();
-        });
-
-        addChatMessage("Sistem", `"${roomName}" odası kuruldu! Oda Kodu: ${roomCode}. İyi oyunlar ${myDiscordUser}!`, true);
         initGame();
     </script>
+
 </body>
 </html>
