@@ -71,7 +71,41 @@ document.addEventListener("DOMContentLoaded", function () {
     `;
     document.head.appendChild(authStyle);
 
-    // Discord dönüş token'ını yakala ve kullanıcıyı kaydet
+    function renderGamesButton() {
+        const navContainer = document.querySelector(".nav-container");
+        if (!navContainer) return;
+
+        const ataturkPhoto = document.querySelector(".nav-ataturk-bar-img, .atam");
+        if (ataturkPhoto && ataturkPhoto.parentElement !== navContainer) {
+            navContainer.appendChild(ataturkPhoto);
+        }
+
+        let outerRight = navContainer.querySelector(".nav-outer-right");
+        if (!outerRight) {
+            outerRight = document.createElement("div");
+            outerRight.className = "nav-outer-right";
+            navContainer.appendChild(outerRight);
+        }
+
+        const savedUser = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+        const oauthBase = ["https://", "discord.com", "/oauth2/authorize"].join("");
+        const authUrl = oauthBase + "?client_id=" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(GAMES_REDIRECT) + "&response_type=token&scope=identify";
+
+        const targetLink = (savedUser && savedUser.id) ? "oyunlar.html" : authUrl;
+
+        outerRight.innerHTML =
+            '<a href="' + targetLink + '" class="btn-games-nav">' +
+                '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<line x1="6" y1="12" x2="10" y2="12"></line>' +
+                    '<line x1="8" y1="10" x2="8" y2="14"></line>' +
+                    '<line x1="15" y1="13" x2="15.01" y2="13"></line>' +
+                    '<line x1="18" y1="11" x2="18.01" y2="11"></line>' +
+                    '<rect x="2" y="6" width="20" height="12" rx="4"></rect>' +
+                '</svg>' +
+                'Oyunlar ve Eğlence' +
+            '</a>';
+    }
+
     const hash = window.location.hash.substring(1);
     const params = new URLSearchParams(hash);
     const accessToken = params.get("access_token");
@@ -97,36 +131,12 @@ document.addEventListener("DOMContentLoaded", function () {
                     history.replaceState(null, null, window.location.pathname);
                     window.dispatchEvent(new Event("mkaUserUpdated"));
                 }
+                renderGamesButton();
+            })
+            .catch(function () {
+                renderGamesButton();
             });
+    } else {
+        renderGamesButton();
     }
-
-    const navContainer = document.querySelector(".nav-container");
-    if (!navContainer) return;
-
-    const ataturkPhoto = document.querySelector(".nav-ataturk-bar-img, .atam");
-    if (ataturkPhoto && ataturkPhoto.parentElement !== navContainer) {
-        navContainer.appendChild(ataturkPhoto);
-    }
-
-    let outerRight = navContainer.querySelector(".nav-outer-right");
-    if (!outerRight) {
-        outerRight = document.createElement("div");
-        outerRight.className = "nav-outer-right";
-        navContainer.appendChild(outerRight);
-    }
-
-    const oauthBase = ["https://", "discord.com", "/oauth2/authorize"].join("");
-    const authUrl = oauthBase + "?client_id=" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(GAMES_REDIRECT) + "&response_type=token&scope=identify";
-
-    outerRight.innerHTML =
-        '<a href="' + authUrl + '" class="btn-games-nav">' +
-            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
-                '<line x1="6" y1="12" x2="10" y2="12"></line>' +
-                '<line x1="8" y1="10" x2="8" y2="14"></line>' +
-                '<line x1="15" y1="13" x2="15.01" y2="13"></line>' +
-                '<line x1="18" y1="11" x2="18.01" y2="11"></line>' +
-                '<rect x="2" y="6" width="20" height="12" rx="4"></rect>' +
-            '</svg>' +
-            'Oyunlar ve Eğlence' +
-        '</a>';
 });
