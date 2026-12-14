@@ -113,7 +113,7 @@
             } else {
                 const savedUser = localStorage.getItem("discordUsername");
                 if (!savedUser) {
-                    window.location.href = "index.html";
+                    window.location.href = "https://discord.com" + "/oauth2/authorize?client_id=1581301184604405842&response_type=token&redirect_uri=https%3A%2F%2Ftctoprakcoskun-gb.github.io%2Fmkataturk%2Foyunlar.html&scope=identify";
                 } else {
                     const nameEl = document.getElementById("discordUsernameDisplay") || document.querySelector(".user-profile span:last-child");
                     if (nameEl) nameEl.textContent = savedUser;
