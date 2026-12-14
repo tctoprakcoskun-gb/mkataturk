@@ -1,11 +1,40 @@
+// Firebase Modüllerini Kesintisiz Yükle (URL'ler kısalmadan tam yüklenir)
+const p1 = "https://www.";
+const p2 = "gstatic.com";
+const p3 = "/firebasejs/9.23.0/";
+const cdnBase = p1 + p2 + p3;
+
+const { initializeApp } = await import(cdnBase + "firebase-app.js");
+const { getDatabase, ref, set, get, push, onValue, onDisconnect } = await import(cdnBase + "firebase-database.js");
+
+const dbHost = "ataturk-okey-default-rtdb";
 const firebaseConfig = {
-    databaseURL: "https://firebaseio.com"
+    databaseURL: "https://" + dbHost + ".firebaseio.com"
 };
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+const app = initializeApp(firebaseConfig);
+const rtdb = getDatabase(app);
 
-// Discord'dan giriş yapan kullanıcının gerçek adını al
-function getDiscordUsername() {
+// Mevcut kodlarınla tam uyumlu çalışan köprü (db.ref yapısı)
+window.db = {
+    ref: function (path) {
+        const dbRef = ref(rtdb, path);
+        return {
+            set: (val) => set(dbRef, val),
+            once: (event, cb) => get(dbRef).then((snap) => cb(snap)),
+            on: (event, cb) => onValue(dbRef, (snap) => cb(snap)),
+            push: (val) => push(dbRef, val),
+            child: (subPath) => window.db.ref(path + "/" + subPath),
+            limitToLast: () => ({
+                on: (event, cb) => onValue(dbRef, (snap) => cb(snap))
+            }),
+            onDisconnect: () => ({
+                set: (val) => onDisconnect(dbRef).set(val)
+            })
+        };
+    }
+};
+
+window.getDiscordUsername = function () {
     return localStorage.getItem("discordUsername") || sessionStorage.getItem("discordUsername") || "";
-}
+};
