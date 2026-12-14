@@ -32,6 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
             transform: translateY(-50%);
             display: flex;
             align-items: center;
+            gap: 10px;
             z-index: 1002;
         }
         .nav-links a,
@@ -76,8 +77,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const accessToken = params.get("access_token");
 
     if (accessToken) {
-        const apiMe = ["https://", "discord.com", "/api/users/@me"].join("");
-        fetch(apiMe, {
+        const apiMeUrl = ["https://", "discord.com", "/api/users/@me"].join("");
+        fetch(apiMeUrl, {
             headers: { Authorization: "Bearer " + accessToken }
         })
             .then(function (res) { return res.json(); })
@@ -117,7 +118,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const oauthBase = ["https://", "discord.com", "/oauth2/authorize"].join("");
     const authUrl = oauthBase + "?client_id=" + CLIENT_ID + "&redirect_uri=" + encodeURIComponent(GAMES_REDIRECT) + "&response_type=token&scope=identify";
 
-    // Sağ üstte her zaman sadece "Oyunlar ve Eğlence" butonu görünür ve Discord yetkilendirmesine gider
     outerRight.innerHTML =
         '<a href="' + authUrl + '" class="btn-games-nav">' +
             '<i class="fa-solid fa-gamepad"></i> Oyunlar ve Eğlence' +
