@@ -3,124 +3,187 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oyunlar ve Eğlence | 1881 - 193∞ MKA</title>
-    <link rel="icon" type="image/png" href="sekmeresmi.png">
-    <link rel="stylesheet" href="oyunlar.css">
+    <title>Okey Lobisi (4 Kişilik) | MKA Oyun Arenası</title>
+    <link rel="icon" type="image/png" href="atam.png">
+    <link rel="stylesheet" href="okey.css">
+    <script>
+        (function () {
+            var fa = document.createElement("link");
+            fa.rel = "stylesheet";
+            fa.href = ["https://", "https://cloudflare.com", "/ajax/libs/font-awesome/6.4.0/css/all.min.css"].join("");
+            document.head.appendChild(fa);
+
+            var gf = document.createElement("link");
+            gf.rel = "stylesheet";
+            gf.href = ["https://", "https://googleapis.com", "/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap"].join("");
+            document.head.appendChild(gf);
+        })();
+    </script>
 </head>
 <body>
 
-    <header class="navbar">
-        <div class="container nav-container">
-            <div class="nav-ataturk-bar-img" style="display:block !important;">
-                <img src="atam.png" alt="Mustafa Kemal Atatürk">
-            </div>
-            <a href="index.html" class="logo-fancy">
-                <div class="logo-flag-box">
-                    <img src="türkbayragi.png" alt="Türk Bayrağı">
-                </div>
-                <div class="logo-text-group">
-                    <span class="logo-main">MKA</span>
-                    <span class="logo-sub">DİSCORD SUNUCUSU</span>
-                </div>
-            </a>
-            <nav class="nav-links">
-                <a href="index.html">Ana Sayfa</a>
-                <a href="ataturk-kosesi.html">Atatürk Köşesi</a>
-                <a href="kanallar.html">Kanallar & Oyunlar</a>
-                <a href="kurallar.html">Kurallar & Bilgi</a>
-                <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
-                <a href="destek.html">Destek</a>
-            </nav>
-            <a href="https://discord.gg" target="_blank" class="btn-discord-nav">
-                Sunucuya Katıl
-            </a>
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <a href="oyunlar.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Oyunlara Dön</a>
+            <span class="table-title">OKEY LOBİSİ (4 KİŞİLİK)</span>
         </div>
-    </header>
-
-    <section class="page-header">
-        <div class="container">
-            <div class="badge">MKA OYUN ARENASI</div>
-            <h1>Oyunlar ve Eğlence</h1>
-            <p style="color: var(--text-muted);">Topluluk üyelerimize özel 4 Kişilik Okey ve 2 Kişilik Amiral Battı masaları.</p>
-
-            <div id="playerProfileBar" class="player-status-bar" style="display:none;">
-                <img id="playerAvatar" src="" alt="Avatar">
-                <span id="playerName">Oyuncu</span>
-                <button class="btn-exit-games" id="logoutGamesBtn">Çıkış Yap</button>
-            </div>
+        <div class="user-pill">
+            <img id="navUserAvatar" src="" alt="Avatar">
+            <span id="navUserName">MKA Üyesi</span>
         </div>
-    </section>
+    </div>
 
-    <section class="games-arena">
-        <div class="container">
-            <h2 class="lobby-title">Oyunlar</h2>
-            <div class="game-cards-grid">
-
-                <!-- Okey Kartı -> okey.html sayfasına gider -->
-                <a href="okey.html" class="game-square-card">
-                    <div class="game-square-icon">
-                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                        </svg>
+    <div class="main-layout">
+        <div class="lobby-container">
+            <div class="lobby-actions-grid">
+                <!-- Oda Kurma -->
+                <div class="panel-box">
+                    <h3><i class="fa-solid fa-plus-circle"></i> Yeni Okey Odası Oluştur</h3>
+                    <div class="form-row">
+                        <input type="text" id="newRoomNameInput" class="mka-input" placeholder="Oda adı yazın..." maxlength="28">
+                        <button type="button" class="btn-red" id="btnCreateRoom"><i class="fa-solid fa-chair"></i> Oda Kur</button>
                     </div>
-                    <h3>Okey</h3>
-                    <span class="game-player-badge">4 Kişilik Masa</span>
-                    <span class="game-play-cta">Masaya Otur</span>
-                </a>
+                    <p id="roomNameErrorMsg" style="display:none; color:#ff4d5a; font-size:0.82rem; font-weight:700; margin-top:8px;">
+                        Lütfen ilk önce oda ismini giriniz
+                    </p>
+                </div>
 
-                <!-- Amiral Battı Kartı -> amiralbatti.html sayfasına gider -->
-                <a href="amiralbatti.html" class="game-square-card">
-                    <div class="game-square-icon">
-                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
-                            <path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"></path>
-                            <path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"></path>
-                            <path d="M12 10v4"></path>
-                            <path d="M12 2v3"></path>
-                        </svg>
+                <!-- Oda Koduyla Katılma -->
+                <div class="panel-box">
+                    <h3><i class="fa-solid fa-key"></i> Oda Kodu ile Katıl</h3>
+                    <div class="form-row">
+                        <input type="text" id="joinCodeInput" class="mka-input" placeholder="Oda kodu (Örn: MKA101)..." maxlength="10" style="text-transform:uppercase;">
+                        <button type="button" class="btn-red" id="btnJoinCode"><i class="fa-solid fa-right-to-bracket"></i> Katıl</button>
                     </div>
-                    <h3>Amiral Battı</h3>
-                    <span class="game-player-badge">2 Kişilik Savaş</span>
-                    <span class="game-play-cta">Savaşa Başla</span>
-                </a>
+                </div>
+            </div>
 
+            <!-- Mevcut Odalar -->
+            <div class="panel-box">
+                <h3><i class="fa-solid fa-list-ul"></i> Mevcut Okey Odaları (4 Kişilik)</h3>
+                <div class="rooms-list" id="roomsListContainer"></div>
             </div>
         </div>
-    </section>
 
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
-        </div>
-    </footer>
+        <!-- Sağ Genel Lobi Sohbeti -->
+        <aside class="chat-sidebar">
+            <div class="chat-header">
+                <h3><i class="fa-solid fa-comments"></i> Genel Okey Lobisi Sohbeti</h3>
+                <span>Discord hesabıyla giriş yapan üyeler yazabilir</span>
+            </div>
+            <div class="chat-messages" id="chatMessagesBox"></div>
+            <div class="chat-input-area">
+                <input type="text" id="chatTextInput" placeholder="Lobi sohbetine yazın..." maxlength="180">
+                <button type="button" id="chatSendBtn"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </aside>
+    </div>
 
-    <script src="auth.js"></script>
-    <script src="asistan.js"></script>
     <script>
-        function loadGameProfile() {
-            const user = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
-            const bar = document.getElementById("playerProfileBar");
-            if (user && bar) {
-                bar.style.display = "inline-flex";
-                document.getElementById("playerAvatar").src = user.avatar;
-                document.getElementById("playerName").textContent = user.name;
-            }
+        var fallbackAvatar = ["https://", "cdn", ".discordapp.com", "/embed/avatars/0.png"].join("");
+        var user = JSON.parse(localStorage.getItem("mka_discord_user") || "null") || {
+            name: "MKA Üyesi",
+            avatar: fallbackAvatar
+        };
+        document.getElementById("navUserName").textContent = user.name;
+        document.getElementById("navUserAvatar").src = user.avatar || fallbackAvatar;
+
+        var rooms = JSON.parse(localStorage.getItem("mka_okey_rooms") || "null") || [
+            { code: "MKA101", name: "Atatürk Köşesi Masası", players: 3, owner: "MKA Yönetimi" },
+            { code: "MKA102", name: "Gece Nöbeti Okey", players: 2, owner: "Topluluk Odası" }
+        ];
+
+        function goToTable(code, name) {
+            window.location.href = "okey-masasi.html?oda=" + encodeURIComponent(code) + "&ad=" + encodeURIComponent(name);
         }
-        window.addEventListener("mkaUserUpdated", loadGameProfile);
-        document.addEventListener("DOMContentLoaded", function () {
-            setTimeout(loadGameProfile, 300);
+
+        // Oda Kur Butonu
+        document.getElementById("btnCreateRoom").onclick = function () {
+            var inputEl = document.getElementById("newRoomNameInput");
+            var errEl = document.getElementById("roomNameErrorMsg");
+            var nameVal = inputEl.value.trim();
+
+            if (!nameVal) {
+                errEl.style.display = "block";
+                inputEl.focus();
+                return;
+            }
+
+            errEl.style.display = "none";
+            var newCode = "MKA" + Math.floor(100 + Math.random() * 900);
+            rooms.unshift({ code: newCode, name: nameVal, players: 1, owner: user.name });
+            localStorage.setItem("mka_okey_rooms", JSON.stringify(rooms));
+            goToTable(newCode, nameVal);
+        };
+
+        document.getElementById("newRoomNameInput").addEventListener("input", function () {
+            document.getElementById("roomNameErrorMsg").style.display = "none";
         });
 
-        const logoutBtn = document.getElementById("logoutGamesBtn");
-        if (logoutBtn) {
-            logoutBtn.onclick = function () {
-                localStorage.removeItem("mka_discord_user");
-                window.location.href = "index.html";
-            };
+        // Kodla Katıl Butonu
+        document.getElementById("btnJoinCode").onclick = function () {
+            var codeVal = document.getElementById("joinCodeInput").value.trim().toUpperCase();
+            if (!codeVal) return;
+            var found = rooms.find(function (x) { return x.code === codeVal; });
+            goToTable(codeVal, found ? found.name : ("Oda #" + codeVal));
+        };
+
+        function renderRooms() {
+            var box = document.getElementById("roomsListContainer");
+            box.innerHTML = "";
+            rooms.forEach(function (r) {
+                var row = document.createElement("div");
+                row.className = "room-item";
+                row.innerHTML =
+                    '<div class="room-meta">' +
+                        '<h4>' + r.name + '</h4>' +
+                        '<div class="room-tags">' +
+                            '<span class="code-tag">Kod: ' + r.code + '</span>' +
+                            '<span>' + r.players + '/4 Oyuncu</span>' +
+                            '<span>Kurucu: ' + r.owner + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button type="button" class="btn-red">Masaya Otur</button>';
+                row.querySelector("button").onclick = function () { goToTable(r.code, r.name); };
+                box.appendChild(row);
+            });
         }
+
+        var lobbyMsgs = JSON.parse(localStorage.getItem("mka_okey_lobby_chat") || "null") || [
+            { author: "MKA Sistem", avatar: fallbackAvatar, text: "Okey lobisine hoş geldiniz! Oda kurabilir veya kodla katılabilirsiniz." }
+        ];
+
+        function renderLobbyChat() {
+            var box = document.getElementById("chatMessagesBox");
+            box.innerHTML = "";
+            lobbyMsgs.forEach(function (m) {
+                var item = document.createElement("div");
+                item.className = "chat-msg-item";
+                item.innerHTML =
+                    '<img src="' + (m.avatar || fallbackAvatar) + '" alt="Avatar">' +
+                    '<div><div class="chat-msg-author">' + m.author + '</div><div class="chat-msg-text">' + m.text + '</div></div>';
+                box.appendChild(item);
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendLobbyMsg() {
+            var inp = document.getElementById("chatTextInput");
+            var val = inp.value.trim();
+            if (!val) return;
+            lobbyMsgs.push({ author: user.name, avatar: user.avatar || fallbackAvatar, text: val });
+            localStorage.setItem("mka_okey_lobby_chat", JSON.stringify(lobbyMsgs));
+            inp.value = "";
+            renderLobbyChat();
+        }
+
+        document.getElementById("chatSendBtn").onclick = sendLobbyMsg;
+        document.getElementById("chatTextInput").addEventListener("keypress", function (e) {
+            if (e.key === "Enter") sendLobbyMsg();
+        });
+
+        renderRooms();
+        renderLobbyChat();
     </script>
 </body>
 </html>
