@@ -268,6 +268,23 @@
                 aiBox.classList.remove("open");
             });
         }
+
+        // OYUNLAR VE EĞLENCE TEK SEFERLİK DISCORD YETKİLENDİRME KONTROLÜ
+        const DISCORD_AUTH_URL = "https://discord.com/oauth2/authorize?client_id=1581301184604405842&response_type=token&redirect_uri=https%3A%2F%2Ftctoprakcoskun-gb.github.io%2Fmkataturk%2Foyunlar.html&scope=identify";
+        const gamesBtn = document.getElementById("gamesNavBtn");
+
+        if (gamesBtn) {
+            gamesBtn.addEventListener("click", function (e) {
+                e.preventDefault();
+                const savedDiscordUser = localStorage.getItem("discordUsername");
+
+                if (savedDiscordUser) {
+                    window.location.href = "oyunlar.html";
+                } else {
+                    window.location.href = DISCORD_AUTH_URL;
+                }
+            });
+        }
     });
 
     function askQuick(text) {
@@ -319,6 +336,7 @@
         aiMessages.scrollTop = aiMessages.scrollHeight;
     }
 </script>
+
 
 <script src="auth.js"></script>    
 </body>
