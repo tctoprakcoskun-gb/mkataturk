@@ -68,154 +68,156 @@
     <!-- FIREBASE SDK VE AYAR DOSYASI -->
     <script type="module" src="firebase-config.js"></script>
     <script type="module">
+        <script type="module">
+    import "./firebase-config.js";
 
+    // 1. GERÇEK DISCORD KULLANICI ADINI KONTROL ET
+    const currentUser = window.getDiscordUsername();
+    const userBadge = document.getElementById("discordUsernameDisplay");
 
-    
-    
-        // 1. GERÇEK DISCORD KULLANICI ADINI KONTROL ET (Sabit isim yok!)
-        const currentUser = getDiscordUsername();
-        const userBadge = document.getElementById("discordUsernameDisplay");
+    if (currentUser) {
+        userBadge.textContent = currentUser;
+    } else {
+        userBadge.textContent = "Discord Girişi Gerekli";
+        userBadge.style.color = "#ff6b6b";
+    }
 
-        if (currentUser) {
-            userBadge.textContent = currentUser;
-        } else {
-            userBadge.textContent = "Discord Girişi Gerekli";
-            userBadge.style.color = "#ff6b6b";
+    // 2. CANLI ODA KURMA
+    const createRoomBtn = document.getElementById("createRoomBtn");
+    const roomNameInput = document.getElementById("roomNameInput");
+    const roomErrorMsg = document.getElementById("roomErrorMsg");
+
+    createRoomBtn.addEventListener("click", function () {
+        if (!currentUser) {
+            roomErrorMsg.textContent = "Oda kurmak için önce Discord ile yetkilendirme yapmalısınız!";
+            roomErrorMsg.style.display = "block";
+            return;
         }
 
-        // 2. CANLI ODA KURMA (Sadece Discord ile girenler kurabilir)
-        const createRoomBtn = document.getElementById("createRoomBtn");
-        const roomNameInput = document.getElementById("roomNameInput");
-        const roomErrorMsg = document.getElementById("roomErrorMsg");
+        const roomName = roomNameInput.value.trim();
+        if (!roomName) {
+            roomErrorMsg.textContent = "Lütfen ilk önce oda ismini giriniz";
+            roomErrorMsg.style.display = "block";
+            return;
+        }
 
-        createRoomBtn.addEventListener("click", function () {
-            if (!currentUser) {
-                roomErrorMsg.textContent = "Oda kurmak için önce Discord ile yetkilendirme yapmalısınız!";
-                roomErrorMsg.style.display = "block";
-                return;
+        roomErrorMsg.style.display = "none";
+        createRoomBtn.disabled = true;
+        createRoomBtn.textContent = "Kuruluyor...";
+
+        const roomId = "room_" + Date.now();
+        const roomCode = "#MKA" + Math.floor(100 + Math.random() * 899);
+
+        window.db.ref("rooms/" + roomId).set({
+            id: roomId,
+            name: roomName,
+            code: roomCode,
+            host: currentUser,
+            createdAt: Date.now(),
+            seats: {
+                seat1: currentUser,
+                seat2: "",
+                seat3: "",
+                seat4: ""
             }
-
-            const roomName = roomNameInput.value.trim();
-            if (!roomName) {
-                roomErrorMsg.textContent = "Lütfen ilk önce oda ismini giriniz";
-                roomErrorMsg.style.display = "block";
-                return;
-            }
-
-            roomErrorMsg.style.display = "none";
-            createRoomBtn.disabled = true;
-            createRoomBtn.textContent = "Kuruluyor...";
-
-            const roomId = "room_" + Date.now();
-            const roomCode = "#MKA" + Math.floor(100 + Math.random() * 899);
-
-            // Odayı Firebase'e kaydet: 1. koltuk kurucu, diğer 3 koltuk BOŞ ("")
-            db.ref("rooms/" + roomId).set({
-                id: roomId,
-                name: roomName,
-                code: roomCode,
-                host: currentUser,
-                createdAt: Date.now(),
-                seats: {
-                    seat1: currentUser,
-                    seat2: "",
-                    seat3: "",
-                    seat4: ""
-                }
-            }).then(() => {
-                localStorage.setItem("activeOkeyRoom", roomName);
-                localStorage.setItem("activeRoomId", roomId);
-                window.location.href = `okey-masasi.html?roomId=${roomId}`;
-            });
-        });
-
-        // 3. ODAYA KATILMA FONKSİYONU
-        function joinLiveRoom(roomId, roomName) {
-            if (!currentUser) {
-                alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
-                return;
-            }
+        }).then(() => {
             localStorage.setItem("activeOkeyRoom", roomName);
             localStorage.setItem("activeRoomId", roomId);
             window.location.href = `okey-masasi.html?roomId=${roomId}`;
+        }).catch((err) => {
+            alert("Oda kurulurken hata oluştu: " + err.message);
+            createRoomBtn.disabled = false;
+            createRoomBtn.textContent = "Oda Kur";
+        });
+    });
+
+    // 3. ODAYA KATILMA FONKSİYONU (Global olarak tanımlandı)
+    window.joinLiveRoom = function (roomId, roomName) {
+        if (!currentUser) {
+            alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
+            return;
         }
-                // 4. CANLI MEVCUT ODALARI LİSTELEME (Arkadaşın oda kurduğu an burada görünür)
-        const roomsListContainer = document.getElementById("roomsList");
+        localStorage.setItem("activeOkeyRoom", roomName);
+        localStorage.setItem("activeRoomId", roomId);
+        window.location.href = `okey-masasi.html?roomId=${roomId}`;
+    };
+            // 4. CANLI MEVCUT ODALARI LİSTELEME
+    const roomsListContainer = document.getElementById("roomsList");
 
-        db.ref("rooms").on("value", (snapshot) => {
-            roomsListContainer.innerHTML = "";
-            const rooms = snapshot.val();
+    window.db.ref("rooms").on("value", (snapshot) => {
+        roomsListContainer.innerHTML = "";
+        const rooms = snapshot.val();
 
-            if (!rooms) {
-                roomsListContainer.innerHTML = `<p style="color:#b87a7a; font-size:13px; padding:10px;">Şu an aktif oda yok. İlk odayı sen kur!</p>`;
-                return;
-            }
+        if (!rooms) {
+            roomsListContainer.innerHTML = `<p style="color:#b87a7a; font-size:13px; padding:10px;">Şu an aktif oda yok. İlk odayı sen kur!</p>`;
+            return;
+        }
 
-            Object.values(rooms).forEach((room) => {
-                const seats = room.seats || {};
-                const filledCount = [seats.seat1, seats.seat2, seats.seat3, seats.seat4].filter(Boolean).length;
+        Object.values(rooms).forEach((room) => {
+            const seats = room.seats || {};
+            const filledCount = [seats.seat1, seats.seat2, seats.seat3, seats.seat4].filter(Boolean).length;
 
-                const card = document.createElement("div");
-                card.className = "room-card";
-                card.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#2b0b0b; border:1px solid #6e1414; padding:12px 15px; border-radius:10px; margin-bottom:10px;";
+            const card = document.createElement("div");
+            card.className = "room-card";
+            card.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#2b0b0b; border:1px solid #6e1414; padding:12px 15px; border-radius:10px; margin-bottom:10px;";
 
-                card.innerHTML = `
-                    <div>
-                        <strong style="color:#ffdede; font-size:15px;">${room.name}</strong>
-                        <span style="color:#ff9999; font-size:12px; margin-left:8px;">(${room.code || ""})</span>
-                        <div style="color:#b87a7a; font-size:12px; margin-top:4px;">
-                            Kurucu: <b style="color:#fff;">${room.host}</b> • Oyuncular: ${filledCount}/4
-                        </div>
+            card.innerHTML = `
+                <div>
+                    <strong style="color:#ffdede; font-size:15px;">${room.name}</strong>
+                    <span style="color:#ff9999; font-size:12px; margin-left:8px;">(${room.code || ""})</span>
+                    <div style="color:#b87a7a; font-size:12px; margin-top:4px;">
+                        Kurucu: <b style="color:#fff;">${room.host}</b> • Oyuncular: ${filledCount}/4
                     </div>
-                    <button onclick="joinLiveRoom('${room.id}', '${room.name}')" 
-                        ${filledCount >= 4 ? "disabled" : ""}
-                        style="background:${filledCount >= 4 ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">
-                        ${filledCount >= 4 ? "Masa Dolu" : "Odaya Katıl"}
-                    </button>
-                `;
-                roomsListContainer.appendChild(card);
-            });
+                </div>
+                <button onclick="joinLiveRoom('${room.id}', '${room.name}')" 
+                    ${filledCount >= 4 ? "disabled" : ""}
+                    style="background:${filledCount >= 4 ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">
+                    ${filledCount >= 4 ? "Masa Dolu" : "Odaya Katıl"}
+                </button>
+            `;
+            roomsListContainer.appendChild(card);
         });
+    });
 
-        // 5. CANLI LOBİ SOHBETİ
-        const lobbyChatBox = document.getElementById("lobbyChatMessages");
-        const chatTextInput = document.getElementById("chatTextInput");
-        const chatSendBtn = document.getElementById("chatSendBtn");
+    // 5. CANLI LOBİ SOHBETİ
+    const lobbyChatBox = document.getElementById("lobbyChatMessages");
+    const chatTextInput = document.getElementById("chatTextInput");
+    const chatSendBtn = document.getElementById("chatSendBtn");
 
-        function sendLobbyMsg() {
-            if (!currentUser) {
-                alert("Sohbete yazmak için önce Discord ile yetkilendirme yapmalısınız!");
-                return;
-            }
-            const text = chatTextInput.value.trim();
-            if (!text) return;
-
-            db.ref("lobbyChat").push({
-                sender: currentUser,
-                text: text,
-                time: Date.now()
-            });
-            chatTextInput.value = "";
+    function sendLobbyMsg() {
+        if (!currentUser) {
+            alert("Sohbete yazmak için önce Discord ile yetkilendirme yapmalısınız!");
+            return;
         }
+        const text = chatTextInput.value.trim();
+        if (!text) return;
 
-        chatSendBtn.addEventListener("click", sendLobbyMsg);
-        chatTextInput.addEventListener("keypress", (e) => {
-            if (e.key === "Enter") sendLobbyMsg();
+        window.db.ref("lobbyChat").push({
+            sender: currentUser,
+            text: text,
+            time: Date.now()
         });
+        chatTextInput.value = "";
+    }
 
-        db.ref("lobbyChat").limitToLast(30).on("value", (snapshot) => {
-            lobbyChatBox.innerHTML = "";
-            const msgs = snapshot.val();
-            if (!msgs) return;
+    chatSendBtn.addEventListener("click", sendLobbyMsg);
+    chatTextInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") sendLobbyMsg();
+    });
 
-            Object.values(msgs).forEach((m) => {
-                const div = document.createElement("div");
-                div.style.cssText = "background:#1a0606; padding:7px 10px; border-radius:6px; margin-bottom:6px; font-size:12px; border:1px solid #3d1212;";
-                div.innerHTML = `<strong style="color:#ff6b6b;">${m.sender}:</strong> <span style="color:#fff;">${m.text}</span>`;
-                lobbyChatBox.appendChild(div);
-            });
-            lobbyChatBox.scrollTop = lobbyChatBox.scrollHeight;
+    window.db.ref("lobbyChat").limitToLast(30).on("value", (snapshot) => {
+        lobbyChatBox.innerHTML = "";
+        const msgs = snapshot.val();
+        if (!msgs) return;
+
+        Object.values(msgs).forEach((m) => {
+            const div = document.createElement("div");
+            div.style.cssText = "background:#1a0606; padding:7px 10px; border-radius:6px; margin-bottom:6px; font-size:12px; border:1px solid #3d1212;";
+            div.innerHTML = `<strong style="color:#ff6b6b;">${m.sender}:</strong> <span style="color:#fff;">${m.text}</span>`;
+            lobbyChatBox.appendChild(div);
         });
+        lobbyChatBox.scrollTop = lobbyChatBox.scrollHeight;
+    });
     </script>
 </body>
 </html>
