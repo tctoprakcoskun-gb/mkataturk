@@ -3,236 +3,329 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Satranç Odaları</title>
+    <title>Satranç Lobisi | Atatürk Discord Sunucusu</title>
     <link rel="stylesheet" href="satranc.css">
 </head>
 <body>
-    <main class="sayfa">
-        <header class="ust-bar">
-            <a href="index.html" class="geri-link">← Oyunlar ve Eğlence</a>
-            <h1>Satranç Odaları</h1>
-            <span id="aktifOyuncuEtiket" class="oyuncu-etiket">Oyuncu: MKA Oyuncu</span>
-        </header>
 
-        <!-- Oda Kur -->
-        <section class="kutu">
-            <h2>Oda Kur</h2>
-            <div class="satir">
-                <input type="text" id="odaAdiInput" class="girdi" placeholder="Oda adı gir..." maxlength="30">
-                <select id="odaRenkSelect" class="secim" aria-label="Taş Rengi">
-                    <option value="w">Beyaz</option>
-                    <option value="b">Siyah</option>
-                    <option value="random">Rastgele</option>
-                </select>
-                <button type="button" id="odaKurBtn" class="btn-ana">Oda Kur</button>
+    <!-- ÜST BAR -->
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="oyunlar.html" class="btn-back">← Oyunlar</a>
+            <h1 class="lobby-title">ATATÜRK SUNUCUSU • SATRANÇ LOBİSİ</h1>
+        </div>
+        <div class="user-profile" id="discordUserBox">
+            <span class="status-dot"></span>
+            <span id="discordUsernameDisplay">Discord Kontrol Ediliyor...</span>
+        </div>
+    </header>
+
+    <!-- ANA LOBİ KONTEYNERİ -->
+    <main class="lobby-container">
+
+        <!-- SOL PANEL: ODA KURMA VE AKTİF ODALAR -->
+        <section class="rooms-section">
+
+            <!-- YENİ ODA KURMA KUTUSU -->
+            <div class="create-room-card">
+                <h2>Yeni Satranç Masası Kur</h2>
+                <p class="sub-text">Oda adını yaz ve masayı aç; oda kodunu dilediğin arkadaşlarınla paylaş.</p>
+
+                <div class="create-form">
+                    <input type="text" id="roomNameInput" placeholder="Örn: Gece Satrancı, Atatürk Masası..." maxlength="25">
+                    <select id="roomSideSelect" aria-label="Taş Rengin">
+                        <option value="w">Beyaz</option>
+                        <option value="b">Siyah</option>
+                        <option value="random">Rastgele</option>
+                    </select>
+                    <button id="createRoomBtn">Oda Kur</button>
+                </div>
+                <p id="roomErrorMsg" style="color:#ff5252; font-size:13px; margin-top:8px; display:none;"></p>
             </div>
+
+            <!-- MEVCUT SATRANÇ ODALARI (CANLI LİSTE) -->
+            <div class="active-rooms-card">
+                <div class="card-header">
+                    <h2>Mevcut Satranç Odaları</h2>
+                    <span class="live-badge">● CANLI</span>
+                </div>
+                <div class="rooms-list" id="roomsList">
+                    <p style="color:#b87a7a; font-size:13px; padding:10px;">Odalar yükleniyor...</p>
+                </div>
+            </div>
+
         </section>
 
-        <!-- Oda Kodu ile Katıl -->
-        <section class="kutu">
-            <h2>Oda Kodu ile Katıl</h2>
-            <div class="satir">
-                <input type="text" id="odaKodInput" class="girdi" placeholder="Oda kodu gir..." maxlength="20">
-                <button type="button" id="odaKodKatilBtn" class="btn-ana">Masaya Gir</button>
+        <!-- SAĞ PANEL: CANLI LOBİ SOHBETİ -->
+        <aside class="lobby-chat-panel">
+            <div class="chat-header">
+                <h3>Lobi Sohbeti</h3>
+                <p>Sunucudaki tüm oyuncularla konuş</p>
             </div>
-        </section>
+            <div class="chat-messages" id="lobbyChatMessages"></div>
+            <div class="chat-input-area">
+                <input type="text" id="chatTextInput" placeholder="Lobiye mesaj yaz...">
+                <button id="chatSendBtn">Gönder</button>
+            </div>
+        </aside>
 
-        <!-- Mevcut Satranç Odaları -->
-        <section class="kutu">
-            <div class="kutu-ust">
-                <h2>Mevcut Satranç Odaları</h2>
-                <span id="odaSayisiEtiket" class="bilgi-yazi">0 Oda</span>
-            </div>
-            <div id="mevcutOdalarListesi" class="odalar-grid"></div>
-        </section>
     </main>
 
-    <script>
-        (function () {
-            "use strict";
+    <!-- ODA KODU GİRİŞ MODALI -->
+    <div id="codeModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:2000; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:#220909; border:1px solid #c91e1e; border-radius:14px; padding:24px; width:100%; max-width:380px; box-shadow:0 16px 40px rgba(0,0,0,0.8);">
+            <h3 style="color:#ffdede; font-size:17px; margin-bottom:6px;">Odaya Katılmak İçin Kod Girin</h3>
+            <p id="modalRoomLabel" style="color:#b87a7a; font-size:13px; margin-bottom:14px;"></p>
+            <input type="text" id="joinCodeInput" placeholder="Örn: #MKA224" maxlength="12"
+                style="width:100%; background:#170606; border:1px solid #6e1414; border-radius:8px; padding:10px 12px; color:#fff; font-size:14px; outline:none; margin-bottom:8px;">
+            <p id="joinCodeError" style="color:#ff5252; font-size:12px; display:none; margin-bottom:10px;"></p>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+                <button id="cancelJoinBtn" style="background:#3a1010; color:#fff; border:1px solid #6e1414; padding:8px 16px; border-radius:8px; cursor:pointer; font-weight:600;">İptal</button>
+                <button id="confirmJoinBtn" style="background:#c91e1e; color:#fff; border:none; padding:8px 18px; border-radius:8px; cursor:pointer; font-weight:700;">Masaya Gir</button>
+            </div>
+        </div>
+    </div>
 
-            var STORAGE_KEY = "mka_satranc_odalar_v3";
-            var OYUN_SAYFASI = "santranc-oyun.html";
+    <!-- FIREBASE SDK VE AYAR DOSYASI -->
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module">
+        import "./firebase-config.js";
 
-            function kullaniciBul() {
-                try {
-                    if (typeof window.getDiscordUsername === "function") {
-                        var u = window.getDiscordUsername();
-                        if (u && String(u).trim()) return String(u).trim();
-                    }
-                } catch (_) {}
-                try {
-                    var v =
-                        localStorage.getItem("discordUsername") ||
-                        sessionStorage.getItem("discordUsername") ||
-                        localStorage.getItem("mka_username") ||
-                        "";
-                    if (v && String(v).trim()) return String(v).trim();
-                } catch (_) {}
-                return "MKA Oyuncu";
+        function resolveDiscordUsername() {
+            if (typeof window.getDiscordUsername === "function") {
+                const u = window.getDiscordUsername();
+                if (u) return u.trim();
+            }
+            const direct = localStorage.getItem("discordUsername") || sessionStorage.getItem("discordUsername");
+            if (direct) return direct.trim();
+            try {
+                const parsed = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+                if (parsed && parsed.name) return String(parsed.name).trim();
+            } catch (_) {}
+            return "";
+        }
+
+        const currentUser = resolveDiscordUsername();
+        const userBadge = document.getElementById("discordUsernameDisplay");
+
+        if (currentUser) {
+            userBadge.textContent = currentUser;
+        } else {
+            userBadge.textContent = "Discord Girişi Gerekli";
+            userBadge.style.color = "#ff6b6b";
+        }
+
+        const db = window.db;
+        const createRoomBtn = document.getElementById("createRoomBtn");
+        const roomNameInput = document.getElementById("roomNameInput");
+        const roomSideSelect = document.getElementById("roomSideSelect");
+        const roomErrorMsg = document.getElementById("roomErrorMsg");
+
+        createRoomBtn.addEventListener("click", function () {
+            if (!currentUser) {
+                roomErrorMsg.textContent = "Oda kurmak için önce Discord ile yetkilendirme yapmalısınız!";
+                roomErrorMsg.style.display = "block";
+                return;
             }
 
-            var aktifKullanici = kullaniciBul();
-            var odalar = [];
+            const roomName = roomNameInput.value.trim();
+            if (!roomName) {
+                roomErrorMsg.textContent = "Lütfen ilk önce oda ismini giriniz";
+                roomErrorMsg.style.display = "block";
+                return;
+            }
 
-            var el = {
-                oyuncuEtiket: document.getElementById("aktifOyuncuEtiket"),
-                odaAdiInput: document.getElementById("odaAdiInput"),
-                odaRenkSelect: document.getElementById("odaRenkSelect"),
-                odaKurBtn: document.getElementById("odaKurBtn"),
-                odaKodInput: document.getElementById("odaKodInput"),
-                odaKodKatilBtn: document.getElementById("odaKodKatilBtn"),
-                odaSayisi: document.getElementById("odaSayisiEtiket"),
-                odalarGrid: document.getElementById("mevcutOdalarListesi")
-            };
+            let side = roomSideSelect ? roomSideSelect.value : "w";
+            if (side === "random") side = Math.random() < 0.5 ? "w" : "b";
 
-            function odalariOku() {
-                try {
-                    var raw = localStorage.getItem(STORAGE_KEY);
-                    if (!raw) return [];
-                    var arr = JSON.parse(raw);
-                    return Array.isArray(arr) ? arr : [];
-                } catch (_) {
-                    return [];
+            roomErrorMsg.style.display = "none";
+            createRoomBtn.disabled = true;
+            createRoomBtn.textContent = "Kuruluyor...";
+
+            const roomId = "chess_room_" + Date.now();
+            const roomCode = "#MKA" + Math.floor(100 + Math.random() * 899);
+
+            db.ref("chessRooms/" + roomId).set({
+                id: roomId,
+                name: roomName,
+                code: roomCode,
+                side: side,
+                host: currentUser,
+                createdAt: Date.now(),
+                seats: {
+                    seat1: currentUser,
+                    seat2: ""
                 }
-            }
-
-            function odalariKaydet() {
-                try {
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(odalar));
-                } catch (_) {}
-            }
-
-            function masayaGit(oda) {
-                var params = new URLSearchParams();
-                if (oda.kod) params.set("oda", oda.kod);
-                if (oda.ad) params.set("ad", oda.ad);
-                if (oda.renk) params.set("renk", oda.renk);
-                if (oda.kurucu) params.set("kurucu", oda.kurucu);
-                window.location.href = OYUN_SAYFASI + "?" + params.toString();
-            }
-
-            function odaKur() {
-                var girilenAd = el.odaAdiInput ? el.odaAdiInput.value.trim() : "";
-                var odaAdi = girilenAd || (aktifKullanici + " Odası");
-                var renk = el.odaRenkSelect ? el.odaRenkSelect.value : "w";
-                if (renk === "random") renk = Math.random() < 0.5 ? "w" : "b";
-
-                var yeniOda = {
-                    id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
-                    kod: "MKA-" + Math.floor(1000 + Math.random() * 9000),
-                    ad: odaAdi,
-                    kurucu: aktifKullanici,
-                    renk: renk
-                };
-
-                odalar.unshift(yeniOda);
-                odalariKaydet();
-                masayaGit(yeniOda);
-            }
-
-            function kodIleGir() {
-                var kod = el.odaKodInput ? el.odaKodInput.value.trim().toUpperCase() : "";
-                if (!kod) return;
-
-                var bulunan = odalar.find(function (r) {
-                    return String(r.kod || "").toUpperCase() === kod;
-                });
-
-                if (bulunan) {
-                    masayaGit(bulunan);
-                } else {
-                    masayaGit({
-                        kod: kod,
-                        ad: "Masa (" + kod + ")",
-                        kurucu: "",
-                        renk: "w"
-                    });
-                }
-            }
-
-            function odaSil(odaId) {
-                var hedef = odalar.find(function (r) { return r.id === odaId; });
-                if (!hedef || hedef.kurucu !== aktifKullanici) return;
-                odalar = odalar.filter(function (r) { return r.id !== odaId; });
-                odalariKaydet();
-                odalarCiz();
-            }
-
-            function odalarCiz() {
-                if (el.odaSayisi) el.odaSayisi.textContent = odalar.length + " Oda";
-                if (!el.odalarGrid) return;
-                el.odalarGrid.innerHTML = "";
-
-                if (!odalar.length) {
-                    el.odalarGrid.innerHTML = '<div class="bos-mesaj">Henüz açık satranç odası yok.</div>';
-                    return;
-                }
-
-                odalar.forEach(function (oda) {
-                    var kart = document.createElement("div");
-                    kart.className = "oda-kart";
-
-                    var ust = document.createElement("div");
-                    ust.className = "oda-kart-ust";
-                    ust.innerHTML =
-                        '<span class="oda-kod">' + oda.kod + "</span>" +
-                        '<span class="bilgi-yazi">' + (oda.renk === "b" ? "Siyah" : "Beyaz") + "</span>";
-                    kart.appendChild(ust);
-
-                    var govde = document.createElement("div");
-                    govde.innerHTML =
-                        '<div class="oda-ad">' + oda.ad + "</div>" +
-                        '<div class="bilgi-yazi">Kurucu: ' + oda.kurucu + "</div>";
-                    kart.appendChild(govde);
-
-                    var aksiyon = document.createElement("div");
-                    aksiyon.className = "oda-aksiyon";
-
-                    var girBtn = document.createElement("button");
-                    girBtn.type = "button";
-                    girBtn.className = "btn-ana btn-kucuk";
-                    girBtn.textContent = "Masaya Gir";
-                    girBtn.addEventListener("click", function () {
-                        masayaGit(oda);
-                    });
-                    aksiyon.appendChild(girBtn);
-
-                    if (oda.kurucu === aktifKullanici) {
-                        var silBtn = document.createElement("button");
-                        silBtn.type = "button";
-                        silBtn.className = "btn-sil btn-kucuk";
-                        silBtn.textContent = "Odayı Sil";
-                        silBtn.addEventListener("click", function () {
-                            odaSil(oda.id);
-                        });
-                        aksiyon.appendChild(silBtn);
-                    }
-
-                    kart.appendChild(aksiyon);
-                    el.odalarGrid.appendChild(kart);
-                });
-            }
-
-            document.addEventListener("DOMContentLoaded", function () {
-                if (el.oyuncuEtiket) el.oyuncuEtiket.textContent = "Oyuncu: " + aktifKullanici;
-                odalar = odalariOku();
-                odalarCiz();
-
-                if (el.odaKurBtn) el.odaKurBtn.addEventListener("click", odaKur);
-                if (el.odaAdiInput) {
-                    el.odaAdiInput.addEventListener("keydown", function (e) {
-                        if (e.key === "Enter") { e.preventDefault(); odaKur(); }
-                    });
-                }
-                if (el.odaKodKatilBtn) el.odaKodKatilBtn.addEventListener("click", kodIleGir);
-                if (el.odaKodInput) {
-                    el.odaKodInput.addEventListener("keydown", function (e) {
-                        if (e.key === "Enter") { e.preventDefault(); kodIleGir(); }
-                    });
-                }
+            }).then(() => {
+                localStorage.setItem("activeChessRoom", roomName);
+                localStorage.setItem("activeChessRoomId", roomId);
+                window.location.href = `santranc-oyun.html?roomId=${roomId}`;
+            }).catch((err) => {
+                alert("Oda kurulurken hata oluştu: " + err.message);
+                createRoomBtn.disabled = false;
+                createRoomBtn.textContent = "Oda Kur";
             });
-        })();
+        });
+
+        // SADECE ODA KURUCUSU ODAYI SİLEBİLİR
+        window.deleteLiveRoom = function (roomId, hostName, roomName) {
+            if (!currentUser || hostName !== currentUser) {
+                alert("Bu odayı yalnızca odayı kuran kişi silebilir!");
+                return;
+            }
+            if (!confirm(`"${roomName}" odasını silmek istediğinize emin misiniz?`)) return;
+
+            db.ref("chessRooms/" + roomId).set(null).catch((err) => {
+                alert("Oda silinirken hata oluştu: " + err.message);
+            });
+        };
+
+        // ODA KODU DOĞRULAMA MODALI
+        let pendingRoom = null;
+        const codeModal = document.getElementById("codeModal");
+        const modalRoomLabel = document.getElementById("modalRoomLabel");
+        const joinCodeInput = document.getElementById("joinCodeInput");
+        const joinCodeError = document.getElementById("joinCodeError");
+
+        window.openJoinCodeModal = function (roomId, roomName, expectedCode, hostName) {
+            if (!currentUser) {
+                alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
+                return;
+            }
+            if (hostName === currentUser) {
+                localStorage.setItem("activeChessRoom", roomName);
+                localStorage.setItem("activeChessRoomId", roomId);
+                window.location.href = `santranc-oyun.html?roomId=${roomId}`;
+                return;
+            }
+
+            pendingRoom = { roomId, roomName, expectedCode: (expectedCode || "").trim().toUpperCase() };
+            modalRoomLabel.textContent = `"${roomName}" masasına girmek için oda kodunu yazın.`;
+            joinCodeInput.value = "";
+            joinCodeError.style.display = "none";
+            codeModal.style.display = "flex";
+            joinCodeInput.focus();
+        };
+
+        document.getElementById("cancelJoinBtn").addEventListener("click", () => {
+            pendingRoom = null;
+            codeModal.style.display = "none";
+        });
+
+        function verifyAndEnterRoom() {
+            if (!pendingRoom) return;
+            const entered = joinCodeInput.value.trim().toUpperCase();
+            const normalizedEntered = entered.startsWith("#") ? entered : "#" + entered;
+
+            if (entered === pendingRoom.expectedCode || normalizedEntered === pendingRoom.expectedCode) {
+                localStorage.setItem("activeChessRoom", pendingRoom.roomName);
+                localStorage.setItem("activeChessRoomId", pendingRoom.roomId);
+                window.location.href = `santranc-oyun.html?roomId=${pendingRoom.roomId}`;
+            } else {
+                joinCodeError.textContent = "Oda kodu hatalı! Lütfen kurucudan doğru kodu alın.";
+                joinCodeError.style.display = "block";
+            }
+        }
+
+        document.getElementById("confirmJoinBtn").addEventListener("click", verifyAndEnterRoom);
+        joinCodeInput.addEventListener("keypress", (e) => { if (e.key === "Enter") verifyAndEnterRoom(); });
+
+        // CANLI MEVCUT ODALAR LİSTESİ
+        const roomsListContainer = document.getElementById("roomsList");
+
+        db.ref("chessRooms").on("value", (snapshot) => {
+            roomsListContainer.innerHTML = "";
+            const rooms = snapshot.val();
+
+            if (!rooms) {
+                roomsListContainer.innerHTML = `<p style="color:#b87a7a; font-size:13px; padding:10px;">Şu an aktif oda yok. İlk odayı sen kur!</p>`;
+                return;
+            }
+
+            Object.values(rooms).forEach((room) => {
+                if (!room || !room.name || !room.host) return;
+
+                const seats = room.seats || {};
+                const filledCount = [seats.seat1, seats.seat2]
+                    .filter((s) => s && String(s).trim() && String(s).trim().toLowerCase() !== "boş koltuk")
+                    .length;
+                const isHost = currentUser && room.host === currentUser;
+
+                const card = document.createElement("div");
+                card.className = "room-card";
+                card.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#2b0b0b; border:1px solid #6e1414; padding:12px 15px; border-radius:10px; margin-bottom:10px; gap:10px;";
+
+                const safeName = String(room.name).replace(/'/g, "\'");
+                const safeCode = String(room.code || "").replace(/'/g, "\'");
+                const safeHost = String(room.host).replace(/'/g, "\'");
+
+                const deleteBtnHtml = isHost
+                    ? `<button onclick="deleteLiveRoom('${room.id}', '${safeHost}', '${safeName}')"
+                        style="background:#4a0e0e; color:#ff9999; border:1px solid #9e1919; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer;">
+                        Odayı Sil
+                    </button>`
+                    : "";
+
+                card.innerHTML = `
+                    <div>
+                        <strong style="color:#ffdede; font-size:15px;">${room.name}</strong>
+                        <div style="color:#b87a7a; font-size:12px; margin-top:4px;">
+                            Kurucu: <b style="color:#fff;">${room.host}</b> • Oyuncular: ${filledCount}/2
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        ${deleteBtnHtml}
+                        <button onclick="openJoinCodeModal('${room.id}', '${safeName}', '${safeCode}', '${safeHost}')"
+                            ${filledCount >= 2 ? "disabled" : ""}
+                            style="background:${filledCount >= 2 ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">
+                            ${filledCount >= 2 ? "Masa Dolu" : "Odaya Katıl"}
+                        </button>
+                    </div>
+                `;
+                roomsListContainer.appendChild(card);
+            });
+        });
+
+        // CANLI LOBİ SOHBETİ
+        const lobbyChatBox = document.getElementById("lobbyChatMessages");
+        const chatTextInput = document.getElementById("chatTextInput");
+        const chatSendBtn = document.getElementById("chatSendBtn");
+
+        function sendLobbyMsg() {
+            if (!currentUser) {
+                alert("Sohbete yazmak için önce Discord ile yetkilendirme yapmalısınız!");
+                return;
+            }
+            const text = chatTextInput.value.trim();
+            if (!text) return;
+
+            db.ref("chessLobbyChat").push({
+                sender: currentUser,
+                text,
+                time: Date.now()
+            });
+            chatTextInput.value = "";
+        }
+
+        chatSendBtn.addEventListener("click", sendLobbyMsg);
+        chatTextInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendLobbyMsg();
+        });
+
+        db.ref("chessLobbyChat").limitToLast(30).on("value", (snapshot) => {
+            lobbyChatBox.innerHTML = "";
+            const msgs = snapshot.val();
+            if (!msgs) return;
+
+            Object.values(msgs).forEach((m) => {
+                if (!m || !m.sender || !m.text) return;
+                const div = document.createElement("div");
+                div.style.cssText = "background:#1a0606; padding:7px 10px; border-radius:6px; margin-bottom:6px; font-size:12px; border:1px solid #3d1212;";
+                div.innerHTML = `<strong style="color:#ff6b6b;">${m.sender}:</strong> <span style="color:#fff;">${m.text}</span>`;
+                lobbyChatBox.appendChild(div);
+            });
+            lobbyChatBox.scrollTop = lobbyChatBox.scrollHeight;
+        });
     </script>
 </body>
 </html>
