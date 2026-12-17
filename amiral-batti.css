@@ -1,0 +1,470 @@
+:root {
+    --bg-black: #0d0304;
+    --panel-dark: #1b0607;
+    --card-dark: #26080a;
+    --ruby-red: #E30A17;
+    --ruby-bright: #ff2433;
+    --ruby-border: #6e1414;
+    --gold: #ffe08a;
+    --text-main: #fff5f5;
+    --text-muted: #c28d8d;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-black);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.top-bar {
+    height: 60px;
+    background: var(--panel-dark);
+    border-bottom: 1px solid var(--ruby-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    gap: 12px;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.btn-back {
+    background: #330a0d;
+    color: var(--text-main);
+    border: 1px solid var(--ruby-red);
+    padding: 7px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.btn-back:hover {
+    background: var(--ruby-red);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.lobby-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    color: #ffe5e7;
+}
+
+.user-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(227, 10, 23, 0.2);
+    border: 1px solid var(--ruby-red);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2ecc71;
+    box-shadow: 0 0 8px rgba(46, 204, 113, 0.8);
+}
+
+.unauthenticated-text {
+    color: #ff6b6b;
+}
+
+.lobby-container {
+    flex: 1;
+    display: flex;
+    gap: 18px;
+    padding: 20px;
+    max-width: 1380px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.rooms-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.rules-strip {
+    background: var(--panel-dark);
+    border: 1px solid var(--ruby-border);
+    border-left: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px 18px;
+}
+
+.rules-strip h3 {
+    color: var(--gold);
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.rules-strip p {
+    color: #ebd0d0;
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+.create-room-card,
+.active-rooms-card {
+    background: var(--panel-dark);
+    border: 1px solid var(--ruby-border);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.create-room-card h2,
+.active-rooms-card h2 {
+    font-size: 17px;
+    color: #ffe5e7;
+    margin-bottom: 6px;
+}
+
+.sub-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+.create-form {
+    display: flex;
+    gap: 10px;
+}
+
+.create-form input {
+    flex: 1;
+    background: #120304;
+    border: 1px solid var(--ruby-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+}
+
+.create-form input:focus {
+    border-color: var(--ruby-red);
+}
+
+.create-form button {
+    background: var(--ruby-red);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 22px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.create-form button:hover {
+    background: var(--ruby-bright);
+}
+
+.error-text {
+    color: #ff5252;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.live-badge {
+    background: rgba(227, 10, 23, 0.2);
+    border: 1px solid var(--ruby-red);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+}
+
+.loading-text,
+.empty-rooms-text {
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 10px;
+}
+
+.room-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-dark);
+    border: 1px solid var(--ruby-border);
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    gap: 12px;
+}
+
+.room-name {
+    color: #ffe5e7;
+    font-size: 15px;
+}
+
+.room-meta {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.room-meta b {
+    color: #fff;
+}
+
+.room-status {
+    color: var(--gold);
+    font-weight: 600;
+}
+
+.room-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-delete-room {
+    background: #3d090c;
+    color: #ff9999;
+    border: 1px solid var(--ruby-red);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-delete-room:hover {
+    background: var(--ruby-red);
+    color: #fff;
+}
+
+.btn-join-room {
+    background: var(--ruby-red);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-join-room:hover:not(:disabled) {
+    background: var(--ruby-bright);
+}
+
+.btn-join-room.is-full,
+.btn-join-room:disabled {
+    background: #4b2628;
+    color: #bfa3a5;
+    cursor: not-allowed;
+}
+
+.lobby-chat-panel {
+    width: 340px;
+    background: var(--panel-dark);
+    border: 1px solid var(--ruby-border);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chat-header {
+    padding: 14px 16px;
+    background: #290709;
+    border-bottom: 1px solid var(--ruby-border);
+}
+
+.chat-header h3 {
+    font-size: 15px;
+    color: #ffe5e7;
+}
+
+.chat-header p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+.chat-messages {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    min-height: 360px;
+    max-height: 540px;
+}
+
+.lobby-chat-msg {
+    background: #140304;
+    padding: 8px 10px;
+    border-radius: 7px;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+    border: 1px solid #3d0d10;
+}
+
+.lobby-chat-msg strong {
+    color: #ff5c67;
+}
+
+.lobby-chat-msg span {
+    color: #fff;
+}
+
+.chat-input-area {
+    padding: 10px;
+    background: #140304;
+    border-top: 1px solid var(--ruby-border);
+    display: flex;
+    gap: 8px;
+}
+
+.chat-input-area input {
+    flex: 1;
+    background: var(--card-dark);
+    border: 1px solid var(--ruby-border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+}
+
+.chat-input-area input:focus {
+    border-color: var(--ruby-red);
+}
+
+.chat-input-area button {
+    background: var(--ruby-red);
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 0 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.chat-input-area button:hover {
+    background: var(--ruby-bright);
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal-card {
+    background: var(--panel-dark);
+    border: 1px solid var(--ruby-red);
+    border-radius: 14px;
+    padding: 24px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+}
+
+.modal-card h3 {
+    color: #ffe5e7;
+    font-size: 17px;
+    margin-bottom: 6px;
+}
+
+.modal-subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.modal-input {
+    width: 100%;
+    background: #120304;
+    border: 1px solid var(--ruby-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 8px;
+}
+
+.modal-error {
+    color: #ff5252;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.btn-modal-cancel {
+    background: #330a0d;
+    color: #fff;
+    border: 1px solid var(--ruby-border);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-modal-confirm {
+    background: var(--ruby-red);
+    color: #fff;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+@media (max-width: 960px) {
+    .lobby-container {
+        flex-direction: column;
+    }
+    .lobby-chat-panel {
+        width: 100%;
+    }
+}
