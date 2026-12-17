@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satranç Masası | Atatürk Discord Sunucusu</title>
+    <link rel="stylesheet" href="santranc-oyun.css">
+</head>
+<body>
+
+    <!-- ÜST BAR -->
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="santranc.html" class="btn-back">← Lobiye Dön</a>
+            <div class="room-info-group">
+                <h1 class="table-title" id="tableRoomName">Satranç Masası</h1>
+                <span class="room-code-badge" id="tableRoomCode">#MKA000</span>
+            </div>
+        </div>
+        <div class="top-right">
+            <div class="user-profile">
+                <span class="status-dot"></span>
+                <span id="tableUsername">MKA Oyuncu</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA MASA KONTEYNERİ -->
+    <main class="game-container">
+
+        <!-- SOL PANEL: OYUNCULAR VE MASA KONTROLLERİ -->
+        <aside class="side-panel">
+            <div class="panel-heading">Masa Oyuncuları</div>
+
+            <div class="player-slot" id="whitePlayerSlot">
+                <div class="player-meta">
+                    <span class="player-role">Beyaz Taşlar</span>
+                    <span class="player-name" id="whitePlayerName">Bekleniyor...</span>
+                </div>
+                <span class="turn-pill" id="whiteTurnBadge">Sıra</span>
+            </div>
+
+            <div class="player-slot" id="blackPlayerSlot">
+                <div class="player-meta">
+                    <span class="player-role">Siyah Taşlar</span>
+                    <span class="player-name" id="blackPlayerName">Bekleniyor...</span>
+                </div>
+                <span class="turn-pill" id="blackTurnBadge">Sıra</span>
+            </div>
+
+            <div class="status-box" id="gameStatusBox">
+                Oyun hazır. Hamle sırası: <strong>Beyaz</strong>
+            </div>
+
+            <div class="controls-grid">
+                <button type="button" class="btn-primary" id="resetBoardBtn">Masayı Sıfırla</button>
+                <button type="button" class="btn-secondary" id="flipBoardBtn">Tahtayı Çevir</button>
+                <button type="button" class="btn-secondary" id="copyCodeBtn">Oda Kodunu Kopyala</button>
+            </div>
+        </aside>
+
+        <!-- ORTA PANEL: SATRANÇ TAHTASI -->
+        <section class="board-section">
+            <div class="board-top-bar">
+                <span id="topSideLabel">Üst Taraf: Siyah</span>
+                <span id="turnIndicatorText">Sıra: Beyaz</span>
+            </div>
+
+            <div class="chessboard-wrapper">
+                <div class="chessboard" id="chessboard" role="grid" aria-label="Satranç Tahtası"></div>
+            </div>
+
+            <div class="board-bottom-bar">
+                <span id="bottomSideLabel">Alt Taraf: Beyaz</span>
+                <span id="selectedPieceLabel">Seçili Kare: Yok</span>
+            </div>
+        </section>
+
+        <!-- SAĞ PANEL: HAMLE GEÇMİŞİ VE MASA SOHBETİ -->
+        <aside class="right-column">
+            <div class="moves-card">
+                <div class="panel-heading">Hamle Geçmişi</div>
+                <div class="moves-list" id="movesList">
+                    <div class="move-item"><span>Henüz hamle yapılmadı.</span></div>
+                </div>
+            </div>
+
+            <div class="table-chat-card">
+                <div class="panel-heading">Masa Sohbeti</div>
+                <div class="chat-messages" id="tableChatMessages"></div>
+                <form class="chat-input-area" id="tableChatForm">
+                    <input type="text" id="tableChatInput" placeholder="Masaya mesaj yaz..." maxlength="200">
+                    <button type="submit">Gönder</button>
+                </form>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- ADIM ADIM ÇALIŞAN TEMİZ MASA JS MANTIĞI -->
+    <script>
+        (function () {
+            "use strict";
+
+            // 1. KULLANICI VE ODA BİLGİLERİNİ OKU
+            function getCurrentUser() {
+                try {
+                    if (typeof window.getDiscordUsername === "function") {
+                        var u = window.getDiscordUsername();
+                        if (u && String(u).trim()) return String(u).trim();
+                    }
+                } catch (_) {}
+                try {
+                    var v =
+                        localStorage.getItem("discordUsername") ||
+                        sessionStorage.getItem("discordUsername") ||
+                        localStorage.getItem("mka_username") ||
+                        "";
+                    if (v && String(v).trim()) return String(v).trim();
+                } catch (_) {}
+                return "MKA Oyuncu";
+            }
+
+            function getQueryParams() {
+                var params = new URLSearchParams(window.location.search);
+                return {
+                    roomId: params.get("roomId") || localStorage.getItem("activeChessRoomId") || "",
+                    roomName: params.get("ad") || localStorage.getItem("activeChessRoom") || "Satranç Masası",
+                    roomCode: params.get("oda") || "#MKA000",
+                    side: params.get("renk") || "w",
+                    host: params.get("kurucu") || ""
+                };
+            }
+
+            // 2. BAŞLANGIÇ TAHTASI VE SİMGELER
+            var PIECE_ICONS = {
+                wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+                bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+            };
+
+            function createInitialBoard() {
+                return [
+                    ["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"],
+                    ["bP", "bP", "bP", "bP", "bP", "bP", "bP", "bP"],
+                    [null, null, null, null, null, null, null, null],
+                    [null, null, null, null, null, null, null, null],
+                    [null, null, null, null, null, null, null, null],
+                    [null, null, null, null, null, null, null, null],
+                    ["wP", "wP", "wP", "wP", "wP", "wP", "wP", "wP"],
+                    ["wR", "wN", "wB", "wQ", "wK", "wB", "wN", "wR"]
+                ];
+            }
+
+            // 3. MASA DURUMU
+            var currentUser = getCurrentUser();
+            var meta = getQueryParams();
+
+            var state = {
+                board: createInitialBoard(),
+                turn: "w", // "w" veya "b"
+                selected: null, // { r, c }
+                flipped: meta.side === "b",
+                moves: [],
+                chat: []
+            };
+
+            // 4. DOM REFERANSLARI
+            var dom = {
+                roomName: document.getElementById("tableRoomName"),
+                roomCode: document.getElementById("tableRoomCode"),
+                username: document.getElementById("tableUsername"),
+                whiteName: document.getElementById("whitePlayerName"),
+                blackName: document.getElementById("blackPlayerName"),
+                whiteSlot: document.getElementById("whitePlayerSlot"),
+                blackSlot: document.getElementById("blackPlayerSlot"),
+                statusBox: document.getElementById("gameStatusBox"),
+                boardEl: document.getElementById("chessboard"),
+                topSide: document.getElementById("topSideLabel"),
+                bottomSide: document.getElementById("bottomSideLabel"),
+                turnText: document.getElementById("turnIndicatorText"),
+                selectedLabel: document.getElementById("selectedPieceLabel"),
+                movesList: document.getElementById("movesList"),
+                chatMessages: document.getElementById("tableChatMessages"),
+                chatForm: document.getElementById("tableChatForm"),
+                chatInput: document.getElementById("tableChatInput"),
+                resetBtn: document.getElementById("resetBoardBtn"),
+                flipBtn: document.getElementById("flipBoardBtn"),
+                copyCodeBtn: document.getElementById("copyCodeBtn")
+            };
+
+            function toAlgebraic(r, c) {
+                var files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+                var ranks = ["8", "7", "6", "5", "4", "3", "2", "1"];
+                return files[c] + ranks[r];
+            }
+
+            function canSelectPiece(piece) {
+                if (!piece) return false;
+                return piece.charAt(0) === state.turn;
+            }
+
+            function isValidMove(fromR, fromC, toR, toC) {
+                if (fromR === toR && fromC === toC) return false;
+                var piece = state.board[fromR][fromC];
+                if (!piece) return false;
+                var target = state.board[toR][toC];
+                if (target && target.charAt(0) === piece.charAt(0)) return false;
+
+                var color = piece.charAt(0);
+                var type = piece.charAt(1);
+                var dr = toR - fromR;
+                var dc = toC - fromC;
+                var absR = Math.abs(dr);
+                var absC = Math.abs(dc);
+
+                if (type === "P") {
+                    var dir = color === "w" ? -1 : 1;
+                    var startRow = color === "w" ? 6 : 1;
+                    if (dc === 0 && dr === dir && !target) return true;
+                    if (dc === 0 && fromR === startRow && dr === dir * 2 && !target && !state.board[fromR + dir][fromC]) {
+                        return true;
+                    }
+                    if (absC === 1 && dr === dir && target) return true;
+                    return false;
+                }
+
+                if (type === "N") {
+                    return (absR === 2 && absC === 1) || (absR === 1 && absC === 2);
+                }
+
+                if (type === "K") {
+                    return absR <= 1 && absC <= 1;
+                }
+
+                if (type === "R" || type === "B" || type === "Q") {
+                    var straight = (dr === 0 || dc === 0);
+                    var diagonal = (absR === absC);
+                    if (type === "R" && !straight) return false;
+                    if (type === "B" && !diagonal) return false;
+                    if (type === "Q" && !straight && !diagonal) return false;
+
+                    var stepR = dr === 0 ? 0 : dr / absR;
+                    var stepC = dc === 0 ? 0 : dc / absC;
+                    var curR = fromR + stepR;
+                    var curC = fromC + stepC;
+                    while (curR !== toR || curC !== toC) {
+                        if (state.board[curR][curC]) return false;
+                        curR += stepR;
+                        curC += stepC;
+                    }
+                    return true;
+                }
+
+                return false;
+            }
+
+            // 5. HAMLE UYGULAMA
+            function applyMove(fromR, fromC, toR, toC) {
+                var piece = state.board[fromR][fromC];
+                var captured = state.board[toR][toC];
+                state.board[toR][toC] = piece;
+                state.board[fromR][fromC] = null;
+
+                // Piyon terfisi (son sıraya ulaşırsa Vezir)
+                if (piece === "wP" && toR === 0) state.board[toR][toC] = "wQ";
+                if (piece === "bP" && toR === 7) state.board[toR][toC] = "bQ";
+
+                var moveNotation = toAlgebraic(fromR, fromC) + " → " + toAlgebraic(toR, toC);
+                if (captured) moveNotation += " (x)";
+
+                state.moves.unshift({
+                    side: piece.charAt(0) === "w" ? "Beyaz" : "Siyah",
+                    text: moveNotation
+                });
+
+                state.turn = state.turn === "w" ? "b" : "w";
+                state.selected = null;
+                renderAll();
+            }
+
+            // 6. KARE TIKLAMA AKIŞI
+            function handleSquareClick(r, c) {
+                var clickedPiece = state.board[r][c];
+
+                if (state.selected) {
+                    if (state.selected.r === r && state.selected.c === c) {
+                        state.selected = null;
+                        renderBoard();
+                        updateStatusLabels();
+                        return;
+                    }
+
+                    if (isValidMove(state.selected.r, state.selected.c, r, c)) {
+                        applyMove(state.selected.r, state.selected.c, r, c);
+                        return;
+                    }
+                }
+
+                if (canSelectPiece(clickedPiece)) {
+                    state.selected = { r: r, c: c };
+                } else {
+                    state.selected = null;
+                }
+
+                renderBoard();
+                updateStatusLabels();
+            }
+
+            // 7. EKRAN ÇİZİMLERİ
+            function renderBoard() {
+                if (!dom.boardEl) return;
+                dom.boardEl.innerHTML = "";
+
+                var files = ["a", "b", "c", "d", "e", "f", "g", "h"];
+                var ranks = ["8", "7", "6", "5", "4", "3", "2", "1"];
+
+                for (var visualR = 0; visualR < 8; visualR++) {
+                    for (var visualC = 0; visualC < 8; visualC++) {
+                        var r = state.flipped ? 7 - visualR : visualR;
+                        var c = state.flipped ? 7 - visualC : visualC;
+
+                        var sq = document.createElement("div");
+                        var isLight = (r + c) % 2 === 0;
+                        sq.className = "square " + (isLight ? "light" : "dark");
+
+                        var piece = state.board[r][c];
+                        if (piece) {
+                            sq.classList.add(piece.charAt(0) === "w" ? "piece-white" : "piece-black");
+                            sq.textContent = PIECE_ICONS[piece] || "";
+                        }
+
+                        if (state.selected && state.selected.r === r && state.selected.c === c) {
+                            sq.classList.add("selected");
+                        } else if (state.selected && isValidMove(state.selected.r, state.selected.c, r, c)) {
+                            sq.classList.add("valid-target");
+                        }
+
+                        if (visualC === 0) {
+                            var rankSpan = document.createElement("span");
+                            rankSpan.className = "coord-label coord-rank";
+                            rankSpan.textContent = ranks[r];
+                            sq.appendChild(rankSpan);
+                        }
+                        if (visualR === 7) {
+                            var fileSpan = document.createElement("span");
+                            fileSpan.className = "coord-label coord-file";
+                            fileSpan.textContent = files[c];
+                            sq.appendChild(fileSpan);
+                        }
+
+                        (function (rr, cc) {
+                            sq.addEventListener("click", function () {
+                                handleSquareClick(rr, cc);
+                            });
+                        })(r, c);
+
+                        dom.boardEl.appendChild(sq);
+                    }
+                }
+            }
+
+            function renderMoves() {
+                if (!dom.movesList) return;
+                dom.movesList.innerHTML = "";
+                if (!state.moves.length) {
+                    dom.movesList.innerHTML = '<div class="move-item"><span>Henüz hamle yapılmadı.</span></div>';
+                    return;
+                }
+                state.moves.forEach(function (m, idx) {
+                    var row = document.createElement("div");
+                    row.className = "move-item";
+                    row.innerHTML =
+                        "<span>#" + (state.moves.length - idx) + " • " + m.side + "</span>" +
+                        "<strong>" + m.text + "</strong>";
+                    dom.movesList.appendChild(row);
+                });
+            }
+
+            function renderChat() {
+                if (!dom.chatMessages) return;
+                dom.chatMessages.innerHTML = "";
+                if (!state.chat.length) {
+                    dom.chatMessages.innerHTML = '<div class="chat-msg">Masa sohbeti hazır.</div>';
+                    return;
+                }
+                state.chat.forEach(function (msg) {
+                    var div = document.createElement("div");
+                    div.className = "chat-msg";
+                    div.innerHTML = "<strong>" + msg.author + ":</strong> <span>" + msg.text + "</span>";
+                    dom.chatMessages.appendChild(div);
+                });
+                dom.chatMessages.scrollTop = dom.chatMessages.scrollHeight;
+            }
+
+            function updateStatusLabels() {
+                var turnLabel = state.turn === "w" ? "Beyaz" : "Siyah";
+                if (dom.turnText) dom.turnText.textContent = "Sıra: " + turnLabel;
+                if (dom.statusBox) {
+                    dom.statusBox.innerHTML = "Oyun aktif. Hamle sırası: <strong>" + turnLabel + "</strong>";
+                }
+
+                if (dom.whiteSlot) dom.whiteSlot.classList.toggle("active-turn", state.turn === "w");
+                if (dom.blackSlot) dom.blackSlot.classList.toggle("active-turn", state.turn === "b");
+
+                if (dom.topSide) dom.topSide.textContent = state.flipped ? "Üst Taraf: Beyaz" : "Üst Taraf: Siyah";
+                if (dom.bottomSide) dom.bottomSide.textContent = state.flipped ? "Alt Taraf: Siyah" : "Alt Taraf: Beyaz";
+
+                if (dom.selectedLabel) {
+                    dom.selectedLabel.textContent = state.selected
+                        ? "Seçili Kare: " + toAlgebraic(state.selected.r, state.selected.c).toUpperCase()
+                        : "Seçili Kare: Yok";
+                }
+            }
+
+            function renderAll() {
+                renderBoard();
+                renderMoves();
+                renderChat();
+                updateStatusLabels();
+            }
+
+            // 8. OLAY BAĞLANTILARI
+            document.addEventListener("DOMContentLoaded", function () {
+                if (dom.username) dom.username.textContent = currentUser;
+                if (dom.roomName) dom.roomName.textContent = meta.roomName;
+                if (dom.roomCode) dom.roomCode.textContent = meta.roomCode;
+
+                var hostDisplay = meta.host || currentUser;
+                if (meta.side === "b") {
+                    if (dom.blackName) dom.blackName.textContent = hostDisplay;
+                    if (dom.whiteName) dom.whiteName.textContent = "Rakip Bekleniyor...";
+                } else {
+                    if (dom.whiteName) dom.whiteName.textContent = hostDisplay;
+                    if (dom.blackName) dom.blackName.textContent = "Rakip Bekleniyor...";
+                }
+
+                if (dom.resetBtn) {
+                    dom.resetBtn.addEventListener("click", function () {
+                        state.board = createInitialBoard();
+                        state.turn = "w";
+                        state.selected = null;
+                        state.moves = [];
+                        renderAll();
+                    });
+                }
+
+                if (dom.flipBtn) {
+                    dom.flipBtn.addEventListener("click", function () {
+                        state.flipped = !state.flipped;
+                        renderBoard();
+                        updateStatusLabels();
+                    });
+                }
+
+                if (dom.copyCodeBtn) {
+                    dom.copyCodeBtn.addEventListener("click", function () {
+                        var codeText = dom.roomCode ? dom.roomCode.textContent : "";
+                        if (navigator.clipboard && codeText) {
+                            navigator.clipboard.writeText(codeText).catch(function () {});
+                        }
+                        if (dom.statusBox) {
+                            dom.statusBox.innerHTML = "Oda kodu kopyalandı: <strong>" + codeText + "</strong>";
+                        }
+                    });
+                }
+
+                if (dom.chatForm) {
+                    dom.chatForm.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        if (!dom.chatInput) return;
+                        var text = dom.chatInput.value.trim();
+                        if (!text) return;
+                        state.chat.push({ author: currentUser, text: text });
+                        dom.chatInput.value = "";
+                        renderChat();
+                    });
+                }
+
+                renderAll();
+            });
+        })();
+    </script>
+</body>
+</html>
