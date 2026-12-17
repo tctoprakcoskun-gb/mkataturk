@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adam Asmaca | Atatürk Discord Sunucusu</title>
+    <link rel="icon" type="image/png" href="atam.png">
+    <link rel="stylesheet" href="adam-asmaca.css">
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="oyunlar.html" class="btn-back">← Oyunlar</a>
+            <h1 class="page-title">ADAM ASMACA</h1>
+        </div>
+        <div class="top-right">
+            <div class="user-profile">
+                <span class="status-dot"></span>
+                <span id="playerUsername">MKA Oyuncu</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="game-wrapper">
+
+        <!-- SOL PANEL: DARAĞACI VE İSTATİSTİKLER -->
+        <aside class="panel">
+            <div class="panel-title">Durum</div>
+
+            <div class="hangman-box">
+                <svg class="hangman-svg" viewBox="0 0 200 220" aria-label="Adam Asmaca Çizimi">
+                    <!-- Darağacı -->
+                    <line x1="20" y1="200" x2="110" y2="200" class="gallows-line" />
+                    <line x1="65" y1="200" x2="65" y2="20" class="gallows-line" />
+                    <line x1="65" y1="20" x2="140" y2="20" class="gallows-line" />
+                    <line x1="140" y1="20" x2="140" y2="45" class="gallows-line" />
+
+                    <!-- 6 Hata Adımı -->
+                    <circle cx="140" cy="65" r="20" class="body-part" id="part-0" />
+                    <line x1="140" y1="85" x2="140" y2="140" class="body-part" id="part-1" />
+                    <line x1="140" y1="100" x2="115" y2="125" class="body-part" id="part-2" />
+                    <line x1="140" y1="100" x2="165" y2="125" class="body-part" id="part-3" />
+                    <line x1="140" y1="140" x2="118" y2="175" class="body-part" id="part-4" />
+                    <line x1="140" y1="140" x2="162" y2="175" class="body-part" id="part-5" />
+                </svg>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-label">Kalan Hak</span>
+                    <span class="stat-value" id="livesCount">6</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Galibiyet</span>
+                    <span class="stat-value" id="winsCount">0</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn-primary" id="newGameBtn">Yeni Kelime</button>
+            <button type="button" class="btn-secondary" id="hintBtn">İpucu Göster (-1 Hak)</button>
+        </aside>
+
+        <!-- SAĞ PANEL: KELİME VE TÜRKÇE KLAVYE -->
+        <section class="panel">
+            <div class="top-meta-bar">
+                <div class="panel-title" style="border-bottom:none; padding-bottom:0;">Kelimeyi Bul</div>
+                <span class="category-badge" id="categoryBadge">Kategori: Genel</span>
+            </div>
+
+            <div class="status-banner" id="statusBanner">
+                Bir harf seçerek oyuna başla. (Klavyeden de yazabilirsin)
+            </div>
+
+            <div class="word-display" id="wordDisplay"></div>
+
+            <div class="wrong-letters-box">
+                Yanlış harfler: <strong id="wrongLettersText">-</strong>
+            </div>
+
+            <div class="keyboard-grid" id="keyboardGrid"></div>
+        </section>
+
+    </main>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var ALPHABET = [
+                "A", "B", "C", "Ç", "D", "E", "F", "G", "Ğ", "H", "I", "İ",
+                "J", "K", "L", "M", "N", "O", "Ö", "P", "R", "S", "Ş", "T",
+                "U", "Ü", "V", "Y", "Z"
+            ];
+
+            var WORDS = [
+                { word: "ATATURK", category: "Tarih" },
+                { word: "CUMHURIYET", category: "Tarih" },
+                { word: "ANITKABIR", category: "Tarih" },
+                { word: "ISTANBUL", category: "Şehir" },
+                { word: "ANKARA", category: "Şehir" },
+                { word: "IZMIR", category: "Şehir" },
+                { word: "SATRANC", category: "Oyun" },
+                { word: "KLAVYE", category: "Teknoloji" },
+                { word: "TARAYICI", category: "Teknoloji" },
+                { word: "YAZILIM", category: "Teknoloji" },
+                { word: "KARTAL", category: "Doğa" },
+                { word: "OKYANUS", category: "Doğa" }
+            ];
+
+            var MAX_LIVES = 6;
+            var currentWord = "";
+            var currentCategory = "";
+            var guessedLetters = [];
+            var wrongLetters = [];
+            var lives = MAX_LIVES;
+            var wins = 0;
+            var gameOver = false;
+            var hintUsed = false;
+
+            var el = {
+                username: document.getElementById("playerUsername"),
+                category: document.getElementById("categoryBadge"),
+                status: document.getElementById("statusBanner"),
+                wordDisplay: document.getElementById("wordDisplay"),
+                wrongText: document.getElementById("wrongLettersText"),
+                lives: document.getElementById("livesCount"),
+                wins: document.getElementById("winsCount"),
+                keyboard: document.getElementById("keyboardGrid"),
+                newGameBtn: document.getElementById("newGameBtn"),
+                hintBtn: document.getElementById("hintBtn")
+            };
+
+            function loadUsername() {
+                try {
+                    if (typeof window.getDiscordUsername === "function") {
+                        var u = window.getDiscordUsername();
+                        if (u && String(u).trim()) return String(u).trim();
+                    }
+                } catch (_) {}
+                try {
+                    var v =
+                        localStorage.getItem("discordUsername") ||
+                        sessionStorage.getItem("discordUsername") ||
+                        localStorage.getItem("mka_username") ||
+                        "";
+                    if (v && String(v).trim()) return String(v).trim();
+                } catch (_) {}
+                return "MKA Oyuncu";
+            }
+
+            function normalizeTurkish(ch) {
+                return String(ch || "").toLocaleUpperCase("tr-TR");
+            }
+
+            function pickRandomWord() {
+                var item = WORDS[Math.floor(Math.random() * WORDS.length)];
+                currentWord = normalizeTurkish(item.word);
+                currentCategory = item.category;
+                guessedLetters = [];
+                wrongLetters = [];
+                lives = MAX_LIVES;
+                gameOver = false;
+                hintUsed = false;
+
+                if (el.status) {
+                    el.status.className = "status-banner";
+                    el.status.textContent = "Bir harf seçerek oyuna başla.";
+                }
+                renderAll();
+            }
+
+            function renderHangman() {
+                var wrongCount = MAX_LIVES - lives;
+                for (var i = 0; i < MAX_LIVES; i++) {
+                    var part = document.getElementById("part-" + i);
+                    if (part) {
+                        part.classList.toggle("visible", i < wrongCount);
+                    }
+                }
+            }
+
+            function renderWord() {
+                if (!el.wordDisplay) return;
+                el.wordDisplay.innerHTML = "";
+
+                for (var i = 0; i < currentWord.length; i++) {
+                    var ch = currentWord.charAt(i);
+                    var isGuessed = guessedLetters.indexOf(ch) !== -1;
+                    var slot = document.createElement("div");
+                    slot.className = "letter-slot";
+
+                    if (isGuessed) {
+                        slot.classList.add("revealed");
+                        slot.textContent = ch;
+                    } else if (gameOver && lives <= 0) {
+                        slot.classList.add("missed-reveal");
+                        slot.textContent = ch;
+                    } else {
+                        slot.textContent = "";
+                    }
+
+                    el.wordDisplay.appendChild(slot);
+                }
+            }
+
+            function renderKeyboard() {
+                if (!el.keyboard) return;
+                el.keyboard.innerHTML = "";
+
+                ALPHABET.forEach(function (letter) {
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "key-btn";
+                    btn.textContent = letter;
+
+                    var isGuessed = guessedLetters.indexOf(letter) !== -1;
+                    var isWrong = wrongLetters.indexOf(letter) !== -1;
+
+                    if (isGuessed) {
+                        btn.classList.add("correct");
+                        btn.disabled = true;
+                    } else if (isWrong) {
+                        btn.classList.add("wrong");
+                        btn.disabled = true;
+                    } else if (gameOver) {
+                        btn.disabled = true;
+                    }
+
+                    btn.addEventListener("click", function () {
+                        handleGuess(letter);
+                    });
+
+                    el.keyboard.appendChild(btn);
+                });
+            }
+
+            function isWordSolved() {
+                for (var i = 0; i < currentWord.length; i++) {
+                    if (guessedLetters.indexOf(currentWord.charAt(i)) === -1) {
+                        return false;
+                    }
+                }
+                return currentWord.length > 0;
+            }
+
+            function handleGuess(rawLetter) {
+                if (gameOver) return;
+                var letter = normalizeTurkish(rawLetter);
+                if (ALPHABET.indexOf(letter) === -1) return;
+                if (guessedLetters.indexOf(letter) !== -1 || wrongLetters.indexOf(letter) !== -1) return;
+
+                if (currentWord.indexOf(letter) !== -1) {
+                    guessedLetters.push(letter);
+                    if (isWordSolved()) {
+                        gameOver = true;
+                        wins += 1;
+                        if (el.status) {
+                            el.status.className = "status-banner win";
+                            el.status.textContent = "Tebrikler! Kelimeyi bildin: " + currentWord;
+                        }
+                    } else if (el.status) {
+                        el.status.className = "status-banner";
+                        el.status.textContent = '"' + letter + '" harfi kelimede var!';
+                    }
+                } else {
+                    wrongLetters.push(letter);
+                    lives = Math.max(0, lives - 1);
+                    if (lives <= 0) {
+                        gameOver = true;
+                        if (el.status) {
+                            el.status.className = "status-banner lose";
+                            el.status.textContent = "Hakkın bitti! Doğru kelime: " + currentWord;
+                        }
+                    } else if (el.status) {
+                        el.status.className = "status-banner";
+                        el.status.textContent = '"' + letter + '" harfi yok. Kalan hak: ' + lives;
+                    }
+                }
+
+                renderAll();
+            }
+
+            function useHint() {
+                if (gameOver || hintUsed || lives <= 1) return;
+                var hidden = [];
+                for (var i = 0; i < currentWord.length; i++) {
+                    var ch = currentWord.charAt(i);
+                    if (guessedLetters.indexOf(ch) === -1 && hidden.indexOf(ch) === -1) {
+                        hidden.push(ch);
+                    }
+                }
+                if (!hidden.length) return;
+
+                hintUsed = true;
+                lives = Math.max(1, lives - 1);
+                var revealCh = hidden[Math.floor(Math.random() * hidden.length)];
+                guessedLetters.push(revealCh);
+
+                if (el.status) {
+                    el.status.className = "status-banner";
+                    el.status.textContent = 'İpucu açıldı: "' + revealCh + '" (1 hak eksildi)';
+                }
+
+                if (isWordSolved()) {
+                    gameOver = true;
+                    wins += 1;
+                    if (el.status) {
+                        el.status.className = "status-banner win";
+                        el.status.textContent = "Tebrikler! Kelimeyi bildin: " + currentWord;
+                    }
+                }
+
+                renderAll();
+            }
+
+            function renderAll() {
+                if (el.category) el.category.textContent = "Kategori: " + currentCategory;
+                if (el.lives) el.lives.textContent = String(lives);
+                if (el.wins) el.wins.textContent = String(wins);
+                if (el.wrongText) {
+                    el.wrongText.textContent = wrongLetters.length ? wrongLetters.join(", ") : "-";
+                }
+                if (el.hintBtn) {
+                    el.hintBtn.disabled = gameOver || hintUsed || lives <= 1;
+                }
+                renderHangman();
+                renderWord();
+                renderKeyboard();
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                if (el.username) el.username.textContent = loadUsername();
+                if (el.newGameBtn) el.newGameBtn.addEventListener("click", pickRandomWord);
+                if (el.hintBtn) el.hintBtn.addEventListener("click", useHint);
+
+                document.addEventListener("keydown", function (e) {
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                    if (e.key && e.key.length === 1) {
+                        handleGuess(e.key);
+                    }
+                });
+
+                pickRandomWord();
+            });
+        })();
+    </script>
+</body>
+</html>
