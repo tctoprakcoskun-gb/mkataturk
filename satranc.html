@@ -159,7 +159,7 @@
             }).then(() => {
                 localStorage.setItem("activeChessRoom", roomName);
                 localStorage.setItem("activeChessRoomId", roomId);
-                window.location.href = `santranc-oyun.html?roomId=${roomId}`;
+                window.location.href = `satranc-oyun.html?roomId=${roomId}`;
             }).catch((err) => {
                 alert("Oda kurulurken hata oluştu: " + err.message);
                 createRoomBtn.disabled = false;
