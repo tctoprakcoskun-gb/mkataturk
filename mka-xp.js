@@ -1,5 +1,5 @@
 /* =========================================================
-   MKA ORTAK XP VE SEVIYE SISTEMI — mka-xp.js
+   MKA ORTAK XP, OTOMATİK KAZANMA YAKALAYICI VE SEVIYE SISTEMI
    - Okey: +10 XP
    - Amiral Battı: +5 XP
    - Satranç: +15 XP
@@ -12,6 +12,7 @@
 
     var XP_PER_LEVEL = 100;
     var matchAwardedLock = false;
+    var modDbCache = null;
 
     var GAME_XP_REWARDS = {
         okey: 10,
@@ -30,19 +31,6 @@
     function getLevelFromXp(xp) {
         var safeXp = Math.max(0, Number(xp) || 0);
         return Math.floor(safeXp / XP_PER_LEVEL) + 1;
-    }
-
-    function getLevelProgress(xp) {
-        var safeXp = Math.max(0, Number(xp) || 0);
-        var level = Math.floor(safeXp / XP_PER_LEVEL) + 1;
-        var inLevelXp = safeXp % XP_PER_LEVEL;
-        return {
-            level: level,
-            xp: safeXp,
-            inLevelXp: inLevelXp,
-            neededForNext: XP_PER_LEVEL - inLevelXp,
-            percent: Math.min(100, Math.round((inLevelXp / XP_PER_LEVEL) * 100))
-        };
     }
 
     function buildUserKey(username, discordId) {
@@ -106,62 +94,90 @@
         };
     }
 
-    function waitForDb(maxWaitMs) {
-        var limit = typeof maxWaitMs === "number" ? maxWaitMs : 5000;
-        return new Promise(function (resolve) {
-            if (window.db && typeof window.db.ref === "function") {
-                resolve(window.db);
-                return;
-            }
-            var start = Date.now();
-            var timer = setInterval(function () {
-                if (window.db && typeof window.db.ref === "function") {
-                    clearInterval(timer);
-                    resolve(window.db);
-                } else if (Date.now() - start >= limit) {
-                    clearInterval(timer);
-                    resolve(null);
-                }
-            }, 120);
+    function loadModularDb() {
+        if (modDbCache) return Promise.resolve(modDbCache);
+        return Promise.all([
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
+        ]).then(function (mods) {
+            var appMod = mods[0];
+            var dbMod = mods[1];
+            var apps = appMod.getApps ? appMod.getApps() : [];
+            if (!apps || !apps.length) return null;
+            var dbInstance = dbMod.getDatabase(apps[0]);
+            modDbCache = {
+                db: dbInstance,
+                ref: function (path) { return dbMod.ref(dbInstance, path); },
+                get: dbMod.get,
+                set: dbMod.set,
+                update: dbMod.update,
+                onValue: dbMod.onValue
+            };
+            return modDbCache;
+        }).catch(function () {
+            return null;
         });
     }
 
-    function ensureUserProfileInFirebase(userObj) {
-        var ident = getCurrentUserIdentity();
-        var username = (userObj && userObj.username) ? String(userObj.username).trim() : ident.username;
-        var discordId = (userObj && userObj.id) ? String(userObj.id).trim() : ident.id;
-        if (!username) return Promise.resolve(false);
+    function getDbAdapter(maxWaitMs) {
+        var limit = typeof maxWaitMs === "number" ? maxWaitMs : 4500;
+        var start = Date.now();
 
-        var key = buildUserKey(username, discordId);
-        if (!key) return Promise.resolve(false);
-
-        return waitForDb(4500).then(function (db) {
-            if (!db) return false;
-            return db.ref("leaderboard/" + key).transaction(function (curr) {
-                var now = Date.now();
-                if (!curr || typeof curr !== "object") {
+        function checkNow() {
+            if (window.db && typeof window.db.ref === "function") {
+                var testRef = window.db.ref("_probe");
+                if (testRef && typeof testRef.transaction === "function") {
                     return {
-                        username: username,
-                        discordId: discordId || "",
-                        xp: 0,
-                        level: 1,
-                        wins: 0,
-                        joinedAt: now,
-                        lastSeen: now
+                        mode: "compat",
+                        read: function (path) {
+                            return window.db.ref(path).once("value").then(function (s) { return s.val(); });
+                        },
+                        write: function (path, val) {
+                            return window.db.ref(path).set(val);
+                        },
+                        watch: function (path, cb) {
+                            return window.db.ref(path).on("value", function (s) { cb(s.val()); });
+                        }
                     };
                 }
-                curr.username = username;
-                if (discordId) curr.discordId = discordId;
-                curr.xp = Math.max(0, Number(curr.xp) || 0);
-                curr.level = getLevelFromXp(curr.xp);
-                curr.wins = Math.max(0, Number(curr.wins) || 0);
-                if (!curr.joinedAt) curr.joinedAt = now;
-                curr.lastSeen = now;
-                return curr;
-            }).then(function () {
-                return true;
-            }).catch(function () {
-                return false;
+            }
+            return null;
+        }
+
+        var immediate = checkNow();
+        if (immediate) return Promise.resolve(immediate);
+
+        return loadModularDb().then(function (m) {
+            if (m && m.db) {
+                return {
+                    mode: "modular",
+                    read: function (path) {
+                        return m.get(m.ref(path)).then(function (snap) {
+                            return snap && snap.exists() ? snap.val() : null;
+                        });
+                    },
+                    write: function (path, val) {
+                        return m.set(m.ref(path), val);
+                    },
+                    watch: function (path, cb) {
+                        return m.onValue(m.ref(path), function (snap) {
+                            cb(snap && snap.exists() ? snap.val() : null);
+                        });
+                    }
+                };
+            }
+
+            return new Promise(function (resolve) {
+                var timer = setInterval(function () {
+                    var found = checkNow();
+                    if (found) {
+                        clearInterval(timer);
+                        resolve(found);
+                    } else if (Date.now() - start >= limit) {
+                        clearInterval(timer);
+                        resolve(null);
+                    }
+                }, 150);
             });
         });
     }
@@ -200,6 +216,46 @@
         } catch (_) {}
     }
 
+    function ensureUserProfileInFirebase(userObj) {
+        var ident = getCurrentUserIdentity();
+        var username = (userObj && userObj.username) ? String(userObj.username).trim() : ident.username;
+        var discordId = (userObj && userObj.id) ? String(userObj.id).trim() : ident.id;
+        if (!username) return Promise.resolve(false);
+
+        var key = buildUserKey(username, discordId);
+        if (!key) return Promise.resolve(false);
+
+        return getDbAdapter(4500).then(function (adapter) {
+            if (!adapter) return false;
+            var path = "leaderboard/" + key;
+            return adapter.read(path).then(function (curr) {
+                var now = Date.now();
+                var nextVal = (!curr || typeof curr !== "object")
+                    ? {
+                        username: username,
+                        discordId: discordId || "",
+                        xp: 0,
+                        level: 1,
+                        wins: 0,
+                        joinedAt: now,
+                        lastSeen: now
+                    }
+                    : {
+                        username: username,
+                        discordId: discordId || curr.discordId || "",
+                        xp: Math.max(0, Number(curr.xp) || 0),
+                        level: getLevelFromXp(Math.max(0, Number(curr.xp) || 0)),
+                        wins: Math.max(0, Number(curr.wins) || 0),
+                        joinedAt: curr.joinedAt || now,
+                        lastSeen: now
+                    };
+                return adapter.write(path, nextVal).then(function () { return true; });
+            }).catch(function () {
+                return false;
+            });
+        });
+    }
+
     function resetMatchAwardLock() {
         matchAwardedLock = false;
     }
@@ -234,52 +290,44 @@
             matchAwardedLock = true;
         }
 
-        return waitForDb(5000).then(function (db) {
-            if (!db) {
+        return getDbAdapter(5000).then(function (adapter) {
+            if (!adapter) {
                 return { ok: false, addedXp: amount, reason: "no_db" };
             }
 
-            var ref = db.ref("leaderboard/" + key);
-            return ref.transaction(function (curr) {
+            var path = "leaderboard/" + key;
+            return adapter.read(path).then(function (curr) {
                 var now = Date.now();
-                if (!curr || typeof curr !== "object") {
-                    curr = {
-                        username: targetName,
-                        discordId: targetId || "",
-                        xp: 0,
-                        level: 1,
-                        wins: 0,
-                        joinedAt: now,
-                        lastSeen: now
-                    };
-                }
-                curr.username = targetName;
-                if (targetId) curr.discordId = targetId;
-                curr.xp = Math.max(0, Number(curr.xp) || 0) + amount;
-                curr.level = getLevelFromXp(curr.xp);
-                curr.wins = Math.max(0, Number(curr.wins) || 0) + 1;
-                if (!curr.joinedAt) curr.joinedAt = now;
-                curr.lastSeen = now;
-                return curr;
-            }).then(function (res) {
-                var val = res && res.snapshot ? res.snapshot.val() : null;
-                var totalXp = val ? (Number(val.xp) || 0) : amount;
-                var newLevel = val ? (Number(val.level) || getLevelFromXp(totalXp)) : getLevelFromXp(totalXp);
-                var gameTitle = GAME_LABELS[gameKey] || "Oyun";
+                var prevXp = curr && typeof curr === "object" ? Math.max(0, Number(curr.xp) || 0) : 0;
+                var prevWins = curr && typeof curr === "object" ? Math.max(0, Number(curr.wins) || 0) : 0;
+                var totalXp = prevXp + amount;
+                var newLevel = getLevelFromXp(totalXp);
 
-                if (!targetUserObj || targetName.toLocaleLowerCase("tr-TR") === ident.username.toLocaleLowerCase("tr-TR")) {
-                    showToastNotification(
-                        gameTitle + " galibiyeti: +" + amount + " XP (Toplam: " + totalXp + " XP • Sv. " + newLevel + ")",
-                        true
-                    );
-                }
-
-                return {
-                    ok: !!(res && res.committed),
-                    addedXp: amount,
-                    totalXp: totalXp,
-                    level: newLevel
+                var nextVal = {
+                    username: targetName,
+                    discordId: targetId || (curr && curr.discordId) || "",
+                    xp: totalXp,
+                    level: newLevel,
+                    wins: prevWins + 1,
+                    joinedAt: (curr && curr.joinedAt) || now,
+                    lastSeen: now
                 };
+
+                return adapter.write(path, nextVal).then(function () {
+                    var gameTitle = GAME_LABELS[gameKey] || "Oyun";
+                    if (!targetUserObj || targetName.toLocaleLowerCase("tr-TR") === ident.username.toLocaleLowerCase("tr-TR")) {
+                        showToastNotification(
+                            gameTitle + " galibiyeti: +" + amount + " XP (Toplam: " + totalXp + " XP • Sv. " + newLevel + ")",
+                            true
+                        );
+                    }
+                    return {
+                        ok: true,
+                        addedXp: amount,
+                        totalXp: totalXp,
+                        level: newLevel
+                    };
+                });
             }).catch(function () {
                 return { ok: false, addedXp: amount, reason: "error" };
             });
@@ -341,10 +389,9 @@
     }
 
     function watchAllUsersToLeaderboard() {
-        waitForDb(4500).then(function (db) {
-            if (!db) return;
-            db.ref("users").on("value", function (snap) {
-                var usersObj = snap.val();
+        getDbAdapter(4500).then(function (adapter) {
+            if (!adapter || typeof adapter.watch !== "function") return;
+            adapter.watch("users", function (usersObj) {
                 if (!usersObj || typeof usersObj !== "object") return;
                 Object.keys(usersObj).forEach(function (uid) {
                     var u = usersObj[uid];
@@ -364,7 +411,6 @@
         rewards: GAME_XP_REWARDS,
         labels: GAME_LABELS,
         getLevelFromXp: getLevelFromXp,
-        getLevelProgress: getLevelProgress,
         getCurrentUserIdentity: getCurrentUserIdentity,
         ensureUserProfileInFirebase: ensureUserProfileInFirebase,
         awardGameXp: awardGameXp,
