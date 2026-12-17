@@ -8,6 +8,7 @@
 </head>
 <body>
 
+    <!-- ÜST BAR -->
     <header class="top-bar">
         <div class="top-left">
             <a href="oyunlar.html" class="btn-back">← Oyunlar</a>
@@ -19,8 +20,13 @@
         </div>
     </header>
 
+    <!-- ANA LOBİ KONTEYNERİ -->
     <main class="lobby-container">
+
+        <!-- SOL PANEL: ODA KURMA VE AKTİF ODALAR -->
         <section class="rooms-section">
+
+            <!-- YENİ ODA KURMA KUTUSU -->
             <div class="create-room-card">
                 <h2>Yeni Okey Masası Kur</h2>
                 <p class="sub-text">Oda adını yaz ve masayı aç; oda kodunu dilediğin arkadaşlarınla paylaş.</p>
@@ -32,6 +38,7 @@
                 <p id="roomErrorMsg" style="color:#ff5252; font-size:13px; margin-top:8px; display:none;"></p>
             </div>
 
+            <!-- MEVCUT OKEY ODALARI (CANLI LİSTE) -->
             <div class="active-rooms-card">
                 <div class="card-header">
                     <h2>Mevcut Okey Odaları</h2>
@@ -41,8 +48,10 @@
                     <p style="color:#b87a7a; font-size:13px; padding:10px;">Odalar yükleniyor...</p>
                 </div>
             </div>
+
         </section>
 
+        <!-- SAĞ PANEL: CANLI LOBİ SOHBETİ -->
         <aside class="lobby-chat-panel">
             <div class="chat-header">
                 <h3>Lobi Sohbeti</h3>
@@ -54,6 +63,7 @@
                 <button id="chatSendBtn">Gönder</button>
             </div>
         </aside>
+
     </main>
 
     <!-- ODA KODU GİRİŞ MODALI -->
@@ -71,6 +81,8 @@
         </div>
     </div>
 
+    <!-- FIREBASE SDK VE AYAR DOSYASI -->
+    <script type="module" src="firebase-config.js"></script>
     <script type="module">
         import "./firebase-config.js";
 
@@ -223,17 +235,21 @@
             }
 
             Object.values(rooms).forEach((room) => {
+                if (!room || !room.name || !room.host) return;
+
                 const seats = room.seats || {};
-                const filledCount = [seats.seat1, seats.seat2, seats.seat3, seats.seat4].filter((s) => s && s.trim() && s.trim().toLowerCase() !== "boş koltuk").length;
+                const filledCount = [seats.seat1, seats.seat2, seats.seat3, seats.seat4]
+                    .filter((s) => s && String(s).trim() && String(s).trim().toLowerCase() !== "boş koltuk")
+                    .length;
                 const isHost = currentUser && room.host === currentUser;
 
                 const card = document.createElement("div");
                 card.className = "room-card";
                 card.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#2b0b0b; border:1px solid #6e1414; padding:12px 15px; border-radius:10px; margin-bottom:10px; gap:10px;";
 
-                const safeName = (room.name || "").replace(/'/g, "\\'");
-                const safeCode = (room.code || "").replace(/'/g, "\\'");
-                const safeHost = (room.host || "").replace(/'/g, "\\'");
+                const safeName = String(room.name).replace(/'/g, "\'");
+                const safeCode = String(room.code || "").replace(/'/g, "\'");
+                const safeHost = String(room.host).replace(/'/g, "\'");
 
                 const deleteBtnHtml = isHost
                     ? `<button onclick="deleteLiveRoom('${room.id}', '${safeHost}', '${safeName}')"
@@ -294,6 +310,7 @@
             if (!msgs) return;
 
             Object.values(msgs).forEach((m) => {
+                if (!m || !m.sender || !m.text) return;
                 const div = document.createElement("div");
                 div.style.cssText = "background:#1a0606; padding:7px 10px; border-radius:6px; margin-bottom:6px; font-size:12px; border:1px solid #3d1212;";
                 div.innerHTML = `<strong style="color:#ff6b6b;">${m.sender}:</strong> <span style="color:#fff;">${m.text}</span>`;
