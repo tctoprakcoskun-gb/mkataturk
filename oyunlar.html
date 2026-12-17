@@ -55,7 +55,7 @@
         <div class="container">
             <div class="badge"><i class="fa-solid fa-gamepad"></i> MKA OYUN ARENASI</div>
             <h1>Oyunlar ve Eğlence</h1>
-            <p class="page-subtitle">Topluluk üyelerimize özel 4 Kişilik Okey masası, 2 Kişilik Amiral Battı ve Satranç.</p>
+            <p class="page-subtitle">Topluluk üyelerimize özel 4 Kişilik Okey masası, 2 Kişilik Amiral Battı, Satranç ve Adam Asmaca.</p>
         </div>
     </section>
 
@@ -103,6 +103,21 @@
                     <h3>Satranç</h3>
                     <span class="game-player-badge">2 Kişilik Strateji</span>
                     <span class="game-play-cta">Masaya Gir</span>
+                </a>
+
+                <a href="adam-asmaca.html" id="enterHangmanGameBtn" class="game-square-card">
+                    <div class="game-square-icon">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 20h14"></path>
+                            <path d="M9 20V4h8v3"></path>
+                            <circle cx="17" cy="10" r="2.2"></circle>
+                            <path d="M17 12.2v4.3"></path>
+                            <path d="M15 14h4"></path>
+                        </svg>
+                    </div>
+                    <h3>Adam Asmaca</h3>
+                    <span class="game-player-badge">Hızlı Kelime Oyunu</span>
+                    <span class="game-play-cta">Hemen Başla</span>
                 </a>
             </div>
         </div>
@@ -207,6 +222,7 @@
             requireAuthOnClick("enterOkeyLobbyBtn");
             requireAuthOnClick("enterBattleshipLobbyBtn");
             requireAuthOnClick("enterChessLobbyBtn");
+            requireAuthOnClick("enterHangmanGameBtn");
 
             const fragment = new URLSearchParams(window.location.hash.slice(1));
             const accessToken = fragment.get("access_token");
