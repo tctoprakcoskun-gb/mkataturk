@@ -1,0 +1,474 @@
+/* =========================================================
+   MKA SATRANÇ MASA SİSTEMİ — santranc-oyun.css
+   ========================================================= */
+
+:root {
+    --bg-dark: #140505;
+    --panel-bg: #220909;
+    --card-bg: #2b0b0b;
+    --border-red: #6e1414;
+    --accent-red: #c91e1e;
+    --accent-red-hover: #e02424;
+    --text-light: #ffdede;
+    --text-muted: #b87a7a;
+    --board-light: #f0d9b5;
+    --board-dark: #b58863;
+    --board-select: rgba(201, 30, 30, 0.55);
+    --board-move: rgba(46, 204, 113, 0.45);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ÜST BAR */
+.top-bar {
+    height: 60px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-red);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    gap: 12px;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.btn-back {
+    background: #3a1010;
+    color: #fff;
+    border: 1px solid var(--border-red);
+    padding: 7px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.btn-back:hover {
+    background: var(--accent-red);
+}
+
+.room-info-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.table-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.room-code-badge {
+    background: #330d0d;
+    border: 1px solid var(--border-red);
+    color: var(--text-light);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #330d0d;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-red);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: #2ecc71;
+    border-radius: 50%;
+}
+
+/* ANA MASA DÜZENİ */
+.game-container {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px minmax(320px, 1fr) 320px;
+    gap: 20px;
+    padding: 20px 24px;
+    max-width: 1500px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+}
+
+/* SOL PANEL: OYUNCULAR VE KONTROLLER */
+.side-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-red);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.panel-heading {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-light);
+    padding-bottom: 8px;
+    border-bottom: 1px solid #3d1212;
+}
+
+.player-slot {
+    background: var(--card-bg);
+    border: 1px solid var(--border-red);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.player-slot.active-turn {
+    border-color: #2ecc71;
+    box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.35);
+}
+
+.player-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.player-role {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.player-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.turn-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+    background: #3a1010;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.player-slot.active-turn .turn-pill {
+    background: rgba(46, 204, 113, 0.16);
+    color: #2ecc71;
+    border: 1px solid #2ecc71;
+}
+
+.status-box {
+    background: #170606;
+    border: 1px solid var(--border-red);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-light);
+}
+
+.controls-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-primary:hover {
+    background: var(--accent-red-hover);
+}
+
+.btn-secondary {
+    background: #3a1010;
+    color: var(--text-light);
+    border: 1px solid var(--border-red);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-secondary:hover {
+    background: #531515;
+}
+
+/* ORTA PANEL: SATRANÇ MASASI */
+.board-section {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-red);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.board-top-bar,
+.board-bottom-bar {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.chessboard-wrapper {
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: 1 / 1;
+    border: 3px solid var(--border-red);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #170606;
+}
+
+.chessboard {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+}
+
+.square {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(24px, 4.2vw, 42px);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.12s ease;
+}
+
+.square.light {
+    background-color: var(--board-light);
+    color: #1c1410;
+}
+
+.square.dark {
+    background-color: var(--board-dark);
+    color: #1c1410;
+}
+
+.square.piece-white {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.square.piece-black {
+    color: #140808;
+}
+
+.square.selected {
+    background-color: var(--board-select) !important;
+}
+
+.square.valid-target::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(201, 30, 30, 0.65);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.coord-label {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.72;
+    pointer-events: none;
+}
+
+.coord-rank {
+    top: 3px;
+    left: 4px;
+}
+
+.coord-file {
+    bottom: 2px;
+    right: 4px;
+}
+
+/* SAĞ PANEL: HAMLE GEÇMİŞİ VE MASA SOHBETİ */
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: 100%;
+}
+
+.moves-card,
+.table-chat-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-red);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.moves-card {
+    max-height: 240px;
+}
+
+.moves-list {
+    margin-top: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.move-item {
+    background: var(--card-bg);
+    border: 1px solid #3d1212;
+    border-radius: 7px;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-light);
+}
+
+.table-chat-card {
+    flex: 1;
+    min-height: 280px;
+}
+
+.chat-messages {
+    flex: 1;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+}
+
+.chat-msg {
+    background: var(--card-bg);
+    border: 1px solid #481111;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+}
+
+.chat-msg strong {
+    color: #ff6b6b;
+}
+
+.chat-input-area {
+    display: flex;
+    gap: 8px;
+}
+
+.chat-input-area input {
+    flex: 1;
+    background: #170606;
+    border: 1px solid var(--border-red);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+}
+
+.chat-input-area input:focus {
+    border-color: var(--accent-red);
+}
+
+.chat-input-area button {
+    background: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.chat-input-area button:hover {
+    background: var(--accent-red-hover);
+}
+
+@media (max-width: 1120px) {
+    .game-container {
+        grid-template-columns: 1fr;
+    }
+
+    .board-top-bar,
+    .board-bottom-bar,
+    .chessboard-wrapper {
+        max-width: 460px;
+    }
+}
