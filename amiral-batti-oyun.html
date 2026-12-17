@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amiral Battı Savaş Masası | 1881 - 193∞ MKA</title>
+    <link rel="stylesheet" href="amiral-batti-oyun.css">
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="amiral-batti.html" class="btn-back">← Lobiye Dön</a>
+            <span class="room-title" id="displayRoomName">Masa Yükleniyor...</span>
+            <span class="room-code-badge" id="displayRoomCode" style="display:none;"></span>
+        </div>
+        <div class="user-profile">
+            <span class="status-dot"></span>
+            <span id="myDiscordName">Yükleniyor...</span>
+        </div>
+    </header>
+
+    <main class="main-layout">
+
+        <section class="arena-panel">
+
+            <div class="status-banner">
+                <div class="status-main" id="gameStatusText">Filo yerleştiriliyor...</div>
+                <div class="players-bar">
+                    <span>Kurucu (P1): <b id="p1Name">-</b></span>
+                    <span>•</span>
+                    <span>Rakip (P2): <b id="p2Name">Bekleniyor...</b></span>
+                </div>
+            </div>
+
+            <!-- GEMİ YERLEŞTİRME PANELİ -->
+            <div class="shipyard-box" id="shipyardBox">
+                <div class="shipyard-top">
+                    <strong class="shipyard-heading">1. Adım: Filo Yerleştirme (Yön: <span id="orientationLabel">Yatay (→)</span>)</strong>
+                    <span id="shipHintText" class="ship-hint">Bir gemi seç ve kendi haritanda başlangıç karesine tıkla.</span>
+                </div>
+
+                <div class="ship-buttons" id="shipButtons"></div>
+
+                <div class="control-row">
+                    <button type="button" class="btn-ctrl" id="btnRotate">Yönü Çevir (Yatay / Dikey)</button>
+                    <button type="button" class="btn-ctrl" id="btnRandomPlace">Rastgele Diz</button>
+                    <button type="button" class="btn-ctrl" id="btnClearShips">Tahtayı Temizle</button>
+                    <button type="button" class="btn-ctrl primary" id="btnConfirmReady">Filoyu Onayla ve Savaşa Başla</button>
+                </div>
+            </div>
+
+            <!-- İKİ HARİTA: KENDİ FİLOM + RAKİP RADARI -->
+            <div class="boards-wrap">
+
+                <div class="board-card">
+                    <div class="board-header">
+                        <h3>Senin Filon (Kendi Haritan)</h3>
+                        <span class="board-sub" id="myRemainingText">Sağlam Gemi Karesi: 17/17</span>
+                    </div>
+                    <div class="coord-top" id="myCoordTop"></div>
+                    <div id="myBoardGrid"></div>
+                </div>
+
+                <div class="board-card">
+                    <div class="board-header">
+                        <h3>Rakip Radar Haritası</h3>
+                        <span class="board-sub" id="enemyRemainingText">Vurulan Hedef Karesi: 0/17</span>
+                    </div>
+                    <div class="coord-top" id="enemyCoordTop"></div>
+                    <div id="enemyBoardGrid"></div>
+                </div>
+
+            </div>
+
+            <!-- OYUN KURALLARI VE İŞARETLER -->
+            <div class="rules-accordion">
+                <div class="rules-title">Amiral Battı Kuralları ve İşaretler</div>
+                <ul class="rules-list">
+                    <li><b>Harita ve Filo:</b> 10x10 (A–J, 1–10) haritada toplam <b>17 karelik 5 gemi</b> yer alır: Amiral Gemisi (5), Kruvazör (4), Muhrip (3), Denizaltı (3), Hücumbot (2).</li>
+                    <li><b>Yerleştirme ve Onay:</b> Gemileri yatay veya dikey yerleştir (çakışma olamaz). Hazır olunca <b>Filoyu Onayla ve Savaşa Başla</b> butonuna bas.</li>
+                    <li><b>Sıralı Atış Kuralı:</b> Sırası gelen oyuncu sağdaki <b>Rakip Radar Haritası</b> üzerinde bir kare vurur. <b>İsabet</b> alırsa atış hakkı devam eder; <b>Karavana</b> gelirse sıra rakibe geçer.</li>
+                    <li><b>Batık ve Kazanma:</b> Bir geminin tüm kareleri vurulduğunda gemi <b>Batar</b>. Rakibin tüm <b>17 karesini</b> ilk batıran oyuncu oyunu kazanır.</li>
+                    <li><b>Simgeler:</b> <code>■</code> Sağlam Gemin • <code>💥</code> İsabet • <code>🔥</code> Batık Gemi • <code>•</code> Karavana</li>
+                </ul>
+            </div>
+
+        </section>
+
+        <aside class="chat-panel">
+            <div class="chat-header">
+                <h3 id="chatRoomTitle">Masa Sohbeti</h3>
+                <p id="chatRoomSub">2 Kişilik Deniz Savaşı</p>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="chat-input-area">
+                <input type="text" id="chatInput" placeholder="Rakibe mesaj yaz...">
+                <button type="button" id="sendChatBtn">Gönder</button>
+            </div>
+        </aside>
+
+    </main>
+
+    <script type="module">
+        import "./firebase-config.js";
+
+        function resolveDiscordUsername() {
+            if (typeof window.getDiscordUsername === "function") {
+                const u = window.getDiscordUsername();
+                if (u) return u.trim();
+            }
+            const direct = localStorage.getItem("discordUsername") || sessionStorage.getItem("discordUsername");
+            if (direct) return direct.trim();
+            try {
+                const parsed = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+                if (parsed && parsed.name) return String(parsed.name).trim();
+            } catch (_) {}
+            return "";
+        }
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomId = urlParams.get("roomId") || localStorage.getItem("activeBattleshipRoomId");
+        const myUser = resolveDiscordUsername();
+
+        if (!myUser || !roomId) {
+            window.location.href = "amiral-batti.html";
+        }
+
+        document.getElementById("myDiscordName").textContent = myUser;
+
+        const db = window.db;
+        const roomRef = db.ref("battleshipRooms/" + roomId);
+
+        const SHIPS_SPEC = [
+            { id: "carrier", name: "Amiral Gemisi", size: 5 },
+            { id: "battleship", name: "Kruvazör", size: 4 },
+            { id: "cruiser", name: "Muhrip", size: 3 },
+            { id: "submarine", name: "Denizaltı", size: 3 },
+            { id: "destroyer", name: "Hücumbot", size: 2 }
+        ];
+        const TOTAL_SHIP_CELLS = SHIPS_SPEC.reduce((acc, s) => acc + s.size, 0);
+        const COLS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
+
+        let role = null;
+        let enemyRole = null;
+        let roomData = null;
+
+        let selectedShipId = SHIPS_SPEC[0].id;
+        let isHorizontal = true;
+        let placedShips = {};
+        let isConfirmedReady = false;
+
+        function cellKey(r, c) {
+            return `${r},${c}`;
+        }
+
+        function getShipCoords(r, c, size, horizontal) {
+            const coords = [];
+            for (let i = 0; i < size; i++) {
+                const nr = horizontal ? r : r + i;
+                const nc = horizontal ? c + i : c;
+                if (nr < 0 || nr >= 10 || nc < 0 || nc >= 10) return null;
+                coords.push(cellKey(nr, nc));
+            }
+            return coords;
+        }
+
+        function canPlaceShip(shipId, coords) {
+            if (!coords) return false;
+            for (const [otherId, shipObj] of Object.entries(placedShips)) {
+                if (otherId === shipId || !shipObj || !Array.isArray(shipObj.cells)) continue;
+                if (shipObj.cells.some((k) => coords.includes(k))) return false;
+            }
+            return true;
+        }
+
+        function placeShipAt(r, c) {
+            if (isConfirmedReady) return;
+            const spec = SHIPS_SPEC.find((s) => s.id === selectedShipId);
+            if (!spec) return;
+
+            const coords = getShipCoords(r, c, spec.size, isHorizontal);
+            if (!canPlaceShip(spec.id, coords)) {
+                document.getElementById("shipHintText").textContent = "Gemi tahtaya sığmıyor veya başka gemiyle çakışıyor!";
+                return;
+            }
+
+            placedShips[spec.id] = {
+                name: spec.name,
+                size: spec.size,
+                cells: coords,
+                hits: []
+            };
+            document.getElementById("shipHintText").textContent = `${spec.name} (${spec.size}) yerleştirildi.`;
+
+            const nextUnplaced = SHIPS_SPEC.find((s) => !placedShips[s.id]);
+            if (nextUnplaced) selectedShipId = nextUnplaced.id;
+
+            renderShipyard();
+            renderBoards();
+        }
+
+        function randomizeShips() {
+            if (isConfirmedReady) return;
+            placedShips = {};
+
+            for (const spec of SHIPS_SPEC) {
+                let placed = false;
+                let guard = 0;
+                while (!placed && guard < 300) {
+                    guard++;
+                    const horiz = Math.random() < 0.5;
+                    const r = Math.floor(Math.random() * 10);
+                    const c = Math.floor(Math.random() * 10);
+                    const coords = getShipCoords(r, c, spec.size, horiz);
+                    if (coords && canPlaceShip(spec.id, coords)) {
+                        placedShips[spec.id] = {
+                            name: spec.name,
+                            size: spec.size,
+                            cells: coords,
+                            hits: []
+                        };
+                        placed = true;
+                    }
+                }
+            }
+            renderShipyard();
+            renderBoards();
+        }
+
+        function clearShips() {
+            if (isConfirmedReady) return;
+            placedShips = {};
+            selectedShipId = SHIPS_SPEC[0].id;
+            renderShipyard();
+            renderBoards();
+        }
+
+        function renderShipyard() {
+            const box = document.getElementById("shipButtons");
+            box.innerHTML = "";
+            SHIPS_SPEC.forEach((spec) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "ship-pick-btn";
+                if (selectedShipId === spec.id) btn.classList.add("selected");
+                if (placedShips[spec.id]) btn.classList.add("placed");
+                const statusMark = placedShips[spec.id] ? "✓" : `${spec.size}`;
+                btn.textContent = `${spec.name} [${statusMark}]`;
+                btn.onclick = () => {
+                    if (isConfirmedReady) return;
+                    selectedShipId = spec.id;
+                    renderShipyard();
+                };
+                box.appendChild(btn);
+            });
+
+            document.getElementById("orientationLabel").textContent = isHorizontal ? "Yatay (→)" : "Dikey (↓)";
+            document.getElementById("shipyardBox").style.display =
+                (roomData && roomData.phase === "battle") ? "none" : "flex";
+        }
+
+        function buildCoordHeaders() {
+            ["myCoordTop", "enemyCoordTop"].forEach((id) => {
+                const el = document.getElementById(id);
+                el.innerHTML = `<div></div>` + COLS.map((c) => `<div>${c}</div>`).join("");
+            });
+        }
+
+        function renderBoards() {
+            const myGrid = document.getElementById("myBoardGrid");
+            const enemyGrid = document.getElementById("enemyBoardGrid");
+            myGrid.innerHTML = "";
+            enemyGrid.innerHTML = "";
+
+            const myShipsMap = (roomData && role && roomData.boards && roomData.boards[role] && roomData.boards[role].ships)
+                ? roomData.boards[role].ships
+                : placedShips;
+
+            const incomingShots = (roomData && role && roomData.shots && roomData.shots[role])
+                ? roomData.shots[role]
+                : {};
+
+            const myShipCells = new Set();
+            const mySunkCells = new Set();
+            let myRemainingCells = 0;
+
+            Object.values(myShipsMap || {}).forEach((ship) => {
+                if (!ship || !Array.isArray(ship.cells)) return;
+                const shipHits = Array.isArray(ship.hits) ? ship.hits : [];
+                const isSunk = ship.cells.length > 0 && ship.cells.every((k) => shipHits.includes(k));
+                ship.cells.forEach((k) => {
+                    myShipCells.add(k);
+                    if (isSunk) mySunkCells.add(k);
+                    if (!shipHits.includes(k)) myRemainingCells++;
+                });
+            });
+
+            const enemyShots = (roomData && enemyRole && roomData.shots && roomData.shots[enemyRole])
+                ? roomData.shots[enemyRole]
+                : {};
+
+            let enemyHitsCount = 0;
+            Object.values(enemyShots || {}).forEach((res) => {
+                if (res === "hit" || res === "sunk") enemyHitsCount++;
+            });
+
+            document.getElementById("myRemainingText").textContent = `Sağlam Gemi Karesi: ${myRemainingCells}/${TOTAL_SHIP_CELLS}`;
+            document.getElementById("enemyRemainingText").textContent = `Vurulan Hedef Karesi: ${enemyHitsCount}/${TOTAL_SHIP_CELLS}`;
+
+            for (let r = 0; r < 10; r++) {
+                const myRowEl = document.createElement("div");
+                myRowEl.className = "board-row";
+                myRowEl.innerHTML = `<div class="row-label">${r + 1}</div>`;
+
+                const enemyRowEl = document.createElement("div");
+                enemyRowEl.className = "board-row";
+                enemyRowEl.innerHTML = `<div class="row-label">${r + 1}</div>`;
+
+                for (let c = 0; c < 10; c++) {
+                    const k = cellKey(r, c);
+                    const fbKey = `${r}_${c}`;
+
+                    const myCell = document.createElement("div");
+                    myCell.className = "cell";
+                    const shotOnMe = incomingShots[fbKey];
+                    if (mySunkCells.has(k)) {
+                        myCell.classList.add("sunk");
+                        myCell.textContent = "🔥";
+                    } else if (shotOnMe === "hit" || shotOnMe === "sunk") {
+                        myCell.classList.add("hit");
+                        myCell.textContent = "💥";
+                    } else if (shotOnMe === "miss") {
+                        myCell.classList.add("miss");
+                        myCell.textContent = "•";
+                    } else if (myShipCells.has(k)) {
+                        myCell.classList.add("ship");
+                        myCell.textContent = "■";
+                    }
+
+                    if (!isConfirmedReady && (!roomData || roomData.phase !== "battle")) {
+                        myCell.onclick = () => placeShipAt(r, c);
+                    }
+                    myRowEl.appendChild(myCell);
+
+                    const enemyCell = document.createElement("div");
+                    enemyCell.className = "cell";
+                    const myShotOnEnemy = enemyShots[fbKey];
+                    if (myShotOnEnemy === "sunk") {
+                        enemyCell.classList.add("sunk");
+                        enemyCell.textContent = "🔥";
+                    } else if (myShotOnEnemy === "hit") {
+                        enemyCell.classList.add("hit");
+                        enemyCell.textContent = "💥";
+                    } else if (myShotOnEnemy === "miss") {
+                        enemyCell.classList.add("miss");
+                        enemyCell.textContent = "•";
+                    }
+
+                    enemyCell.onclick = () => fireAtEnemy(r, c);
+                    enemyRowEl.appendChild(enemyCell);
+                }
+
+                myGrid.appendChild(myRowEl);
+                enemyGrid.appendChild(enemyRowEl);
+            }
+        }
+
+        document.getElementById("btnRotate").addEventListener("click", () => {
+            if (isConfirmedReady) return;
+            isHorizontal = !isHorizontal;
+            renderShipyard();
+        });
+
+        document.getElementById("btnRandomPlace").addEventListener("click", randomizeShips);
+        document.getElementById("btnClearShips").addEventListener("click", clearShips);
+
+        document.getElementById("btnConfirmReady").addEventListener("click", () => {
+            if (!role || !roomData) return;
+            if (Object.keys(placedShips).length !== SHIPS_SPEC.length) {
+                alert("Önce 5 geminin tamamını haritaya yerleştirmelisiniz!");
+                return;
+            }
+            if (!roomData.guest) {
+                alert("Rakip oyuncunun odaya katılmasını bekleyin!");
+                return;
+            }
+
+            isConfirmedReady = true;
+            const p1Ready = role === "p1" ? true : Boolean(roomData.ready && roomData.ready.p1);
+            const p2Ready = role === "p2" ? true : Boolean(roomData.ready && roomData.ready.p2);
+            const nextPhase = (p1Ready && p2Ready) ? "battle" : "placing";
+
+            roomRef.child("boards/" + role).set({
+                ships: placedShips
+            }).then(() => {
+                return roomRef.child("ready/" + role).set(true);
+            }).then(() => {
+                if (nextPhase === "battle") {
+                    return roomRef.child("phase").set("battle");
+                }
+            }).catch((err) => {
+                alert("Filo onaylanırken hata oluştu: " + err.message);
+                isConfirmedReady = false;
+            });
+        });
+
+        function fireAtEnemy(r, c) {
+            if (!roomData || !role || !enemyRole) return;
+            if (roomData.winner) {
+                alert(`Oyun bitti! Kazanan: ${roomData.winner}`);
+                return;
+            }
+            if (roomData.phase !== "battle") {
+                alert("Savaş henüz başlamadı! İki oyuncunun da filosunu onaylaması gerekiyor.");
+                return;
+            }
+            if (roomData.turn !== myUser) {
+                alert("Şu an sıra rakipte!");
+                return;
+            }
+
+            const fbKey = `${r}_${c}`;
+            const coordKey = cellKey(r, c);
+            const existingShots = (roomData.shots && roomData.shots[enemyRole]) ? roomData.shots[enemyRole] : {};
+            if (existingShots[fbKey]) {
+                alert("Bu kareye zaten atış yapıldı!");
+                return;
+            }
+
+            const enemyShips = (roomData.boards && roomData.boards[enemyRole] && roomData.boards[enemyRole].ships)
+                ? JSON.parse(JSON.stringify(roomData.boards[enemyRole].ships))
+                : {};
+
+            let hitShipKey = null;
+            for (const [sKey, sObj] of Object.entries(enemyShips)) {
+                if (sObj && Array.isArray(sObj.cells) && sObj.cells.includes(coordKey)) {
+                    hitShipKey = sKey;
+                    sObj.hits = Array.isArray(sObj.hits) ? sObj.hits : [];
+                    if (!sObj.hits.includes(coordKey)) sObj.hits.push(coordKey);
+                    break;
+                }
+            }
+
+            let shotResult = "miss";
+            let isSunk = false;
+            if (hitShipKey) {
+                const targetShip = enemyShips[hitShipKey];
+                isSunk = targetShip.cells.every((k) => targetShip.hits.includes(k));
+                shotResult = isSunk ? "sunk" : "hit";
+            }
+
+            let totalEnemyHits = 0;
+            Object.values(enemyShips).forEach((sObj) => {
+                if (sObj && Array.isArray(sObj.hits)) {
+                    totalEnemyHits += new Set(sObj.hits).size;
+                }
+            });
+
+            const updates = {};
+            updates[`shots/${enemyRole}/${fbKey}`] = shotResult;
+            if (hitShipKey) {
+                updates[`boards/${enemyRole}/ships/${hitShipKey}/hits`] = enemyShips[hitShipKey].hits;
+            }
+
+            if (totalEnemyHits >= TOTAL_SHIP_CELLS) {
+                updates["winner"] = myUser;
+                updates["phase"] = "finished";
+            } else if (!hitShipKey) {
+                const nextTurnUser = role === "p1" ? roomData.guest : roomData.host;
+                updates["turn"] = nextTurnUser;
+            }
+
+            roomRef.update ? roomRef.update(updates) : Promise.all(
+                Object.entries(updates).map(([p, v]) => roomRef.child(p).set(v))
+            );
+        }
+
+        function updateBanner() {
+            if (!roomData) return;
+            const hostName = roomData.host || "-";
+            const guestName = roomData.guest || "Bekleniyor...";
+            document.getElementById("p1Name").textContent = hostName;
+            document.getElementById("p2Name").textContent = guestName;
+
+            const statusEl = document.getElementById("gameStatusText");
+            if (roomData.winner) {
+                statusEl.textContent = `🏆 ZAFER! Kazanan: ${roomData.winner}`;
+            } else if (roomData.phase === "battle") {
+                const isMyTurn = roomData.turn === myUser;
+                statusEl.textContent = isMyTurn
+                    ? "🎯 SIRA SENDE! Rakip radar haritasında bir kare vur."
+                    : `⏳ Sıra rakipte (${roomData.turn})...`;
+            } else if (!roomData.guest) {
+                statusEl.textContent = "Rakip oyuncunun odaya girmesi bekleniyor. Bu sırada filonu dizebilirsin.";
+            } else {
+                const p1r = Boolean(roomData.ready && roomData.ready.p1);
+                const p2r = Boolean(roomData.ready && roomData.ready.p2);
+                if (isConfirmedReady && !(p1r && p2r)) {
+                    statusEl.textContent = "Filon onaylandı! Rakibin filosunu onaylaması bekleniyor...";
+                } else {
+                    statusEl.textContent = "İki oyuncu da hazır! Gemilerini yerleştirip 'Filoyu Onayla' butonuna bas.";
+                }
+            }
+        }
+
+        roomRef.once("value", (snap) => {
+            const r = snap.val();
+            if (!r) {
+                alert("Bu oda bulunamadı veya kapatıldı.");
+                window.location.href = "amiral-batti.html";
+                return;
+            }
+
+            if (r.host === myUser) {
+                role = "p1";
+                enemyRole = "p2";
+            } else if (r.guest === myUser || !r.guest) {
+                role = "p2";
+                enemyRole = "p1";
+                if (!r.guest) {
+                    roomRef.child("guest").set(myUser);
+                    roomRef.child("guest").onDisconnect().set("");
+                }
+            } else {
+                alert("Bu oda 2 oyuncu ile dolu!");
+                window.location.href = "amiral-batti.html";
+                return;
+            }
+
+            document.getElementById("displayRoomName").textContent = r.name;
+            document.getElementById("chatRoomTitle").textContent = `${r.name} Sohbeti`;
+
+            const codeBadge = document.getElementById("displayRoomCode");
+            if (r.host === myUser && r.code) {
+                codeBadge.textContent = `Oda Kodu: ${r.code}`;
+                codeBadge.style.display = "inline-flex";
+            } else {
+                codeBadge.style.display = "none";
+            }
+
+            if (r.boards && r.boards[role] && r.boards[role].ships) {
+                placedShips = r.boards[role].ships;
+                isConfirmedReady = Boolean(r.ready && r.ready[role]);
+            }
+
+            buildCoordHeaders();
+            if (Object.keys(placedShips).length === 0) {
+                randomizeShips();
+            } else {
+                renderShipyard();
+                renderBoards();
+            }
+        });
+
+        roomRef.on("value", (snap) => {
+            const r = snap.val();
+            if (!r) {
+                alert("Oda kurucu tarafından silindi.");
+                window.location.href = "amiral-batti.html";
+                return;
+            }
+            roomData = r;
+            if (role && r.ready && r.ready[role]) {
+                isConfirmedReady = true;
+            }
+            updateBanner();
+            renderShipyard();
+            renderBoards();
+        });
+
+        const chatBox = document.getElementById("chatMessages");
+        const chatInput = document.getElementById("chatInput");
+        const sendChatBtn = document.getElementById("sendChatBtn");
+
+        function sendMsg() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            roomRef.child("chat").push({ sender: myUser, text, time: Date.now() });
+            chatInput.value = "";
+        }
+
+        sendChatBtn.addEventListener("click", sendMsg);
+        chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMsg(); });
+
+        roomRef.child("chat").limitToLast(40).on("value", (snap) => {
+            chatBox.innerHTML = "";
+            const msgs = snap.val();
+            if (!msgs) return;
+            Object.values(msgs).forEach((m) => {
+                if (!m || !m.sender || !m.text) return;
+                const div = document.createElement("div");
+                div.className = "msg-user";
+                div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
+                chatBox.appendChild(div);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+    </script>
+</body>
+</html>
