@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amiral Battı Lobisi | 1881 - 193∞ MKA</title>
+    <link rel="stylesheet" href="amiral-batti.css">
+</head>
+<body>
+
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="oyunlar.html" class="btn-back">← Oyunlar</a>
+            <h1 class="lobby-title">MKA DENİZ KUVVETLERİ • AMİRAL BATTI LOBİSİ</h1>
+        </div>
+        <div class="user-profile" id="discordUserBox">
+            <span class="status-dot"></span>
+            <span id="discordUsernameDisplay">Discord Kontrol Ediliyor...</span>
+        </div>
+    </header>
+
+    <main class="lobby-container">
+
+        <section class="rooms-section">
+
+            <div class="rules-strip">
+                <h3>Amiral Battı Kuralları Özeti (10x10 Harita • 5 Gemi = 17 Kare)</h3>
+                <p>
+                    • Filo: <b>Amiral Gemisi (5)</b>, <b>Kruvazör (4)</b>, <b>Muhrip (3)</b>, <b>Denizaltı (3)</b>, <b>Hücumbot (2)</b>.<br>
+                    • Gemiler yatay veya dikey yerleştirilir; aynı kareye binemez. İki oyuncu da filoyu onaylayınca savaş başlar.<br>
+                    • Sırası gelen oyuncu rakip radarında bir kare vurur: <b>İsabet</b> alırsa atış hakkı devam eder, <b>Karavana</b> atarsa sıra rakibe geçer. Tüm 17 gemi karesini vuran kazanır!
+                </p>
+            </div>
+
+            <div class="create-room-card">
+                <h2>Yeni Amiral Battı Odası Kur</h2>
+                <p class="sub-text">Oda adını yaz ve masayı aç; oda kodunu rakibinle paylaş.</p>
+
+                <div class="create-form">
+                    <input type="text" id="roomNameInput" placeholder="Örn: Boğaz Muharebesi, Ege Filosu..." maxlength="25">
+                    <button id="createRoomBtn">Oda Kur</button>
+                </div>
+                <p id="roomErrorMsg" class="error-text" style="display:none;"></p>
+            </div>
+
+            <div class="active-rooms-card">
+                <div class="card-header">
+                    <h2>Mevcut Amiral Battı Odaları</h2>
+                    <span class="live-badge">● CANLI</span>
+                </div>
+                <div class="rooms-list" id="roomsList">
+                    <p class="loading-text">Odalar yükleniyor...</p>
+                </div>
+            </div>
+
+        </section>
+
+        <aside class="lobby-chat-panel">
+            <div class="chat-header">
+                <h3>Amiral Battı Lobi Sohbeti</h3>
+                <p>Rakip ara ve masalara davet gönder</p>
+            </div>
+            <div class="chat-messages" id="lobbyChatMessages"></div>
+            <div class="chat-input-area">
+                <input type="text" id="chatTextInput" placeholder="Lobiye mesaj yaz...">
+                <button id="chatSendBtn">Gönder</button>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- ODA KODU GİRİŞ MODALI -->
+    <div id="codeModal" class="modal-backdrop" style="display:none;">
+        <div class="modal-card">
+            <h3>Odaya Katılmak İçin Kod Girin</h3>
+            <p id="modalRoomLabel" class="modal-subtitle"></p>
+            <input type="text" id="joinCodeInput" class="modal-input" placeholder="Örn: #MKA512" maxlength="12">
+            <p id="joinCodeError" class="modal-error" style="display:none;"></p>
+            <div class="modal-actions">
+                <button id="cancelJoinBtn" class="btn-modal-cancel">İptal</button>
+                <button id="confirmJoinBtn" class="btn-modal-confirm">Odaya Gir</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module">
+        import "./firebase-config.js";
+
+        function resolveDiscordUsername() {
+            if (typeof window.getDiscordUsername === "function") {
+                const u = window.getDiscordUsername();
+                if (u) return u.trim();
+            }
+            const direct = localStorage.getItem("discordUsername") || sessionStorage.getItem("discordUsername");
+            if (direct) return direct.trim();
+            try {
+                const parsed = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+                if (parsed && parsed.name) return String(parsed.name).trim();
+            } catch (_) {}
+            return "";
+        }
+
+        const currentUser = resolveDiscordUsername();
+        const userBadge = document.getElementById("discordUsernameDisplay");
+
+        if (currentUser) {
+            userBadge.textContent = currentUser;
+        } else {
+            userBadge.textContent = "Discord Girişi Gerekli";
+            userBadge.classList.add("unauthenticated-text");
+        }
+
+        const db = window.db;
+        const roomsPath = "battleshipRooms";
+        const chatPath = "battleshipLobbyChat";
+
+        const createRoomBtn = document.getElementById("createRoomBtn");
+        const roomNameInput = document.getElementById("roomNameInput");
+        const roomErrorMsg = document.getElementById("roomErrorMsg");
+
+        createRoomBtn.addEventListener("click", function () {
+            if (!currentUser) {
+                roomErrorMsg.textContent = "Oda kurmak için önce Discord ile yetkilendirme yapmalısınız!";
+                roomErrorMsg.style.display = "block";
+                return;
+            }
+
+            const roomName = roomNameInput.value.trim();
+            if (!roomName) {
+                roomErrorMsg.textContent = "Lütfen önce oda adını giriniz!";
+                roomErrorMsg.style.display = "block";
+                return;
+            }
+
+            roomErrorMsg.style.display = "none";
+            createRoomBtn.disabled = true;
+            createRoomBtn.textContent = "Kuruluyor...";
+
+            const roomId = "bship_" + Date.now();
+            const roomCode = "#MKA" + Math.floor(100 + Math.random() * 899);
+
+            db.ref(roomsPath + "/" + roomId).set({
+                id: roomId,
+                name: roomName,
+                code: roomCode,
+                host: currentUser,
+                guest: "",
+                createdAt: Date.now(),
+                phase: "placing",
+                turn: currentUser,
+                winner: "",
+                ready: {
+                    p1: false,
+                    p2: false
+                }
+            }).then(() => {
+                localStorage.setItem("activeBattleshipRoomId", roomId);
+                window.location.href = `amiral-batti-oyun.html?roomId=${roomId}`;
+            }).catch((err) => {
+                alert("Oda kurulurken hata oluştu: " + err.message);
+                createRoomBtn.disabled = false;
+                createRoomBtn.textContent = "Oda Kur";
+            });
+        });
+
+        window.deleteBattleshipRoom = function (roomId, hostName, roomName) {
+            if (!currentUser || hostName !== currentUser) {
+                alert("Bu odayı yalnızca odayı kuran kişi silebilir!");
+                return;
+            }
+            if (!confirm(`"${roomName}" Amiral Battı odasını silmek istediğinize emin misiniz?`)) return;
+
+            db.ref(roomsPath + "/" + roomId).set(null).catch((err) => {
+                alert("Oda silinirken hata oluştu: " + err.message);
+            });
+        };
+
+        let pendingRoom = null;
+        const codeModal = document.getElementById("codeModal");
+        const modalRoomLabel = document.getElementById("modalRoomLabel");
+        const joinCodeInput = document.getElementById("joinCodeInput");
+        const joinCodeError = document.getElementById("joinCodeError");
+
+        window.openBattleshipJoinModal = function (roomId, roomName, expectedCode, hostName, guestName) {
+            if (!currentUser) {
+                alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
+                return;
+            }
+            if (hostName === currentUser || guestName === currentUser) {
+                localStorage.setItem("activeBattleshipRoomId", roomId);
+                window.location.href = `amiral-batti-oyun.html?roomId=${roomId}`;
+                return;
+            }
+            if (guestName && guestName.trim()) {
+                alert("Bu oda zaten 2 oyuncu ile dolu!");
+                return;
+            }
+
+            pendingRoom = { roomId, roomName, expectedCode: (expectedCode || "").trim().toUpperCase() };
+            modalRoomLabel.textContent = `"${roomName}" masasına girmek için oda kodunu yazın.`;
+            joinCodeInput.value = "";
+            joinCodeError.style.display = "none";
+            codeModal.style.display = "flex";
+            joinCodeInput.focus();
+        };
+
+        document.getElementById("cancelJoinBtn").addEventListener("click", () => {
+            pendingRoom = null;
+            codeModal.style.display = "none";
+        });
+
+        function verifyAndEnterBattleship() {
+            if (!pendingRoom) return;
+            const entered = joinCodeInput.value.trim().toUpperCase();
+            const normalizedEntered = entered.startsWith("#") ? entered : "#" + entered;
+
+            if (entered === pendingRoom.expectedCode || normalizedEntered === pendingRoom.expectedCode) {
+                localStorage.setItem("activeBattleshipRoomId", pendingRoom.roomId);
+                window.location.href = `amiral-batti-oyun.html?roomId=${pendingRoom.roomId}`;
+            } else {
+                joinCodeError.textContent = "Oda kodu hatalı! Lütfen kurucudan doğru kodu alın.";
+                joinCodeError.style.display = "block";
+            }
+        }
+
+        document.getElementById("confirmJoinBtn").addEventListener("click", verifyAndEnterBattleship);
+        joinCodeInput.addEventListener("keypress", (e) => { if (e.key === "Enter") verifyAndEnterBattleship(); });
+
+        const roomsListContainer = document.getElementById("roomsList");
+
+        db.ref(roomsPath).on("value", (snapshot) => {
+            roomsListContainer.innerHTML = "";
+            const rooms = snapshot.val();
+
+            if (!rooms) {
+                roomsListContainer.innerHTML = `<p class="empty-rooms-text">Şu an aktif Amiral Battı odası yok. İlk savaşı sen başlat!</p>`;
+                return;
+            }
+
+            Object.values(rooms).forEach((room) => {
+                if (!room || !room.name || !room.host) return;
+
+                const hasGuest = Boolean(room.guest && String(room.guest).trim());
+                const playerCount = (room.host ? 1 : 0) + (hasGuest ? 1 : 0);
+                const isHost = currentUser && room.host === currentUser;
+                const isParticipant = currentUser && (room.host === currentUser || room.guest === currentUser);
+                const isFull = playerCount >= 2 && !isParticipant;
+
+                const safeName = String(room.name).replace(/'/g, "\'");
+                const safeCode = String(room.code || "").replace(/'/g, "\'");
+                const safeHost = String(room.host).replace(/'/g, "\'");
+                const safeGuest = String(room.guest || "").replace(/'/g, "\'");
+
+                const deleteBtnHtml = isHost
+                    ? `<button class="btn-delete-room" onclick="deleteBattleshipRoom('${room.id}', '${safeHost}', '${safeName}')">Odayı Sil</button>`
+                    : "";
+
+                const statusText = room.winner
+                    ? `Kazanan: ${room.winner}`
+                    : (room.phase === "battle" ? "Savaş Devam Ediyor" : "Gemi Yerleştirme");
+
+                const card = document.createElement("div");
+                card.className = "room-card";
+
+                card.innerHTML = `
+                    <div class="room-info">
+                        <strong class="room-name">${room.name}</strong>
+                        <div class="room-meta">
+                            Kurucu: <b>${room.host}</b> • Oyuncular: ${playerCount}/2 • <span class="room-status">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="room-actions">
+                        ${deleteBtnHtml}
+                        <button class="btn-join-room ${isFull ? "is-full" : ""}"
+                            onclick="openBattleshipJoinModal('${room.id}', '${safeName}', '${safeCode}', '${safeHost}', '${safeGuest}')"
+                            ${isFull ? "disabled" : ""}>
+                            ${isParticipant ? "Masaya Dön" : (isFull ? "Masa Dolu" : "Odaya Gir")}
+                        </button>
+                    </div>
+                `;
+                roomsListContainer.appendChild(card);
+            });
+        });
+
+        const lobbyChatBox = document.getElementById("lobbyChatMessages");
+        const chatTextInput = document.getElementById("chatTextInput");
+        const chatSendBtn = document.getElementById("chatSendBtn");
+
+        function sendLobbyMsg() {
+            if (!currentUser) {
+                alert("Sohbete yazmak için önce Discord ile yetkilendirme yapmalısınız!");
+                return;
+            }
+            const text = chatTextInput.value.trim();
+            if (!text) return;
+
+            db.ref(chatPath).push({
+                sender: currentUser,
+                text,
+                time: Date.now()
+            });
+            chatTextInput.value = "";
+        }
+
+        chatSendBtn.addEventListener("click", sendLobbyMsg);
+        chatTextInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendLobbyMsg();
+        });
+
+        db.ref(chatPath).limitToLast(30).on("value", (snapshot) => {
+            lobbyChatBox.innerHTML = "";
+            const msgs = snapshot.val();
+            if (!msgs) return;
+
+            Object.values(msgs).forEach((m) => {
+                if (!m || !m.sender || !m.text) return;
+                const div = document.createElement("div");
+                div.className = "lobby-chat-msg";
+                div.innerHTML = `<strong>${m.sender}:</strong> <span>${m.text}</span>`;
+                lobbyChatBox.appendChild(div);
+            });
+            lobbyChatBox.scrollTop = lobbyChatBox.scrollHeight;
+        });
+    </script>
+</body>
+</html>
