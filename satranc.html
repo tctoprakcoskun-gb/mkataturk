@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Satranç | 1881 - 193∞ MKA</title>
+    <title>Satranç Lobileri | 1881 - 193∞ MKA</title>
     <link rel="icon" type="image/png" href="atam.png">
     <link rel="stylesheet" href="oyunlar.css">
-    <link rel="stylesheet" href="satranc.css">
+    <link rel="stylesheet" href="satranc-oyun.css">
     <script>
         (function () {
             var fa = document.createElement("link");
@@ -58,113 +58,80 @@
                 <a href="oyunlar.html" class="chess-back-btn">
                     <i class="fa-solid fa-arrow-left"></i> Oyunlara Dön
                 </a>
-                <div class="badge"><i class="fa-solid fa-chess-knight"></i> 2 KİŞİLİK STRATEJİ MASASI</div>
+                <div class="badge"><i class="fa-solid fa-chess-knight"></i> 2 KİŞİLİK SATRANÇ LOBİSİ</div>
             </div>
-            <h1>Satranç</h1>
-            <p class="page-subtitle">MKA Oyun Arenası 2 Kişilik Satranç Masası</p>
+            <h1>Mevcut Satranç Lobileri</h1>
+            <p class="page-subtitle">Oda kur, oda koduyla katıl veya açık satranç odalarından birine gir</p>
         </div>
     </section>
 
     <main class="chess-workspace">
-        <div class="container chess-layout">
+        <div class="container">
+            <div class="chess-lobby-grid">
 
-            <!-- Sol / Ana Alan: Tahta ve Oyuncu Şeritleri -->
-            <section class="chess-board-panel">
-                <div class="chess-player-strip top-player" id="topPlayerStrip">
-                    <div class="chess-player-meta">
-                        <span class="chess-piece-indicator black-piece" id="topPieceBadge"></span>
-                        <div>
-                            <div class="chess-player-name" id="topPlayerName">Rakip Bekleniyor...</div>
-                            <div class="chess-player-role" id="topPlayerStatus">Siyah Taşlar</div>
+                <!-- Sol Panel: Oda Kur ve Kodla Katıl -->
+                <div class="chess-card chess-lobby-create-card">
+                    <div class="chess-card-head">
+                        <h3><i class="fa-solid fa-plus-circle"></i> Oda Kur</h3>
+                        <span class="chess-move-count" id="lobbyOpenCount">4 Oda</span>
+                    </div>
+
+                    <div class="chess-form-group">
+                        <label for="lobbyNameInput" class="chess-room-label">Oda Adı</label>
+                        <input type="text" id="lobbyNameInput" class="chess-room-input" placeholder="Örn: MKA Yıldırım Odası" maxlength="28">
+                    </div>
+
+                    <div class="chess-form-row-2">
+                        <div class="chess-form-group">
+                            <label for="lobbySideSelect" class="chess-room-label">Taş Rengin</label>
+                            <select id="lobbySideSelect" class="chess-room-select">
+                                <option value="w">Beyaz</option>
+                                <option value="b">Siyah</option>
+                                <option value="random">Rastgele</option>
+                            </select>
+                        </div>
+                        <div class="chess-form-group">
+                            <label for="lobbyTimeSelect" class="chess-room-label">Süre</label>
+                            <select id="lobbyTimeSelect" class="chess-room-select">
+                                <option value="10+0">10 Dakika</option>
+                                <option value="5+3">5+3 Blitz</option>
+                                <option value="3+0">3 Dakika</option>
+                                <option value="Sınırsız">Süresiz</option>
+                            </select>
                         </div>
                     </div>
-                    <div class="chess-captured-row" id="topCapturedPieces" aria-label="Alınan taşlar"></div>
-                </div>
 
-                <div class="chess-board-frame">
-                    <div class="chess-rank-labels" aria-hidden="true">
-                        <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
-                    </div>
-                    <div class="chess-board-core">
-                        <div class="chess-board" id="chessBoard" role="grid" aria-label="Satranç Tahtası"></div>
-                        <div class="chess-file-labels" aria-hidden="true">
-                            <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
-                        </div>
-                    </div>
-                </div>
+                    <button type="button" id="createLobbyBtn" class="chess-btn chess-btn-accent chess-btn-full">
+                        <i class="fa-solid fa-chess"></i> Oda Kur
+                    </button>
 
-                <div class="chess-player-strip bottom-player" id="bottomPlayerStrip">
-                    <div class="chess-player-meta">
-                        <span class="chess-piece-indicator white-piece" id="bottomPieceBadge"></span>
-                        <div>
-                            <div class="chess-player-name" id="bottomPlayerName">Sen</div>
-                            <div class="chess-player-role" id="bottomPlayerStatus">Beyaz Taşlar</div>
-                        </div>
-                    </div>
-                    <div class="chess-captured-row" id="bottomCapturedPieces" aria-label="Alınan taşlar"></div>
-                </div>
-            </section>
+                    <div class="chess-divider"><span>VEYA KOD İLE KATIL</span></div>
 
-            <!-- Sağ Panel: Masa Durumu, Hamle Geçmişi ve Kontroller -->
-            <aside class="chess-sidebar">
-                <div class="chess-card chess-status-card">
-                    <div class="chess-turn-header">
-                        <span class="chess-turn-dot white-turn" id="turnDot"></span>
-                        <span class="chess-turn-text" id="turnStatusText">Sıra: Beyaz</span>
-                    </div>
-                    <p class="chess-info-banner" id="gameInfoBanner">
-                        Taşa tıklayıp hedef kareyi seçerek hamleni yapabilirsin.
-                    </p>
                     <div class="chess-room-row">
-                        <label for="chessRoomCode" class="chess-room-label">Masa Kodu</label>
+                        <label for="lobbyCodeInput" class="chess-room-label">Oda Kodu</label>
                         <div class="chess-room-controls">
-                            <input type="text" id="chessRoomCode" class="chess-room-input" placeholder="Örn: MKA-1923" maxlength="20">
-                            <button type="button" id="joinRoomBtn" class="chess-btn chess-btn-primary">
-                                <i class="fa-solid fa-door-open"></i> Masaya Gir
+                            <input type="text" id="lobbyCodeInput" class="chess-room-input" placeholder="Örn: MKA-1923" maxlength="20">
+                            <button type="button" id="joinByCodeBtn" class="chess-btn chess-btn-primary">
+                                <i class="fa-solid fa-door-open"></i> Katıl
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="chess-card chess-moves-card">
+                <!-- Sağ Panel: Mevcut Satranç Lobileri -->
+                <div class="chess-card chess-lobby-rooms-card">
                     <div class="chess-card-head">
-                        <h3><i class="fa-solid fa-list-ol"></i> Hamle Geçmişi</h3>
-                        <span class="chess-move-count" id="moveCountBadge">0 Hamle</span>
+                        <h3><i class="fa-solid fa-users"></i> Mevcut Satranç Lobileri</h3>
+                        <button type="button" id="refreshLobbiesBtn" class="chess-btn chess-btn-ghost chess-btn-sm">
+                            <i class="fa-solid fa-rotate"></i> Yenile
+                        </button>
                     </div>
-                    <div class="chess-moves-list" id="chessMoveList">
-                        <div class="chess-empty-moves">Henüz hamle yapılmadı.</div>
-                    </div>
+                    <div class="chess-rooms-list" id="existingLobbiesList"></div>
                 </div>
 
-                <div class="chess-card chess-actions-card">
-                    <button type="button" id="newGameBtn" class="chess-btn chess-btn-accent">
-                        <i class="fa-solid fa-rotate-right"></i> Yeni Oyun
-                    </button>
-                    <button type="button" id="flipBoardBtn" class="chess-btn chess-btn-ghost">
-                        <i class="fa-solid fa-arrows-up-down"></i> Tahtayı Çevir
-                    </button>
-                    <button type="button" id="undoMoveBtn" class="chess-btn chess-btn-ghost">
-                        <i class="fa-solid fa-undo"></i> Hamle Geri Al
-                    </button>
-                </div>
-            </aside>
-
-        </div>
-    </main>
-
-    <!-- Terfi Seçim Penceresi -->
-    <div class="chess-modal-backdrop hidden" id="promotionModal" role="dialog" aria-modal="true" aria-labelledby="promotionTitle">
-        <div class="chess-modal-card">
-            <h3 id="promotionTitle">Piyon Terfisi</h3>
-            <p>Piyonunun hangi taşa dönüşmesini istersin?</p>
-            <div class="chess-promotion-choices" id="promotionChoices">
-                <button type="button" class="chess-promo-btn" data-piece="q" aria-label="Vezir">♕<span>Vezir</span></button>
-                <button type="button" class="chess-promo-btn" data-piece="r" aria-label="Kale">♖<span>Kale</span></button>
-                <button type="button" class="chess-promo-btn" data-piece="b" aria-label="Fil">♗<span>Fil</span></button>
-                <button type="button" class="chess-promo-btn" data-piece="n" aria-label="At">♘<span>At</span></button>
             </div>
         </div>
-    </div>
+    </main>
 
     <footer class="footer">
         <div class="container">
@@ -213,6 +180,6 @@
             }
         })();
     </script>
-    <script src="satranc.js"></script>
+    <script src="satranc-lobiler.js"></script>
 </body>
 </html>
