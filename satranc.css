@@ -1,7 +1,3 @@
-/* =========================================================
-   MKA SATRANÇ LOBİ SİSTEMİ — santranc.css (Okey Sistemi ile Birebir)
-   ========================================================= */
-
 :root {
     --bg-dark: #140505;
     --panel-bg: #220909;
@@ -128,12 +124,10 @@ body {
 .create-form {
     display: flex;
     gap: 10px;
-    flex-wrap: wrap;
 }
 
 .create-form input {
     flex: 1;
-    min-width: 180px;
     background: #170606;
     border: 1px solid var(--border-red);
     border-radius: 8px;
@@ -151,7 +145,7 @@ body {
     background: #170606;
     border: 1px solid var(--border-red);
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 0 12px;
     color: #fff;
     font-size: 13px;
     outline: none;
@@ -166,7 +160,6 @@ body {
     color: #fff;
     border: none;
     padding: 0 22px;
-    min-height: 40px;
     border-radius: 8px;
     font-weight: 700;
     font-size: 14px;
