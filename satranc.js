@@ -1,5 +1,5 @@
 /* =========================================================
-   MKA SATRANÇ MASASI — satranc.js
+   MKA SATRANÇ MASASI — satranc.js (santranc-oyun.html)
    ========================================================= */
 
 (function () {
@@ -20,6 +20,8 @@
     };
 
     const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+    const ROOMS_STORAGE_KEY = "mka_satranc_odalar_v1";
+    const LOBBY_PAGE_URL = "santranc.html";
 
     const state = {
         board: [],
@@ -39,7 +41,12 @@
         pendingPromotion: null,
         gameOver: false,
         statusText: "",
-        roomCode: ""
+        roomCode: "",
+        roomName: "",
+        roomCreator: "",
+        playerSide: "w",
+        currentUser: "MKA Oyuncu",
+        rooms: []
     };
 
     const els = {
@@ -65,8 +72,170 @@
         flipBoardBtn: document.getElementById("flipBoardBtn"),
         undoMoveBtn: document.getElementById("undoMoveBtn"),
         promotionModal: document.getElementById("promotionModal"),
-        promotionChoices: document.getElementById("promotionChoices")
+        promotionChoices: document.getElementById("promotionChoices"),
+        roomInfoPill: null,
+        roomHostLabel: null,
+        deleteActiveRoomBtn: null
     };
+
+    function resolveCurrentUser() {
+        try {
+            if (typeof window.getDiscordUsername === "function") {
+                const u = window.getDiscordUsername();
+                if (u && String(u).trim()) return String(u).trim();
+            }
+        } catch (_) {}
+
+        try {
+            const direct =
+                localStorage.getItem("discordUsername") ||
+                sessionStorage.getItem("discordUsername") ||
+                localStorage.getItem("mka_username") ||
+                "";
+            if (direct && String(direct).trim()) return String(direct).trim();
+        } catch (_) {}
+
+        try {
+            const keys = ["mka_discord_user", "discordUser", "user"];
+            for (const key of keys) {
+                const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
+                if (!raw) continue;
+                const parsed = JSON.parse(raw);
+                if (parsed && (parsed.username || parsed.name)) {
+                    return String(parsed.username || parsed.name).trim();
+                }
+            }
+        } catch (_) {}
+
+        return "MKA Oyuncu";
+    }
+
+    function loadRooms() {
+        try {
+            const raw = localStorage.getItem(ROOMS_STORAGE_KEY);
+            if (!raw) return [];
+            const parsed = JSON.parse(raw);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveRooms() {
+        try {
+            localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(state.rooms));
+        } catch (_) {}
+    }
+
+    function ensureTableRoomBar() {
+        if (els.roomInfoPill) return;
+        const container =
+            document.querySelector(".chess-workspace .container") ||
+            document.querySelector(".container") ||
+            document.body;
+        const layout = document.querySelector(".chess-layout") || (els.board && els.board.parentElement);
+        if (!container) return;
+
+        const bar = document.createElement("div");
+        bar.style.cssText = [
+            "display:flex",
+            "flex-wrap:wrap",
+            "align-items:center",
+            "justify-content:space-between",
+            "gap:10px",
+            "margin-bottom:14px",
+            "padding:10px 14px",
+            "border-radius:12px",
+            "background:rgba(24,6,9,0.88)",
+            "border:1px solid rgba(255,70,95,0.28)"
+        ].join(";");
+
+        bar.innerHTML = [
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">',
+            '  <span id="tableRoomPill" class="chess-table-code-pill">MASA</span>',
+            '  <span id="tableRoomHost" class="chess-table-meta-text">Kurucu: —</span>',
+            "</div>",
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">',
+            '  <a href="' + LOBBY_PAGE_URL + '" class="chess-btn chess-btn-ghost chess-btn-sm">Lobiler</a>',
+            '  <button type="button" id="tableDeleteRoomBtn" class="chess-btn chess-btn-ghost chess-btn-sm" style="display:none;border-color:rgba(255,80,110,0.5);color:#ff8ea1;">Odayı Sil</button>',
+            "</div>"
+        ].join("");
+
+        if (layout && layout.parentElement === container) {
+            container.insertBefore(bar, layout);
+        } else {
+            container.prepend(bar);
+        }
+
+        els.roomInfoPill = document.getElementById("tableRoomPill");
+        els.roomHostLabel = document.getElementById("tableRoomHost");
+        els.deleteActiveRoomBtn = document.getElementById("tableDeleteRoomBtn");
+
+        if (els.deleteActiveRoomBtn) {
+            els.deleteActiveRoomBtn.addEventListener("click", () => {
+                if (!state.roomCode || state.roomCreator !== state.currentUser) return;
+                state.rooms = state.rooms.filter((r) => r.code !== state.roomCode);
+                saveRooms();
+                window.location.href = LOBBY_PAGE_URL;
+            });
+        }
+    }
+
+    function applyRoomFromUrlOrStorage() {
+        state.currentUser = resolveCurrentUser();
+        state.rooms = loadRooms();
+
+        const params = new URLSearchParams(window.location.search || "");
+        const urlCode = (params.get("oda") || "").trim().toUpperCase();
+        const urlName = (params.get("ad") || "").trim();
+        const urlSide = (params.get("renk") || "").trim();
+        const urlCreator = (params.get("kurucu") || "").trim();
+
+        const matchedRoom = urlCode
+            ? state.rooms.find((r) => (r.code || "").toUpperCase() === urlCode)
+            : null;
+
+        if (matchedRoom) {
+            state.roomCode = matchedRoom.code;
+            state.roomName = matchedRoom.name || urlName || matchedRoom.code;
+            state.roomCreator = matchedRoom.creator || urlCreator || state.currentUser;
+            state.playerSide = matchedRoom.side === "b" ? "b" : "w";
+        } else if (urlCode || urlName) {
+            state.roomCode = urlCode || "MKA-MASA";
+            state.roomName = urlName || state.roomCode;
+            state.roomCreator = urlCreator || state.currentUser;
+            state.playerSide = urlSide === "b" ? "b" : "w";
+        } else if (state.rooms.length > 0) {
+            const first = state.rooms[0];
+            state.roomCode = first.code;
+            state.roomName = first.name || first.code;
+            state.roomCreator = first.creator || state.currentUser;
+            state.playerSide = first.side === "b" ? "b" : "w";
+        }
+
+        state.flipped = state.playerSide === "b";
+        if (els.roomInput && state.roomCode) {
+            els.roomInput.value = state.roomCode;
+        }
+    }
+
+    function renderTableRoomHeader() {
+        ensureTableRoomBar();
+        if (els.roomInfoPill) {
+            els.roomInfoPill.textContent = state.roomCode
+                ? `${state.roomCode}${state.roomName ? " • " + state.roomName : ""}`
+                : "YEREL MASA";
+        }
+        if (els.roomHostLabel) {
+            els.roomHostLabel.textContent = state.roomCreator
+                ? `Kurucu: ${state.roomCreator}`
+                : "Kurucu: —";
+        }
+        if (els.deleteActiveRoomBtn) {
+            const canDelete = Boolean(state.roomCode) && state.roomCreator === state.currentUser;
+            els.deleteActiveRoomBtn.style.display = canDelete ? "inline-flex" : "none";
+        }
+    }
 
     function createInitialBoard() {
         const backRank = ["r", "n", "b", "q", "k", "b", "n", "r"];
@@ -688,7 +857,9 @@
         state.enPassant = null;
         state.pendingPromotion = null;
         state.gameOver = false;
-        state.statusText = "Yeni oyun başladı. Hamleni yapabilirsin.";
+        state.statusText = state.roomName
+            ? `"${state.roomName}" masası hazır. Hamleni yapabilirsin.`
+            : "Yeni oyun başladı. Hamleni yapabilirsin.";
         closePromotionModal();
         renderAll();
     }
@@ -870,6 +1041,7 @@
     }
 
     function renderAll() {
+        renderTableRoomHeader();
         renderBoard();
         renderCapturedPieces();
         renderPlayerStrips();
@@ -901,9 +1073,20 @@
                     renderStatus();
                     return;
                 }
+                const matched = state.rooms.find((r) => (r.code || "").toUpperCase() === code);
+                if (matched) {
+                    state.roomCode = matched.code;
+                    state.roomName = matched.name || matched.code;
+                    state.roomCreator = matched.creator || state.currentUser;
+                    state.playerSide = matched.side === "b" ? "b" : "w";
+                    state.flipped = state.playerSide === "b";
+                    state.statusText = `"${state.roomName}" odasına bağlanıldı (${state.roomCode}).`;
+                    renderAll();
+                    return;
+                }
                 state.roomCode = code;
                 state.statusText = `Masa kodu aktif: ${code} (Yerel masa modu hazır).`;
-                renderStatus();
+                renderAll();
             });
         }
 
@@ -924,6 +1107,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+        applyRoomFromUrlOrStorage();
         bindEvents();
         resetGame();
     });
