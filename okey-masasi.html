@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Okey Masası | Atatürk Discord Sunucusu</title>
-    <!-- CSS Dosyası Ayrı Bağlandı -->
     <link rel="stylesheet" href="okey-masasi.css">
 </head>
 <body>
@@ -13,12 +12,12 @@
     <header class="top-bar">
         <div class="top-left">
             <a href="okey.html" class="btn-back">← Lobiye Dön</a>
-            <span class="room-title" id="displayRoomName">DENEME</span>
-            <span class="room-code-badge" id="displayRoomCode">Oda Kodu: #MKA224</span>
+            <span class="room-title" id="displayRoomName">Masa Yükleniyor...</span>
+            <span class="room-code-badge" id="displayRoomCode" style="display:none;"></span>
         </div>
         <div class="user-profile">
             <span class="status-dot"></span>
-            <span id="myDiscordNameTop">huseyin_0502</span>
+            <span id="myDiscordNameTop">Yükleniyor...</span>
         </div>
     </header>
 
@@ -32,55 +31,47 @@
             <div class="top-player-area">
                 <div class="player-tag" id="topPlayerTag">
                     <span class="discord-badge">DC</span>
-                    <span id="topPlayerName">kaan_ankara06</span>
+                    <span id="topPlayerName">Boş Koltuk</span>
                 </div>
                 <div class="mini-rack" id="topRack"></div>
             </div>
-                        <!-- 2. ORTA SATIR (SOL OYUNCU - MASA ORTASI - SAĞ OYUNCU) -->
+
+            <!-- 2. ORTA SATIR (SOL OYUNCU - MASA ORTASI - SAĞ OYUNCU) -->
             <div class="middle-row">
                 
                 <!-- SOL OYUNCU -->
                 <div class="side-player-area">
                     <div class="player-tag" id="leftPlayerTag">
                         <span class="discord-badge">DC</span>
-                        <span id="leftPlayerName">elif.yldz</span>
+                        <span id="leftPlayerName">Boş Koltuk</span>
                     </div>
                     <div class="side-rack" id="leftRack"></div>
                 </div>
 
-                <!-- MASA ORTASI (ATILAN TAŞ KÖŞELERİ + 2 DESTE + GÖSTERGE) -->
+                <!-- MASA ORTASI -->
                 <div class="table-center">
-                    
-                    <!-- Sol Üst: Karşı Oyuncunun Attığı Taş -->
                     <div class="discard-slot discard-top-left" id="discardTopLeft">
                         Karşı<br>Atılan
                     </div>
 
-                    <!-- Sağ Üst: Sağ Oyuncunun Attığı Taş -->
                     <div class="discard-slot discard-top-right" id="discardTopRight">
                         Sağ<br>Atılan
                     </div>
 
-                    <!-- Sol Alt: Sol Oyuncunun Sana Attığı Taş (Tıklayıp Çekebilirsin) -->
                     <div class="discard-slot discard-bottom-left" id="discardBottomLeft" title="Soldan taş çekmek için tıkla">
                         Soldan<br>Çek
                     </div>
 
-                    <!-- Sağ Alt: SENİN TAŞ SÜRÜKLEYİP BIRAKACAĞIN ALAN -->
                     <div class="discard-slot discard-bottom-right" id="discardDropZone">
                         Taşı Buraya<br>Sürükle
                     </div>
 
-                    <!-- TAM ORTA: GÖSTERGE TAŞI VE YAN YANA 2 DESTE -->
                     <div class="center-decks-container">
-                        
-                        <!-- ÜSTTE GÖSTERGE TAŞI (Örn: Okey Sarı 5 ise burada Sarı 4 durur) -->
                         <div class="indicator-box">
                             <span class="indicator-title">GÖSTERGE</span>
                             <div id="indicatorTileSlot"></div>
                         </div>
 
-                        <!-- ALTTA 2 DESTE TAŞ VE KALAN SAYI -->
                         <div class="two-decks-wrapper" id="drawDeckBtn" title="Ortadan taş çekmek için tıkla">
                             <div class="deck-pile">
                                 <span class="deck-count" id="deckCountLeft">24</span>
@@ -91,7 +82,6 @@
                                 <span class="deck-text">ÇEK</span>
                             </div>
                         </div>
-
                     </div>
                 </div>
 
@@ -99,7 +89,7 @@
                 <div class="side-player-area">
                     <div class="player-tag" id="rightPlayerTag">
                         <span class="discord-badge">DC</span>
-                        <span id="rightPlayerName">mert_ist34</span>
+                        <span id="rightPlayerName">Boş Koltuk</span>
                     </div>
                     <div class="side-rack" id="rightRack"></div>
                 </div>
@@ -110,31 +100,30 @@
             <div class="bottom-player-area">
                 <div class="player-tag active-turn" id="myPlayerTag">
                     <span class="discord-badge">DC</span>
-                    <span id="myDiscordNameRack">huseyin_0502</span>
+                    <span id="myDiscordNameRack">Yükleniyor...</span>
                     <span class="turn-info" id="turnStatusText">• Sıra Sende (Taşını sağa sürükle)</span>
                 </div>
 
-                <!-- 28 Yuvalı Ahşap Istaka (En sol üst index 0) -->
                 <div class="my-rack">
                     <div class="rack-row" id="rackRowTop"></div>
                     <div class="rack-row" id="rackRowBottom"></div>
                 </div>
 
-                <!-- Alt Butonlar -->
                 <div class="action-bar">
-                    <button class="btn-action" onclick="sortTiles('series')">Seri Diz</button>
-                    <button class="btn-action" onclick="sortTiles('pairs')">Çift Diz</button>
-                    <button class="btn-action btn-finish" onclick="finishGame()">Bitir (El Aç)</button>
-                    <button class="btn-action" onclick="initGame()">Yeni El Dağıt</button>
+                    <button class="btn-action" id="btnSortSeries">Seri Diz</button>
+                    <button class="btn-action" id="btnSortPairs">Çift Diz</button>
+                    <button class="btn-action btn-finish" id="btnFinishGame">Bitir (El Aç)</button>
+                    <button class="btn-action" id="btnInitGame">Yeni El Dağıt</button>
                 </div>
             </div>
 
         </section>
-                <!-- SAĞ SOHBET PANELİ -->
+
+        <!-- SAĞ SOHBET PANELİ -->
         <aside class="chat-panel">
             <div class="chat-header">
-                <h3 id="chatRoomTitle">DENEME Sohbeti</h3>
-                <p id="chatRoomSub">Oda Kodu: #MKA224 • 4 Kişilik Masa</p>
+                <h3 id="chatRoomTitle">Oda Sohbeti</h3>
+                <p id="chatRoomSub">4 Kişilik Masa</p>
             </div>
             <div class="chat-messages" id="chatMessages"></div>
             <div class="chat-input-area">
@@ -145,31 +134,65 @@
 
     </main>
 
-        <!-- FIREBASE BAĞLANTI LİNKLERİ -->
-        <script type="module" src="firebase-config.js"></script>
-        <script type="module">
+    <script type="module">
+        import "./firebase-config.js";
 
+        function resolveDiscordUsername() {
+            if (typeof window.getDiscordUsername === "function") {
+                const u = window.getDiscordUsername();
+                if (u) return u.trim();
+            }
+            const direct = localStorage.getItem("discordUsername") || sessionStorage.getItem("discordUsername");
+            if (direct) return direct.trim();
+            try {
+                const parsed = JSON.parse(localStorage.getItem("mka_discord_user") || "null");
+                if (parsed && parsed.name) return String(parsed.name).trim();
+            } catch (_) {}
+            return "";
+        }
 
-
-    <script>
-        // 1. GERÇEK DISCORD KULLANICISI VE ODA BİLGİSİNİ AL
         const urlParams = new URLSearchParams(window.location.search);
         const roomId = urlParams.get("roomId") || localStorage.getItem("activeRoomId");
-        const myDiscordUser = getDiscordUsername();
+        const myDiscordUser = resolveDiscordUsername();
 
-        // Yetkisiz giriş varsa lobiye geri gönder
         if (!myDiscordUser || !roomId) {
             window.location.href = "okey.html";
         }
 
-        // Sağ üstte ve kendi ıstakanda SADECE kendi gerçek Discord adını göster
         document.getElementById("myDiscordNameTop").textContent = myDiscordUser;
         document.getElementById("myDiscordNameRack").textContent = myDiscordUser;
 
+        const db = window.db;
         const roomRef = db.ref("rooms/" + roomId);
         let mySeatKey = null;
+        let roomHostName = "";
 
-        // 2. ODADAKİ BOŞ KOLTUĞA OTURMA VE CANLI KOLTUK TAKİBİ
+        function cleanName(val) {
+            if (!val || typeof val !== "string") return "";
+            const trimmed = val.trim();
+            if (!trimmed || trimmed.toLowerCase() === "boş koltuk") return "";
+            return trimmed;
+        }
+
+        function applySeatNames(seats) {
+            const safeSeats = seats || {};
+            const allSeats = ["seat1", "seat2", "seat3", "seat4"];
+            const otherSeats = mySeatKey
+                ? allSeats.filter((k) => k !== mySeatKey)
+                : ["seat2", "seat3", "seat4"];
+
+            const rightUser = cleanName(safeSeats[otherSeats[0]]);
+            const topUser = cleanName(safeSeats[otherSeats[1]]);
+            const leftUser = cleanName(safeSeats[otherSeats[2]]);
+
+            document.getElementById("rightPlayerName").textContent = rightUser || "Boş Koltuk";
+            document.getElementById("topPlayerName").textContent = topUser || "Boş Koltuk";
+            document.getElementById("leftPlayerName").textContent = leftUser || "Boş Koltuk";
+
+            renderOpponentRacks(Boolean(topUser), Boolean(leftUser), Boolean(rightUser));
+        }
+
+        // ODA BİLGİLERİ VE KOLTUK ATAMASI
         roomRef.once("value", (snapshot) => {
             const room = snapshot.val();
             if (!room) {
@@ -178,56 +201,69 @@
                 return;
             }
 
+            roomHostName = cleanName(room.host);
+            const isHost = roomHostName === myDiscordUser;
+            const roomCodeText = room.code || "#MKA000";
+
             document.getElementById("displayRoomName").textContent = room.name;
-            document.getElementById("displayRoomCode").textContent = `Oda Kodu: ${room.code || "#MKA224"}`;
             document.getElementById("chatRoomTitle").textContent = `${room.name} Sohbeti`;
-            document.getElementById("chatRoomSub").textContent = `Oda Kodu: ${room.code || "#MKA224"} • Canlı Masa`;
 
-            const seats = room.seats || { seat1: "", seat2: "", seat3: "", seat4: "" };
+            const codeBadge = document.getElementById("displayRoomCode");
+            const chatSub = document.getElementById("chatRoomSub");
+            if (isHost) {
+                codeBadge.textContent = `Oda Kodu: ${roomCodeText}`;
+                codeBadge.style.display = "inline-flex";
+                chatSub.textContent = `Oda Kodu: ${roomCodeText} • 4 Kişilik Masa`;
+            } else {
+                codeBadge.style.display = "none";
+                chatSub.textContent = `${room.name} • 4 Kişilik Masa`;
+            }
 
-            // Zaten bir koltukta oturuyor muyum kontrol et
-            for (let key of ["seat1", "seat2", "seat3", "seat4"]) {
+            const rawSeats = room.seats || {};
+            const seats = {
+                seat1: cleanName(rawSeats.seat1),
+                seat2: cleanName(rawSeats.seat2),
+                seat3: cleanName(rawSeats.seat3),
+                seat4: cleanName(rawSeats.seat4)
+            };
+
+            for (const key of ["seat1", "seat2", "seat3", "seat4"]) {
                 if (seats[key] === myDiscordUser) {
                     mySeatKey = key;
                     break;
                 }
             }
 
-            // Oturmuyorsam ilk BOŞ koltuğa otur
             if (!mySeatKey) {
-                for (let key of ["seat1", "seat2", "seat3", "seat4"]) {
+                for (const key of ["seat1", "seat2", "seat3", "seat4"]) {
                     if (!seats[key]) {
                         mySeatKey = key;
+                        seats[key] = myDiscordUser;
                         roomRef.child("seats/" + key).set(myDiscordUser);
                         break;
                     }
                 }
             }
 
-            // Sayfadan çıkarsa koltuğu tekrar boşalt
             if (mySeatKey) {
                 roomRef.child("seats/" + mySeatKey).onDisconnect().set("");
             }
+
+            applySeatNames(seats);
         });
 
-        // Masadaki 4 koltuğu canlı dinle (Gelenlerin Discord adı, gelmeyenlerin "Boş Koltuk" yazar)
-        roomRef.child("seats").on("value", (snapshot) => {
-            const seats = snapshot.val() || {};
-            const allSeats = ["seat1", "seat2", "seat3", "seat4"];
-            const otherSeats = allSeats.filter(k => k !== mySeatKey);
-
-            const rightUser = seats[otherSeats[0]] || "";
-            const topUser = seats[otherSeats[1]] || "";
-            const leftUser = seats[otherSeats[2]] || "";
-
-            document.getElementById("rightPlayerName").textContent = rightUser ? rightUser : "Boş Koltuk";
-            document.getElementById("topPlayerName").textContent = topUser ? topUser : "Boş Koltuk";
-            document.getElementById("leftPlayerName").textContent = leftUser ? leftUser : "Boş Koltuk";
-
-            renderOpponentRacks(Boolean(topUser), Boolean(leftUser), Boolean(rightUser));
+        // ODA SİLİNİRSE VEYA KOLTUKLAR DEĞİŞİRSE CANLI YANSIT
+        roomRef.on("value", (snapshot) => {
+            const room = snapshot.val();
+            if (!room) {
+                alert("Bu oda kurucu tarafından kapatıldı.");
+                window.location.href = "okey.html";
+                return;
+            }
+            applySeatNames(room.seats || {});
         });
 
-        // 3. OYUN DEĞİŞKENLERİ VE TAŞ MOTORU
+        // TAŞ MOTORU
         const colors = ["red", "blue", "black", "yellow"];
         let deck = [];
         let indicatorTile = null;
@@ -251,9 +287,9 @@
         }
 
         function createDeck() {
-            let newDeck = [];
+            const newDeck = [];
             for (let set = 0; set < 2; set++) {
-                for (let c of colors) {
+                for (const c of colors) {
                     for (let n = 1; n <= 13; n++) {
                         newDeck.push({ color: c, number: n, isFake: false });
                     }
@@ -268,6 +304,7 @@
             }
             return newDeck;
         }
+
         function updateDeckCounts() {
             document.getElementById("deckCountLeft").textContent = Math.ceil(deck.length / 2);
             document.getElementById("deckCountRight").textContent = Math.floor(deck.length / 2);
@@ -340,7 +377,7 @@
             if (!rackSlots[0]) {
                 rackSlots[0] = newTile;
             } else {
-                let emptyIdx = rackSlots.indexOf(null);
+                const emptyIdx = rackSlots.indexOf(null);
                 if (emptyIdx !== -1) {
                     for (let i = emptyIdx; i > 0; i--) rackSlots[i] = rackSlots[i - 1];
                     rackSlots[0] = newTile;
@@ -350,7 +387,7 @@
         }
 
         document.getElementById("drawDeckBtn").addEventListener("click", () => {
-            if (rackSlots.filter(t => t !== null).length >= 15) {
+            if (rackSlots.filter((t) => t !== null).length >= 15) {
                 alert("Elinde zaten 15 taş var! Önce sağ alt alana bir taş sürükleyip atmalısın.");
                 return;
             }
@@ -366,7 +403,7 @@
             e.preventDefault();
             dropZone.classList.remove("drag-over");
             if (draggedSlotIndex === null || !rackSlots[draggedSlotIndex]) return;
-            if (rackSlots.filter(t => t !== null).length < 15) {
+            if (rackSlots.filter((t) => t !== null).length < 15) {
                 alert("Taş atmak için önce ortadan taş çekmelisin (15 taşın olmalı).");
                 return;
             }
@@ -379,7 +416,7 @@
         });
 
         function sortTiles(mode) {
-            let tiles = rackSlots.filter(t => t !== null);
+            const tiles = rackSlots.filter((t) => t !== null);
             if (mode === "series") tiles.sort((a, b) => a.color.localeCompare(b.color) || a.number - b.number);
             else tiles.sort((a, b) => a.number - b.number || a.color.localeCompare(b.color));
             rackSlots = new Array(28).fill(null);
@@ -393,9 +430,12 @@
 
         function initGame() {
             deck = createDeck();
-            let indIdx = deck.findIndex(t => !t.isFake);
+            const indIdx = deck.findIndex((t) => !t.isFake);
             indicatorTile = deck.splice(indIdx, 1)[0];
-            realOkeyTile = { color: indicatorTile.color, number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1 };
+            realOkeyTile = {
+                color: indicatorTile.color,
+                number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1
+            };
 
             const indSlot = document.getElementById("indicatorTileSlot");
             indSlot.innerHTML = "";
@@ -407,7 +447,12 @@
             renderRack();
         }
 
-        // 4. CANLI MASA SOHBETİ
+        document.getElementById("btnSortSeries").addEventListener("click", () => sortTiles("series"));
+        document.getElementById("btnSortPairs").addEventListener("click", () => sortTiles("pairs"));
+        document.getElementById("btnFinishGame").addEventListener("click", finishGame);
+        document.getElementById("btnInitGame").addEventListener("click", initGame);
+
+        // CANLI MASA SOHBETİ
         const chatBox = document.getElementById("chatMessages");
         const chatInput = document.getElementById("chatInput");
         const sendChatBtn = document.getElementById("sendChatBtn");
@@ -415,7 +460,7 @@
         function sendRoomChat() {
             const text = chatInput.value.trim();
             if (!text) return;
-            roomRef.child("chat").push({ sender: myDiscordUser, text: text, time: Date.now() });
+            roomRef.child("chat").push({ sender: myDiscordUser, text, time: Date.now() });
             chatInput.value = "";
         }
 
