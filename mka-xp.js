@@ -1,16 +1,17 @@
 /* =========================================================
-   MKA ORTAK XP VE SEVIYE SISTEMI
+   MKA ORTAK XP VE SEVIYE SISTEMI — mka-xp.js
    - Okey: +10 XP
    - Amiral Battı: +5 XP
    - Satranç: +15 XP
    - Adam Asmaca: +5 XP
-   Seviye: Her 100 XP = +1 Seviye (Sv. 1 başlangıç)
+   Her 100 XP = +1 Seviye (Sv. 1 başlangıç)
    ========================================================= */
 
 (function () {
     "use strict";
 
     var XP_PER_LEVEL = 100;
+    var matchAwardedLock = false;
 
     var GAME_XP_REWARDS = {
         okey: 10,
@@ -42,6 +43,18 @@
             neededForNext: XP_PER_LEVEL - inLevelXp,
             percent: Math.min(100, Math.round((inLevelXp / XP_PER_LEVEL) * 100))
         };
+    }
+
+    function buildUserKey(username, discordId) {
+        var idStr = String(discordId || "").trim();
+        var nameStr = String(username || "").trim();
+        if (idStr) {
+            return "id_" + idStr.replace(/[^a-zA-Z0-9_-]/g, "_");
+        }
+        if (nameStr) {
+            return "user_" + encodeURIComponent(nameStr.toLocaleLowerCase("tr-TR")).replace(/%/g, "_");
+        }
+        return "";
     }
 
     function getCurrentUserIdentity() {
@@ -93,20 +106,8 @@
         };
     }
 
-    function buildUserKey(username, discordId) {
-        var idStr = String(discordId || "").trim();
-        var nameStr = String(username || "").trim();
-        if (idStr) {
-            return "id_" + idStr.replace(/[^a-zA-Z0-9_-]/g, "_");
-        }
-        if (nameStr) {
-            return "user_" + encodeURIComponent(nameStr.toLocaleLowerCase("tr-TR")).replace(/%/g, "_");
-        }
-        return "";
-    }
-
     function waitForDb(maxWaitMs) {
-        var limit = typeof maxWaitMs === "number" ? maxWaitMs : 4500;
+        var limit = typeof maxWaitMs === "number" ? maxWaitMs : 5000;
         return new Promise(function (resolve) {
             if (window.db && typeof window.db.ref === "function") {
                 resolve(window.db);
@@ -134,7 +135,7 @@
         var key = buildUserKey(username, discordId);
         if (!key) return Promise.resolve(false);
 
-        return waitForDb(4000).then(function (db) {
+        return waitForDb(4500).then(function (db) {
             if (!db) return false;
             return db.ref("leaderboard/" + key).transaction(function (curr) {
                 var now = Date.now();
@@ -195,11 +196,19 @@
                 setTimeout(function () {
                     if (toast.parentNode) toast.parentNode.removeChild(toast);
                 }, 260);
-            }, 3200);
+            }, 3400);
         } catch (_) {}
     }
 
+    function resetMatchAwardLock() {
+        matchAwardedLock = false;
+    }
+
     function awardGameXp(gameKey, customAmount, targetUserObj) {
+        if (matchAwardedLock && !targetUserObj) {
+            return Promise.resolve({ ok: false, addedXp: 0, reason: "already_awarded" });
+        }
+
         var ident = getCurrentUserIdentity();
         var targetName = (targetUserObj && targetUserObj.username)
             ? String(targetUserObj.username).trim()
@@ -221,7 +230,11 @@
             return Promise.resolve({ ok: false, addedXp: amount, reason: "no_user" });
         }
 
-        return waitForDb(4500).then(function (db) {
+        if (!targetUserObj) {
+            matchAwardedLock = true;
+        }
+
+        return waitForDb(5000).then(function (db) {
             if (!db) {
                 return { ok: false, addedXp: amount, reason: "no_db" };
             }
@@ -273,6 +286,60 @@
         });
     }
 
+    function detectCurrentGameKey() {
+        var path = (window.location.pathname || "").toLocaleLowerCase("tr-TR");
+        if (path.indexOf("okey") !== -1) return "okey";
+        if (path.indexOf("amiral") !== -1 || path.indexOf("battleship") !== -1) return "amiralBatti";
+        if (path.indexOf("satranc") !== -1 || path.indexOf("santranc") !== -1 || path.indexOf("chess") !== -1) return "satranc";
+        if (path.indexOf("adam-asmaca") !== -1 || path.indexOf("hangman") !== -1) return "adamAsmaca";
+        return "";
+    }
+
+    function watchDomForWinBanner() {
+        var gameKey = detectCurrentGameKey();
+        if (!gameKey || gameKey === "adamAsmaca") return;
+
+        var winPhrases = [
+            "kazandın",
+            "kazandi",
+            "kazandı",
+            "tebrikler",
+            "galibiyet",
+            "şah mat",
+            "sah mat",
+            "mat oldu"
+        ];
+
+        function checkNodeText(node) {
+            if (matchAwardedLock || !node) return;
+            var txt = (node.innerText || node.textContent || "").trim().toLocaleLowerCase("tr-TR");
+            if (!txt || txt.length > 220) return;
+            for (var i = 0; i < winPhrases.length; i++) {
+                if (txt.indexOf(winPhrases[i]) !== -1) {
+                    awardGameXp(gameKey);
+                    break;
+                }
+            }
+        }
+
+        if (typeof MutationObserver === "function") {
+            var observer = new MutationObserver(function (mutations) {
+                if (matchAwardedLock) return;
+                for (var i = 0; i < mutations.length; i++) {
+                    var target = mutations[i].target;
+                    if (target && target.nodeType === 1) {
+                        checkNodeText(target);
+                    }
+                }
+            });
+            observer.observe(document.body || document.documentElement, {
+                childList: true,
+                subtree: true,
+                characterData: true
+            });
+        }
+    }
+
     function watchAllUsersToLeaderboard() {
         waitForDb(4500).then(function (db) {
             if (!db) return;
@@ -301,11 +368,13 @@
         getCurrentUserIdentity: getCurrentUserIdentity,
         ensureUserProfileInFirebase: ensureUserProfileInFirebase,
         awardGameXp: awardGameXp,
+        resetMatchLock: resetMatchAwardLock,
         showToast: showToastNotification
     };
 
     document.addEventListener("DOMContentLoaded", function () {
         ensureUserProfileInFirebase();
         watchAllUsersToLeaderboard();
+        watchDomForWinBanner();
     });
 })();
