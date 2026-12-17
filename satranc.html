@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satranç Odaları</title>
+    <link rel="stylesheet" href="santranc.css">
+</head>
+<body>
+    <main class="sayfa">
+        <header class="ust-bar">
+            <a href="index.html" class="geri-link">← Oyunlar ve Eğlence</a>
+            <h1>Satranç Odaları</h1>
+            <span id="aktifOyuncuEtiket" class="oyuncu-etiket">Oyuncu: MKA Oyuncu</span>
+        </header>
+
+        <!-- Oda Kur -->
+        <section class="kutu">
+            <h2>Oda Kur</h2>
+            <div class="satir">
+                <input type="text" id="odaAdiInput" class="girdi" placeholder="Oda adı gir..." maxlength="30">
+                <select id="odaRenkSelect" class="secim" aria-label="Taş Rengi">
+                    <option value="w">Beyaz</option>
+                    <option value="b">Siyah</option>
+                    <option value="random">Rastgele</option>
+                </select>
+                <button type="button" id="odaKurBtn" class="btn-ana">Oda Kur</button>
+            </div>
+        </section>
+
+        <!-- Oda Kodu ile Katıl -->
+        <section class="kutu">
+            <h2>Oda Kodu ile Katıl</h2>
+            <div class="satir">
+                <input type="text" id="odaKodInput" class="girdi" placeholder="Oda kodu gir..." maxlength="20">
+                <button type="button" id="odaKodKatilBtn" class="btn-ana">Masaya Gir</button>
+            </div>
+        </section>
+
+        <!-- Mevcut Satranç Odaları -->
+        <section class="kutu">
+            <div class="kutu-ust">
+                <h2>Mevcut Satranç Odaları</h2>
+                <span id="odaSayisiEtiket" class="bilgi-yazi">0 Oda</span>
+            </div>
+            <div id="mevcutOdalarListesi" class="odalar-grid"></div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var STORAGE_KEY = "mka_satranc_odalar_v3";
+            var OYUN_SAYFASI = "santranc-oyun.html";
+
+            function kullaniciBul() {
+                try {
+                    if (typeof window.getDiscordUsername === "function") {
+                        var u = window.getDiscordUsername();
+                        if (u && String(u).trim()) return String(u).trim();
+                    }
+                } catch (_) {}
+                try {
+                    var v =
+                        localStorage.getItem("discordUsername") ||
+                        sessionStorage.getItem("discordUsername") ||
+                        localStorage.getItem("mka_username") ||
+                        "";
+                    if (v && String(v).trim()) return String(v).trim();
+                } catch (_) {}
+                return "MKA Oyuncu";
+            }
+
+            var aktifKullanici = kullaniciBul();
+            var odalar = [];
+
+            var el = {
+                oyuncuEtiket: document.getElementById("aktifOyuncuEtiket"),
+                odaAdiInput: document.getElementById("odaAdiInput"),
+                odaRenkSelect: document.getElementById("odaRenkSelect"),
+                odaKurBtn: document.getElementById("odaKurBtn"),
+                odaKodInput: document.getElementById("odaKodInput"),
+                odaKodKatilBtn: document.getElementById("odaKodKatilBtn"),
+                odaSayisi: document.getElementById("odaSayisiEtiket"),
+                odalarGrid: document.getElementById("mevcutOdalarListesi")
+            };
+
+            function odalariOku() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return [];
+                    var arr = JSON.parse(raw);
+                    return Array.isArray(arr) ? arr : [];
+                } catch (_) {
+                    return [];
+                }
+            }
+
+            function odalariKaydet() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(odalar));
+                } catch (_) {}
+            }
+
+            function masayaGit(oda) {
+                var params = new URLSearchParams();
+                if (oda.kod) params.set("oda", oda.kod);
+                if (oda.ad) params.set("ad", oda.ad);
+                if (oda.renk) params.set("renk", oda.renk);
+                if (oda.kurucu) params.set("kurucu", oda.kurucu);
+                window.location.href = OYUN_SAYFASI + "?" + params.toString();
+            }
+
+            function odaKur() {
+                var girilenAd = el.odaAdiInput ? el.odaAdiInput.value.trim() : "";
+                var odaAdi = girilenAd || (aktifKullanici + " Odası");
+                var renk = el.odaRenkSelect ? el.odaRenkSelect.value : "w";
+                if (renk === "random") renk = Math.random() < 0.5 ? "w" : "b";
+
+                var yeniOda = {
+                    id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+                    kod: "MKA-" + Math.floor(1000 + Math.random() * 9000),
+                    ad: odaAdi,
+                    kurucu: aktifKullanici,
+                    renk: renk
+                };
+
+                odalar.unshift(yeniOda);
+                odalariKaydet();
+                masayaGit(yeniOda);
+            }
+
+            function kodIleGir() {
+                var kod = el.odaKodInput ? el.odaKodInput.value.trim().toUpperCase() : "";
+                if (!kod) return;
+
+                var bulunan = odalar.find(function (r) {
+                    return String(r.kod || "").toUpperCase() === kod;
+                });
+
+                if (bulunan) {
+                    masayaGit(bulunan);
+                } else {
+                    masayaGit({
+                        kod: kod,
+                        ad: "Masa (" + kod + ")",
+                        kurucu: "",
+                        renk: "w"
+                    });
+                }
+            }
+
+            function odaSil(odaId) {
+                var hedef = odalar.find(function (r) { return r.id === odaId; });
+                if (!hedef || hedef.kurucu !== aktifKullanici) return;
+                odalar = odalar.filter(function (r) { return r.id !== odaId; });
+                odalariKaydet();
+                odalarCiz();
+            }
+
+            function odalarCiz() {
+                if (el.odaSayisi) el.odaSayisi.textContent = odalar.length + " Oda";
+                if (!el.odalarGrid) return;
+                el.odalarGrid.innerHTML = "";
+
+                if (!odalar.length) {
+                    el.odalarGrid.innerHTML = '<div class="bos-mesaj">Henüz açık satranç odası yok.</div>';
+                    return;
+                }
+
+                odalar.forEach(function (oda) {
+                    var kart = document.createElement("div");
+                    kart.className = "oda-kart";
+
+                    var ust = document.createElement("div");
+                    ust.className = "oda-kart-ust";
+                    ust.innerHTML =
+                        '<span class="oda-kod">' + oda.kod + "</span>" +
+                        '<span class="bilgi-yazi">' + (oda.renk === "b" ? "Siyah" : "Beyaz") + "</span>";
+                    kart.appendChild(ust);
+
+                    var govde = document.createElement("div");
+                    govde.innerHTML =
+                        '<div class="oda-ad">' + oda.ad + "</div>" +
+                        '<div class="bilgi-yazi">Kurucu: ' + oda.kurucu + "</div>";
+                    kart.appendChild(govde);
+
+                    var aksiyon = document.createElement("div");
+                    aksiyon.className = "oda-aksiyon";
+
+                    var girBtn = document.createElement("button");
+                    girBtn.type = "button";
+                    girBtn.className = "btn-ana btn-kucuk";
+                    girBtn.textContent = "Masaya Gir";
+                    girBtn.addEventListener("click", function () {
+                        masayaGit(oda);
+                    });
+                    aksiyon.appendChild(girBtn);
+
+                    if (oda.kurucu === aktifKullanici) {
+                        var silBtn = document.createElement("button");
+                        silBtn.type = "button";
+                        silBtn.className = "btn-sil btn-kucuk";
+                        silBtn.textContent = "Odayı Sil";
+                        silBtn.addEventListener("click", function () {
+                            odaSil(oda.id);
+                        });
+                        aksiyon.appendChild(silBtn);
+                    }
+
+                    kart.appendChild(aksiyon);
+                    el.odalarGrid.appendChild(kart);
+                });
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                if (el.oyuncuEtiket) el.oyuncuEtiket.textContent = "Oyuncu: " + aktifKullanici;
+                odalar = odalariOku();
+                odalarCiz();
+
+                if (el.odaKurBtn) el.odaKurBtn.addEventListener("click", odaKur);
+                if (el.odaAdiInput) {
+                    el.odaAdiInput.addEventListener("keydown", function (e) {
+                        if (e.key === "Enter") { e.preventDefault(); odaKur(); }
+                    });
+                }
+                if (el.odaKodKatilBtn) el.odaKodKatilBtn.addEventListener("click", kodIleGir);
+                if (el.odaKodInput) {
+                    el.odaKodInput.addEventListener("keydown", function (e) {
+                        if (e.key === "Enter") { e.preventDefault(); kodIleGir(); }
+                    });
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
