@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satranç Oyunu | 1881 - 193∞ MKA</title>
+    <link rel="icon" type="image/png" href="atam.png">
+    <link rel="stylesheet" href="oyunlar.css">
+    <link rel="stylesheet" href="satranc-oyun.css">
+    <script>
+        (function () {
+            var fa = document.createElement("link");
+            fa.rel = "stylesheet";
+            fa.href = ["https://", "cdnjs", ".cloudflare.com", "/ajax/libs/font-awesome/6.4.0/css/all.min.css"].join("");
+            document.head.appendChild(fa);
+
+            var gf = document.createElement("link");
+            gf.rel = "stylesheet";
+            gf.href = ["https://", "fonts", ".googleapis.com", "/css2?family=Cinzel:wght@700;800&family=Montserrat:wght@400;600;700;800&display=swap"].join("");
+            document.head.appendChild(gf);
+        })();
+    </script>
+</head>
+<body class="chess-page">
+
+    <header class="navbar">
+        <div class="container nav-container">
+            <div class="nav-ataturk-bar-img" style="display:block !important;">
+                <img src="atam.png" alt="Mustafa Kemal Atatürk">
+            </div>
+            <a href="index.html" class="logo-fancy">
+                <div class="logo-flag-box">
+                    <img src="türkbayragi.png" alt="Türk Bayrağı">
+                </div>
+                <div class="logo-text-group">
+                    <span class="logo-main">MKA</span>
+                    <span class="logo-sub">DİSCORD SUNUCUSU</span>
+                </div>
+            </a>
+            <nav class="nav-links">
+                <a href="index.html">Ana Sayfa</a>
+                <a href="ataturk-kosesi.html">Atatürk Köşesi</a>
+                <a href="kanallar.html">Kanallar & Oyunlar</a>
+                <a href="kurallar.html">Kurallar & Bilgi</a>
+                <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
+                <a href="destek.html">Destek</a>
+            </nav>
+            <div class="nav-user-box unauthenticated" id="discordUserBox">
+                <span class="nav-user-dot"></span>
+                <span id="discordUsernameDisplay"></span>
+            </div>
+        </div>
+    </header>
+
+    <section class="page-header chess-header">
+        <div class="container">
+            <div class="chess-top-bar">
+                <a href="satranc.html" class="chess-back-btn">
+                    <i class="fa-solid fa-arrow-left"></i> Mevcut Satranç Lobileri
+                </a>
+                <div class="badge"><i class="fa-solid fa-chess-knight"></i> SATRANÇ MASASI</div>
+            </div>
+            <h1>Satranç</h1>
+            <p class="page-subtitle" id="activeLobbySubtitle">MKA Oyun Arenası Satranç Masası</p>
+        </div>
+    </section>
+
+    <main class="chess-workspace">
+        <div class="container">
+
+            <div class="chess-table-topbar">
+                <div class="chess-table-badge-group">
+                    <span class="chess-table-code-pill" id="activeLobbyCodePill">ODA: MKA-1923</span>
+                    <span class="chess-table-meta-text" id="activeLobbyMetaText">10 Dakika • Beyaz</span>
+                </div>
+                <a href="satranc.html" class="chess-btn chess-btn-ghost">
+                    <i class="fa-solid fa-arrow-left-long"></i> Lobiler Listesine Dön
+                </a>
+            </div>
+
+            <div class="chess-layout">
+
+                <!-- Sol / Ana Alan: Tahta ve Oyuncu Şeritleri -->
+                <section class="chess-board-panel">
+                    <div class="chess-player-strip top-player" id="topPlayerStrip">
+                        <div class="chess-player-meta">
+                            <span class="chess-piece-indicator black-piece" id="topPieceBadge"></span>
+                            <div>
+                                <div class="chess-player-name" id="topPlayerName">Rakip Bekleniyor...</div>
+                                <div class="chess-player-role" id="topPlayerStatus">Siyah Taşlar</div>
+                            </div>
+                        </div>
+                        <div class="chess-captured-row" id="topCapturedPieces" aria-label="Alınan taşlar"></div>
+                    </div>
+
+                    <div class="chess-board-frame">
+                        <div class="chess-rank-labels" aria-hidden="true">
+                            <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+                        </div>
+                        <div class="chess-board-core">
+                            <div class="chess-board" id="chessBoard" role="grid" aria-label="Satranç Tahtası"></div>
+                            <div class="chess-file-labels" aria-hidden="true">
+                                <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chess-player-strip bottom-player" id="bottomPlayerStrip">
+                        <div class="chess-player-meta">
+                            <span class="chess-piece-indicator white-piece" id="bottomPieceBadge"></span>
+                            <div>
+                                <div class="chess-player-name" id="bottomPlayerName">Sen</div>
+                                <div class="chess-player-role" id="bottomPlayerStatus">Beyaz Taşlar</div>
+                            </div>
+                        </div>
+                        <div class="chess-captured-row" id="bottomCapturedPieces" aria-label="Alınan taşlar"></div>
+                    </div>
+                </section>
+
+                <!-- Sağ Panel: Masa Durumu, Hamle Geçmişi ve Kontroller -->
+                <aside class="chess-sidebar">
+                    <div class="chess-card chess-status-card">
+                        <div class="chess-turn-header">
+                            <span class="chess-turn-dot white-turn" id="turnDot"></span>
+                            <span class="chess-turn-text" id="turnStatusText">Sıra: Beyaz</span>
+                        </div>
+                        <p class="chess-info-banner" id="gameInfoBanner">
+                            Taşa tıklayıp hedef kareyi seçerek hamleni yapabilirsin.
+                        </p>
+                    </div>
+
+                    <div class="chess-card chess-moves-card">
+                        <div class="chess-card-head">
+                            <h3><i class="fa-solid fa-list-ol"></i> Hamle Geçmişi</h3>
+                            <span class="chess-move-count" id="moveCountBadge">0 Hamle</span>
+                        </div>
+                        <div class="chess-moves-list" id="chessMoveList">
+                            <div class="chess-empty-moves">Henüz hamle yapılmadı.</div>
+                        </div>
+                    </div>
+
+                    <div class="chess-card chess-actions-card">
+                        <button type="button" id="newGameBtn" class="chess-btn chess-btn-accent">
+                            <i class="fa-solid fa-rotate-right"></i> Yeni Oyun
+                        </button>
+                        <button type="button" id="flipBoardBtn" class="chess-btn chess-btn-ghost">
+                            <i class="fa-solid fa-arrows-up-down"></i> Tahtayı Çevir
+                        </button>
+                        <button type="button" id="undoMoveBtn" class="chess-btn chess-btn-ghost">
+                            <i class="fa-solid fa-undo"></i> Hamle Geri Al
+                        </button>
+                    </div>
+                </aside>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Terfi Seçim Penceresi -->
+    <div class="chess-modal-backdrop hidden" id="promotionModal" role="dialog" aria-modal="true" aria-labelledby="promotionTitle">
+        <div class="chess-modal-card">
+            <h3 id="promotionTitle">Piyon Terfisi</h3>
+            <p>Piyonunun hangi taşa dönüşmesini istersin?</p>
+            <div class="chess-promotion-choices" id="promotionChoices">
+                <button type="button" class="chess-promo-btn" data-piece="q" aria-label="Vezir">♕<span>Vezir</span></button>
+                <button type="button" class="chess-promo-btn" data-piece="r" aria-label="Kale">♖<span>Kale</span></button>
+                <button type="button" class="chess-promo-btn" data-piece="b" aria-label="Fil">♗<span>Fil</span></button>
+                <button type="button" class="chess-promo-btn" data-piece="n" aria-label="At">♘<span>At</span></button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer chess-footer">
+        <div class="container">
+            <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
+        </div>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="asistan.js"></script>
+    <script>
+        (function () {
+            function readStoredDiscordUser() {
+                if (typeof window.getDiscordUsername === "function") {
+                    const fnUser = window.getDiscordUsername();
+                    if (fnUser && String(fnUser).trim()) return String(fnUser).trim();
+                }
+                const direct = localStorage.getItem("discordUsername") || sessionStorage.getItem("discordUsername");
+                if (direct && direct.trim()) return direct.trim();
+                try {
+                    const rawKeys = ["mka_discord_user", "discordUser", "user"];
+                    for (const key of rawKeys) {
+                        const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
+                        if (!raw) continue;
+                        const parsed = JSON.parse(raw);
+                        if (parsed && (parsed.username || parsed.name)) {
+                            return String(parsed.username || parsed.name).trim();
+                        }
+                    }
+                } catch (_) {}
+                return "";
+            }
+
+            const box = document.getElementById("discordUserBox");
+            const nameEl = document.getElementById("discordUsernameDisplay");
+            const user = readStoredDiscordUser();
+            if (box && nameEl) {
+                if (user) {
+                    nameEl.textContent = user;
+                    box.classList.remove("unauthenticated");
+                    box.style.display = "inline-flex";
+                } else {
+                    nameEl.textContent = "";
+                    box.classList.add("unauthenticated");
+                    box.style.display = "none";
+                }
+            }
+        })();
+    </script>
+    <script src="satranc-oyun.js"></script>
+</body>
+</html>
