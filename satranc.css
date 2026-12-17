@@ -9,6 +9,8 @@
         linear-gradient(180deg, #090405 0%, #150608 55%, #070304 100%);
     color: #f8fafc;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .chess-header {
@@ -48,6 +50,11 @@
 
 .chess-workspace {
     padding: 28px 0 56px;
+    flex: 1 0 auto;
+}
+
+.chess-footer {
+    margin-top: auto;
 }
 
 .hidden {
