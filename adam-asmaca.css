@@ -1,0 +1,725 @@
+/* =========================================================
+   MKA ADAM ASMACA — adam-asmaca.css
+   ========================================================= */
+
+:root {
+    --bg-dark: #140505;
+    --panel-bg: #220909;
+    --card-bg: #2b0b0b;
+    --border-red: #6e1414;
+    --accent-red: #c91e1e;
+    --accent-red-hover: #e02424;
+    --text-light: #ffdede;
+    --text-muted: #b87a7a;
+    --ok-green: #2ecc71;
+    --warn-gold: #f1c40f;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ÜST BAR */
+.top-bar {
+    height: 60px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-red);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    gap: 12px;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.btn-back {
+    background: #3a1010;
+    color: #fff;
+    border: 1px solid var(--border-red);
+    padding: 7px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.btn-back:hover {
+    background: var(--accent-red);
+}
+
+.page-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    white-space: nowrap;
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #330d0d;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-red);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--ok-green);
+    border-radius: 50%;
+}
+
+/* ANA OYUN ALANI */
+.game-wrapper {
+    flex: 1;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-red);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-light);
+    padding-bottom: 10px;
+    border-bottom: 1px solid #3d1212;
+}
+
+/* DARAĞACI ÇİZİMİ */
+.hangman-box {
+    background: #170606;
+    border: 1px solid var(--border-red);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hangman-svg {
+    width: 100%;
+    max-width: 220px;
+    height: 220px;
+}
+
+.gallows-line {
+    stroke: #b87a7a;
+    stroke-width: 5;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.body-part {
+    stroke: #ff6b6b;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    fill: none;
+    display: none;
+}
+
+.body-part.visible {
+    display: block;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border: 1px solid #481111;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.stat-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.btn-primary {
+    background: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-primary:hover {
+    background: var(--accent-red-hover);
+}
+
+.btn-secondary {
+    background: #3a1010;
+    color: var(--text-light);
+    border: 1px solid var(--border-red);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-secondary:hover {
+    background: #531515;
+}
+
+/* SAĞ PANEL: KELİME VE KLAVYE */
+.top-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.category-badge {
+    background: #330d0d;
+    border: 1px solid var(--border-red);
+    color: var(--text-light);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.status-banner {
+    background: #170606;
+    border: 1px solid var(--border-red);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.status-banner.win {
+    border-color: var(--ok-green);
+    color: #a7f3c5;
+}
+
+.status-banner.lose {
+    border-color: #ff5252;
+    color: #ffb3b3;
+}
+
+.word-display {
+    background: #170606;
+    border: 1px solid var(--border-red);
+    border-radius: 12px;
+    padding: 26px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 104px;
+}
+
+.letter-slot {
+    width: 38px;
+    height: 48px;
+    border-bottom: 3px solid var(--accent-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+.letter-slot.revealed {
+    color: #ffdede;
+}
+
+.letter-slot.missed-reveal {
+    color: #ff6b6b;
+    border-bottom-color: #ff6b6b;
+}
+
+.wrong-letters-box {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.wrong-letters-box strong {
+    color: #ff8080;
+}
+
+.keyboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 8px;
+}
+
+.key-btn {
+    background: var(--card-bg);
+    color: #fff;
+    border: 1px solid var(--border-red);
+    border-radius: 8px;
+    padding: 10px 0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.key-btn:hover:not(:disabled) {
+    background: var(--accent-red);
+    border-color: #ff6b6b;
+}
+
+.key-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.key-btn.correct {
+    background: rgba(46, 204, 113, 0.22);
+    border-color: var(--ok-green);
+    color: #a7f3c5;
+    opacity: 1;
+}
+
+.key-btn.wrong {
+    background: rgba(201, 30, 30, 0.22);
+    border-color: #ff5252;
+    color: #ffb3b3;
+    opacity: 0.55;
+}
+
+@media (max-width: 860px) {
+    .game-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .letter-slot {
+        width: 30px;
+        height: 40px;
+        font-size: 20px;
+    }
+}/* =========================================================
+   MKA ADAM ASMACA — adam-asmaca.css
+   ========================================================= */
+
+:root {
+    --bg-dark: #140505;
+    --panel-bg: #220909;
+    --card-bg: #2b0b0b;
+    --border-red: #6e1414;
+    --accent-red: #c91e1e;
+    --accent-red-hover: #e02424;
+    --text-light: #ffdede;
+    --text-muted: #b87a7a;
+    --ok-green: #2ecc71;
+    --warn-gold: #f1c40f;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ÜST BAR */
+.top-bar {
+    height: 60px;
+    background: var(--panel-bg);
+    border-bottom: 1px solid var(--border-red);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    gap: 12px;
+}
+
+.top-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.btn-back {
+    background: #3a1010;
+    color: #fff;
+    border: 1px solid var(--border-red);
+    padding: 7px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.btn-back:hover {
+    background: var(--accent-red);
+}
+
+.page-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+    white-space: nowrap;
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #330d0d;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border-red);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--ok-green);
+    border-radius: 50%;
+}
+
+/* ANA OYUN ALANI */
+.game-wrapper {
+    flex: 1;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-red);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.panel-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-light);
+    padding-bottom: 10px;
+    border-bottom: 1px solid #3d1212;
+}
+
+/* DARAĞACI ÇİZİMİ */
+.hangman-box {
+    background: #170606;
+    border: 1px solid var(--border-red);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.hangman-svg {
+    width: 100%;
+    max-width: 220px;
+    height: 220px;
+}
+
+.gallows-line {
+    stroke: #b87a7a;
+    stroke-width: 5;
+    stroke-linecap: round;
+    fill: none;
+}
+
+.body-part {
+    stroke: #ff6b6b;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    fill: none;
+    display: none;
+}
+
+.body-part.visible {
+    display: block;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    border: 1px solid #481111;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.stat-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.btn-primary {
+    background: var(--accent-red);
+    color: #fff;
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-primary:hover {
+    background: var(--accent-red-hover);
+}
+
+.btn-secondary {
+    background: #3a1010;
+    color: var(--text-light);
+    border: 1px solid var(--border-red);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-secondary:hover {
+    background: #531515;
+}
+
+/* SAĞ PANEL: KELİME VE KLAVYE */
+.top-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.category-badge {
+    background: #330d0d;
+    border: 1px solid var(--border-red);
+    color: var(--text-light);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.status-banner {
+    background: #170606;
+    border: 1px solid var(--border-red);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.status-banner.win {
+    border-color: var(--ok-green);
+    color: #a7f3c5;
+}
+
+.status-banner.lose {
+    border-color: #ff5252;
+    color: #ffb3b3;
+}
+
+.word-display {
+    background: #170606;
+    border: 1px solid var(--border-red);
+    border-radius: 12px;
+    padding: 26px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 104px;
+}
+
+.letter-slot {
+    width: 38px;
+    height: 48px;
+    border-bottom: 3px solid var(--accent-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+}
+
+.letter-slot.revealed {
+    color: #ffdede;
+}
+
+.letter-slot.missed-reveal {
+    color: #ff6b6b;
+    border-bottom-color: #ff6b6b;
+}
+
+.wrong-letters-box {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.wrong-letters-box strong {
+    color: #ff8080;
+}
+
+.keyboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 8px;
+}
+
+.key-btn {
+    background: var(--card-bg);
+    color: #fff;
+    border: 1px solid var(--border-red);
+    border-radius: 8px;
+    padding: 10px 0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.key-btn:hover:not(:disabled) {
+    background: var(--accent-red);
+    border-color: #ff6b6b;
+}
+
+.key-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.key-btn.correct {
+    background: rgba(46, 204, 113, 0.22);
+    border-color: var(--ok-green);
+    color: #a7f3c5;
+    opacity: 1;
+}
+
+.key-btn.wrong {
+    background: rgba(201, 30, 30, 0.22);
+    border-color: #ff5252;
+    color: #ffb3b3;
+    opacity: 0.55;
+}
+
+@media (max-width: 860px) {
+    .game-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .letter-slot {
+        width: 30px;
+        height: 40px;
+        font-size: 20px;
+    }
+}
