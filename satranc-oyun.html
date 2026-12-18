@@ -367,6 +367,9 @@
 
             // 6. KARE TIKLAMA AKIŞI
             function handleSquareClick(r, c) {
+                if (!state.botActive && window.__MKA_BOT_SETUP) {
+                    activateChessBot(window.__MKA_BOT_SETUP);
+                }
                 if (state.botActive && state.turn === botSide) return;
                 var clickedPiece = state.board[r][c];
 
@@ -482,8 +485,16 @@
 
             function applySeatLabels() {
                 var hostDisplay = meta.host || currentUser;
-                var botLabel = state.botActive
-                    ? state.botName + (state.botDifficulty ? " (" + state.botDifficulty.label + ")" : "")
+                var hasBot = Boolean(state.botActive || window.__MKA_BOT_SETUP);
+                var setup = window.__MKA_BOT_SETUP || {};
+                var activeBotName = state.botName || (setup.bots && setup.bots[0] && setup.bots[0].name) || "Bot 1";
+                var activeDiffLabel =
+                    (state.botDifficulty && state.botDifficulty.label) ||
+                    (setup.difficulty && setup.difficulty.label) ||
+                    "";
+
+                var botLabel = hasBot
+                    ? activeBotName + (activeDiffLabel ? " (" + activeDiffLabel + ")" : "")
                     : "Rakip Bekleniyor...";
 
                 if (humanSide === "b") {
