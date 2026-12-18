@@ -167,6 +167,8 @@
         const roomRef = db.ref("rooms/" + roomId);
         let mySeatKey = null;
         let roomHostName = "";
+        let activeBotSetup = null;
+        let botSeats = {};
 
         function cleanName(val) {
             if (!val || typeof val !== "string") return "";
@@ -182,15 +184,29 @@
                 ? allSeats.filter((k) => k !== mySeatKey)
                 : ["seat2", "seat3", "seat4"];
 
-            const rightUser = cleanName(safeSeats[otherSeats[0]]);
-            const topUser = cleanName(safeSeats[otherSeats[1]]);
-            const leftUser = cleanName(safeSeats[otherSeats[2]]);
+            const getSeatLabel = (seatKey, fallbackBotName) => {
+                const realUser = cleanName(safeSeats[seatKey]);
+                if (realUser) return realUser;
+                const botName = cleanName(botSeats[seatKey]) || fallbackBotName;
+                if (botName && activeBotSetup) {
+                    return `${botName} (${activeBotSetup.difficulty.label})`;
+                }
+                return "Boş Koltuk";
+            };
 
-            document.getElementById("rightPlayerName").textContent = rightUser || "Boş Koltuk";
-            document.getElementById("topPlayerName").textContent = topUser || "Boş Koltuk";
-            document.getElementById("leftPlayerName").textContent = leftUser || "Boş Koltuk";
+            const rightUser = getSeatLabel(otherSeats[0], "Bot 1");
+            const topUser = getSeatLabel(otherSeats[1], "Bot 2");
+            const leftUser = getSeatLabel(otherSeats[2], "Bot 3");
 
-            renderOpponentRacks(Boolean(topUser), Boolean(leftUser), Boolean(rightUser));
+            document.getElementById("rightPlayerName").textContent = rightUser;
+            document.getElementById("topPlayerName").textContent = topUser;
+            document.getElementById("leftPlayerName").textContent = leftUser;
+
+            renderOpponentRacks(
+                topUser !== "Boş Koltuk",
+                leftUser !== "Boş Koltuk",
+                rightUser !== "Boş Koltuk"
+            );
         }
 
         // ODA BİLGİLERİ VE KOLTUK ATAMASI
@@ -482,6 +498,42 @@
         });
 
         initGame();
+
+        // MKA BOTLAR: BOŞ KOLTUKLARI DOLDURMA
+        if (window.MKA_BOTS) {
+            const barEl = document.querySelector(".okey-top-info, .room-header, header") || document.body;
+            window.MKA_BOTS.mountLobbyBotButton({
+                gameType: "okey",
+                container: barEl,
+                onStart: function (setup) {
+                    activeBotSetup = setup;
+                    window.__MKA_BOT_SETUP = setup;
+
+                    const allSeats = ["seat1", "seat2", "seat3", "seat4"];
+                    const otherSeats = mySeatKey
+                        ? allSeats.filter((k) => k !== mySeatKey)
+                        : ["seat2", "seat3", "seat4"];
+
+                    const nextBotSeats = {};
+                    otherSeats.forEach((seatKey, idx) => {
+                        const bot = setup.bots[idx] || setup.bots[0];
+                        nextBotSeats[seatKey] = bot ? bot.name : `Bot ${idx + 1}`;
+                    });
+                    botSeats = nextBotSeats;
+
+                    roomRef.once("value", (snap) => {
+                        const room = snap.val() || {};
+                        const currentSeats = room.seats || {};
+                        otherSeats.forEach((seatKey) => {
+                            if (!cleanName(currentSeats[seatKey])) {
+                                roomRef.child("seats/" + seatKey).set(nextBotSeats[seatKey]);
+                            }
+                        });
+                        applySeatNames(currentSeats);
+                    });
+                }
+            });
+        }
     </script>
     <script type="module" src="firebase-config.js"></script>
     <script src="mka-xp.js"></script>
