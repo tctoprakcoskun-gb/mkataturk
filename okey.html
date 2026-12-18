@@ -194,7 +194,6 @@
             });
         });
 
-        // KURUCU (huso_0502) VEYA ODA SAHİBİ ODAYI SİLEBİLİR
         window.deleteLiveRoom = function (roomId, hostName, roomName) {
             const allowed = canManageRoom({ host: hostName });
             if (!allowed) {
