@@ -96,13 +96,14 @@
         const SITE_ADMINS = ["huso_0502"];
 
         function generateRoomCode() {
-            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
             let code = "";
             for (let i = 0; i < 6; i++) {
                 code += chars[Math.floor(Math.random() * chars.length)];
             }
             return code;
-        }
+            }
+
 
         function resolveDiscordUsername() {
             if (window.MKA_ROOM_ADMIN && typeof window.MKA_ROOM_ADMIN.getCurrentUsername === "function") {
