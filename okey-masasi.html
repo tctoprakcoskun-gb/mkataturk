@@ -904,40 +904,48 @@
             tick();
         }
 
-        function awardOkeyWinXp(winnerName, xpAmount) {
+        async function awardOkeyWinXp(winnerName, xpAmount) {
             if (okeyXpAwardedForHand) return;
             okeyXpAwardedForHand = true;
 
             const amount = typeof xpAmount === "number" ? xpAmount : 10;
             const playerName = cleanName(winnerName) || myDiscordUser || "Oyuncu";
+            const matchId = `${roomId || "okey"}_${Date.now()}`;
 
             try {
                 if (window.MKA_XP && typeof window.MKA_XP.awardGameXp === "function") {
-                    const matchId = `${roomId || "okey"}_${Date.now()}`;
-                    const result = window.MKA_XP.awardGameXp({
+                    if (typeof window.MKA_XP.ensureUserProfileInFirebase === "function") {
+                        await window.MKA_XP.ensureUserProfileInFirebase(playerName);
+                    }
+                    if (typeof window.MKA_XP.resetMatchLock === "function") {
+                        window.MKA_XP.resetMatchLock("okey");
+                    }
+
+                    const result = await window.MKA_XP.awardGameXp({
                         game: "okey",
                         result: "win",
                         xp: amount,
                         winner: playerName,
+                        user: playerName,
                         matchId: matchId
                     });
 
-                    if (result && typeof result.then === "function") {
-                        result.then((res) => console.log("Okey XP sonucu:", res))
-                              .catch((err) => console.warn("Okey XP hatası:", err));
-                    } else {
-                        console.log("Okey XP sonucu:", result);
-                    }
-                    return;
+                    console.log("Okey XP sonucu:", result);
+                    if (result && result.ok) return;
                 }
             } catch (err) {
-                console.warn("awardGameXp çağrılırken hata:", err);
+                console.warn("awardGameXp hatası:", err);
             }
 
             try {
-                const key = "mka_xp_" + playerName;
-                const prev = Number(localStorage.getItem(key) || "0");
-                localStorage.setItem(key, String(prev + amount));
+                const pendingKey = "mka_pending_xp_queue";
+                const queue = JSON.parse(localStorage.getItem(pendingKey) || "[]");
+                queue.push({ game: "okey", xp: amount, winner: playerName, matchId, time: Date.now() });
+                localStorage.setItem(pendingKey, JSON.stringify(queue));
+
+                const userKey = "mka_xp_" + playerName;
+                localStorage.setItem(userKey, String(Number(localStorage.getItem(userKey) || "0") + amount));
+                console.warn("Firebase bağlantısı kapalı; +10 XP yerel kuyruğa alındı.");
             } catch (_) {}
         }
 
@@ -984,96 +992,7 @@
 
             currentTurnOwner = "human";
             leftDiscardTile = null;
-            document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
-            deck = createDeck();
-            const indIdx = deck.findIndex((t) => !t.isFake);
-            indicatorTile = deck.splice(indIdx, 1)[0];
-            realOkeyTile = {
-                color: indicatorTile.color,
-                number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1
-            };
-
-            const indSlot = document.getElementById("indicatorTileSlot");
-            indSlot.innerHTML = "";
-            indSlot.appendChild(createTileElement(indicatorTile));
-
-            rackSlots = new Array(28).fill(null);
-            for (let i = 0; i < 15; i++) rackSlots[i] = deck.pop();
-            updateDeckCounts();
-            renderRack();
-            updateTurnUI();
-            syncFinishSlotUI();
-        }
-
-        document.getElementById("btnSortSeries").addEventListener("click", () => sortTiles("series"));
-        document.getElementById("btnSortPairs").addEventListener("click", () => sortTiles("pairs"));
-        document.getElementById("btnInitGame").addEventListener("click", initGame);
-
-        const chatBox = document.getElementById("chatMessages");
-        const chatInput = document.getElementById("chatInput");
-        const sendChatBtn = document.getElementById("sendChatBtn");
-
-        function sendRoomChat() {
-            const text = chatInput.value.trim();
-            if (!text) return;
-            roomRef.child("chat").push({ sender: myDiscordUser, text, time: Date.now() });
-            chatInput.value = "";
-        }
-
-        sendChatBtn.addEventListener("click", sendRoomChat);
-        chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendRoomChat(); });
-
-        roomRef.child("chat").limitToLast(40).on("value", (snapshot) => {
-            chatBox.innerHTML = "";
-            const msgs = snapshot.val();
-            if (!msgs) return;
-            Object.values(msgs).forEach((m) => {
-                const div = document.createElement("div");
-                div.className = "msg-user";
-                div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
-                chatBox.appendChild(div);
-            });
-            chatBox.scrollTop = chatBox.scrollHeight;
-        });
-
-        initGame();
-
-        if (window.MKA_BOTS) {
-            const barEl = document.querySelector(".top-bar") || document.body;
-            window.MKA_BOTS.mountLobbyBotButton({
-                gameType: "okey",
-                container: barEl,
-                onStart: function (setup) {
-                    activeBotSetup = setup;
-                    window.__MKA_BOT_SETUP = setup;
-
-                    const allSeats = ["seat1", "seat2", "seat3", "seat4"];
-                    const otherSeats = mySeatKey
-                        ? allSeats.filter((k) => k !== mySeatKey)
-                        : ["seat2", "seat3", "seat4"];
-
-                    const nextBotSeats = {};
-                    otherSeats.forEach((seatKey, idx) => {
-                        const bot = setup.bots[idx] || setup.bots[0];
-                        nextBotSeats[seatKey] = bot ? bot.name : `Bot ${idx + 1}`;
-                    });
-                    botSeats = nextBotSeats;
-
-                    roomRef.once("value", (snap) => {
-                        const room = snap.val() || {};
-                        const currentSeats = room.seats || {};
-                        otherSeats.forEach((seatKey) => {
-                            if (!cleanName(currentSeats[seatKey])) {
-                                roomRef.child("seats/" + seatKey).set(nextBotSeats[seatKey]);
-                            }
-                        });
-                        applySeatNames(currentSeats);
-                        scheduleBotTurnIfNeeded();
-                    });
-                }
-            });
-        }
-    </script>
+            document.getElementById("
 
 </body>
 </html>
