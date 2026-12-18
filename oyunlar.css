@@ -579,3 +579,148 @@ grid-template-rows: repeat(10, 28px);
 }
 .bs-cell { width: 28px; height: 28px; }
 }
+
+/* ==================== SAĞ SÜTUN SEVIYE SIRALAMASI (CSS) ==================== */
+.games-arena .container {
+    max-width: 1460px;
+    width: 96%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 28px;
+    align-items: start;
+}
+
+.games-arena .lobby-title {
+    grid-column: 1 / 2;
+    text-align: left;
+    margin-bottom: 18px;
+}
+
+.games-arena .game-cards-grid {
+    grid-column: 1 / 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(210px, 1fr));
+    gap: 20px;
+    justify-content: stretch;
+}
+
+.games-arena .game-square-card {
+    width: 100%;
+    height: auto;
+    min-height: 235px;
+    padding: 22px 18px;
+}
+
+.mka-lobby-xp-wrap {
+    grid-column: 2 / 3;
+    grid-row: 1 / 3;
+    margin-top: 52px;
+}
+
+.leaderboard-box {
+    background: linear-gradient(160deg, rgba(45, 13, 20, 0.96) 0%, rgba(20, 8, 11, 0.98) 100%);
+    border: 2px solid rgba(227, 10, 23, 0.55);
+    border-top: 5px solid var(--bright-red);
+    border-radius: 18px;
+    padding: 20px;
+    color: #fff;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 22px rgba(227, 10, 23, 0.22);
+}
+
+.leaderboard-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.leaderboard-header h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.leaderboard-header span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+#leaderboardList {
+    max-height: 410px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+}
+
+.leaderboard-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(227, 10, 23, 0.28);
+    font-size: 0.84rem;
+    gap: 10px;
+}
+
+.leaderboard-row .lb-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.leaderboard-row .lb-name {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.leaderboard-row .lb-wins {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.leaderboard-row .lb-score {
+    font-weight: 800;
+    color: #ff6670;
+    background: rgba(227, 10, 23, 0.18);
+    border: 1px solid rgba(227, 10, 23, 0.45);
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-size: 0.78rem;
+}
+
+@media (max-width: 1180px) {
+    .games-arena .container {
+        grid-template-columns: 1fr;
+    }
+    .games-arena .lobby-title {
+        text-align: center;
+    }
+    .games-arena .game-cards-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+    }
+    .mka-lobby-xp-wrap {
+        grid-column: 1 / 2;
+        grid-row: auto;
+        margin-top: 16px;
+    }
+}
+
+@media (max-width: 600px) {
+    .games-arena .game-cards-grid {
+        grid-template-columns: 1fr;
+    }
+}
