@@ -610,3 +610,79 @@ body {
 .chat-input-area button:hover {
     background: #e02424;
 }
+
+/* OKEY KAZANAN EKRANI (SARI TEMA + KONFETİ) */
+#okeyWinOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: linear-gradient(135deg, #facc15 0%, #eab308 55%, #ca8a04 100%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 24px;
+    overflow: hidden;
+}
+
+#okeyConfettiCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.okey-win-card {
+    position: relative;
+    z-index: 2;
+    background: rgba(15, 23, 42, 0.9);
+    color: #fff;
+    padding: 36px 42px;
+    border-radius: 22px;
+    border: 3px solid #fef08a;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    max-width: 460px;
+    width: 100%;
+}
+
+.okey-win-trophy {
+    font-size: 48px;
+    margin-bottom: 8px;
+}
+
+.okey-win-title {
+    margin: 0 0 8px;
+    font-size: 28px;
+    color: #facc15;
+    letter-spacing: 0.5px;
+}
+
+.okey-win-winner {
+    margin: 0 0 18px;
+    font-size: 18px;
+    color: #e2e8f0;
+}
+
+.okey-win-xp {
+    display: inline-block;
+    background: #facc15;
+    color: #111827;
+    font-weight: 800;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 16px;
+    margin-bottom: 24px;
+}
+
+.okey-win-btn {
+    background: #fef08a;
+    color: #111827;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 26px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
