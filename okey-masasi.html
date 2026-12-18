@@ -28,6 +28,9 @@
         <!-- 4 KİŞİLİK OKEY MASASI -->
         <section class="game-table">
             
+            <!-- SIRA GÖSTERGESİ (KULLANICI / BOT) -->
+            <div class="turn-banner" id="turnBanner">Sıra: Kullanıcı</div>
+
             <!-- 1. KARŞI OYUNCU (ÜST) -->
             <div class="top-player-area">
                 <div class="player-tag" id="topPlayerTag">
@@ -49,7 +52,7 @@
                     <div class="side-rack" id="leftRack"></div>
                 </div>
 
-                <!-- MASA ORTASI -->
+                <!-- MASA ORTASI (KOYU KARE KALDIRILDI) -->
                 <div class="table-center">
                     <div class="discard-slot discard-top-left" id="discardTopLeft">
                         Karşı<br>Atılan
@@ -61,10 +64,6 @@
 
                     <div class="discard-slot discard-bottom-left" id="discardBottomLeft" title="Soldan taş çekmek için tıkla">
                         Soldan<br>Çek
-                    </div>
-
-                    <div class="discard-slot discard-bottom-right" id="discardDropZone">
-                        Taşı Buraya<br>Sürükle
                     </div>
 
                     <div class="center-decks-container">
@@ -97,12 +96,17 @@
 
             </div>
 
+            <!-- SAĞ ISTAKA İLE ALT ISTAKA ARASINDAKİ ÇAPRAZ TAŞ ATMA ALANI -->
+            <div class="discard-slot discard-diagonal-zone" id="discardDropZone">
+                Taşı Buraya<br>Sürükle
+            </div>
+
             <!-- 3. SENİN ALANIN (ALT ISTAKA VE KONTROLLER) -->
             <div class="bottom-player-area">
                 <div class="player-tag active-turn" id="myPlayerTag">
                     <span class="discord-badge">DC</span>
                     <span id="myDiscordNameRack">Yükleniyor...</span>
-                    <span class="turn-info" id="turnStatusText">• Sıra Sende (Taşını sağa sürükle)</span>
+                    <span class="turn-info" id="turnStatusText">• Sıra Kullanıcıda</span>
                 </div>
 
                 <div class="my-rack">
@@ -135,6 +139,8 @@
 
     </main>
 
+    <script src="mka-xp.js"></script>
+    <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
 
@@ -169,12 +175,44 @@
         let roomHostName = "";
         let activeBotSetup = null;
         let botSeats = {};
+        let currentTurnOwner = "human";
+        let botTurnTimer = null;
 
         function cleanName(val) {
             if (!val || typeof val !== "string") return "";
             const trimmed = val.trim();
             if (!trimmed || trimmed.toLowerCase() === "boş koltuk") return "";
             return trimmed;
+        }
+
+        function getTurnLabel() {
+            if (currentTurnOwner === "human") return `Kullanıcı (${myDiscordUser})`;
+            const idx = Number(currentTurnOwner.replace("bot", "")) - 1;
+            const botName = (activeBotSetup && activeBotSetup.bots && activeBotSetup.bots[idx] && activeBotSetup.bots[idx].name)
+                || `Bot ${idx + 1}`;
+            return `Bot (${botName})`;
+        }
+
+        function updateTurnUI() {
+            const label = getTurnLabel();
+            const banner = document.getElementById("turnBanner");
+            const statusText = document.getElementById("turnStatusText");
+            const myTag = document.getElementById("myPlayerTag");
+            const topTag = document.getElementById("topPlayerTag");
+            const leftTag = document.getElementById("leftPlayerTag");
+            const rightTag = document.getElementById("rightPlayerTag");
+
+            if (banner) banner.textContent = `Sıra: ${label}`;
+            if (statusText) {
+                statusText.textContent = currentTurnOwner === "human"
+                    ? "• Sıra Kullanıcıda (Taşı çapraz alana sürükle)"
+                    : `• Sıra ${label}`;
+            }
+
+            myTag.classList.toggle("active-turn", currentTurnOwner === "human");
+            rightTag.classList.toggle("active-turn", currentTurnOwner === "bot1");
+            topTag.classList.toggle("active-turn", currentTurnOwner === "bot2");
+            leftTag.classList.toggle("active-turn", currentTurnOwner === "bot3");
         }
 
         function applySeatNames(seats) {
@@ -207,9 +245,9 @@
                 leftUser !== "Boş Koltuk",
                 rightUser !== "Boş Koltuk"
             );
+            updateTurnUI();
         }
 
-        // ODA BİLGİLERİ VE KOLTUK ATAMASI
         roomRef.once("value", (snapshot) => {
             const room = snapshot.val();
             if (!room) {
@@ -269,7 +307,6 @@
             applySeatNames(seats);
         });
 
-        // ODA SİLİNİRSE VEYA KOLTUKLAR DEĞİŞİRSE CANLI YANSIT
         roomRef.on("value", (snapshot) => {
             const room = snapshot.val();
             if (!room) {
@@ -280,13 +317,22 @@
             applySeatNames(room.seats || {});
         });
 
-        // TAŞ MOTORU
         const colors = ["red", "blue", "black", "yellow"];
         let deck = [];
         let indicatorTile = null;
         let realOkeyTile = null;
         let rackSlots = new Array(28).fill(null);
         let draggedSlotIndex = null;
+
+        function isRealOkey(tile) {
+            return Boolean(
+                tile &&
+                !tile.isFake &&
+                realOkeyTile &&
+                tile.color === realOkeyTile.color &&
+                tile.number === realOkeyTile.number
+            );
+        }
 
         function renderOpponentRacks(hasTop, hasLeft, hasRight) {
             const topRack = document.getElementById("topRack");
@@ -336,9 +382,7 @@
                 div.innerHTML = `<span class="fake-top">SAHTE</span><span class="fake-bottom">TAŞ</span>`;
             } else {
                 div.classList.add(`color-${tile.color}`);
-                const isRealOkey = realOkeyTile && tile.color === realOkeyTile.color && tile.number === realOkeyTile.number;
-
-                if (isRealOkey) {
+                if (isRealOkey(tile)) {
                     div.classList.add("real-okey");
                     div.innerHTML = `
                         <span class="okey-star star-tl">★</span>
@@ -358,6 +402,93 @@
                 div.addEventListener("dragstart", () => { draggedSlotIndex = slotIndex; });
             }
             return div;
+        }
+
+        function animateTileThrow(sourceEl, tile, targetSlotId = "discardDropZone") {
+            const targetEl = document.getElementById(targetSlotId);
+            if (!targetEl) return;
+
+            const targetRect = targetEl.getBoundingClientRect();
+            const sourceRect = sourceEl
+                ? sourceEl.getBoundingClientRect()
+                : {
+                    left: window.innerWidth * 0.5,
+                    top: window.innerHeight * 0.25,
+                    width: 48,
+                    height: 66
+                };
+
+            const ghost = createTileElement(tile);
+            ghost.classList.add("flying-tile-anim");
+            ghost.style.left = `${sourceRect.left}px`;
+            ghost.style.top = `${sourceRect.top}px`;
+            ghost.style.transform = "translate(0px, 0px) scale(1)";
+            document.body.appendChild(ghost);
+
+            const dx = (targetRect.left + targetRect.width / 2) - (sourceRect.left + sourceRect.width / 2);
+            const dy = (targetRect.top + targetRect.height / 2) - (sourceRect.top + sourceRect.height / 2);
+
+            requestAnimationFrame(() => {
+                ghost.style.transform = `translate(${dx}px, ${dy}px) rotate(12deg) scale(1.08)`;
+                ghost.style.opacity = "0.95";
+            });
+
+            setTimeout(() => ghost.remove(), 460);
+        }
+
+        function placeThrownTileInZone(tile, sourceEl, targetSlotId = "discardDropZone") {
+            animateTileThrow(sourceEl, tile, targetSlotId);
+            const targetEl = document.getElementById(targetSlotId);
+            if (!targetEl) return;
+            setTimeout(() => {
+                targetEl.innerHTML = "";
+                targetEl.appendChild(createTileElement(tile));
+            }, 220);
+        }
+
+        function advanceTurn() {
+            const order = ["human", "bot1", "bot2", "bot3"];
+            const nextIdx = (order.indexOf(currentTurnOwner) + 1) % order.length;
+            currentTurnOwner = order[nextIdx];
+            updateTurnUI();
+            scheduleBotTurnIfNeeded();
+        }
+
+        function scheduleBotTurnIfNeeded() {
+            if (botTurnTimer) {
+                clearTimeout(botTurnTimer);
+                botTurnTimer = null;
+            }
+            if (!activeBotSetup || currentTurnOwner === "human") return;
+
+            const delay = (activeBotSetup.difficulty && activeBotSetup.difficulty.delayMs) || 850;
+            botTurnTimer = setTimeout(() => {
+                if (currentTurnOwner === "human") return;
+                if (deck.length > 0) {
+                    deck.pop();
+                    updateDeckCounts();
+                }
+
+                const botTile = {
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    number: Math.floor(1 + Math.random() * 13),
+                    isFake: false
+                };
+
+                const sourceMap = {
+                    bot1: document.getElementById("rightRack"),
+                    bot2: document.getElementById("topRack"),
+                    bot3: document.getElementById("leftRack")
+                };
+                const targetMap = {
+                    bot1: "discardTopRight",
+                    bot2: "discardTopLeft",
+                    bot3: "discardDropZone"
+                };
+
+                placeThrownTileInZone(botTile, sourceMap[currentTurnOwner], targetMap[currentTurnOwner]);
+                advanceTurn();
+            }, delay);
         }
 
         function renderRack() {
@@ -404,8 +535,12 @@
         }
 
         document.getElementById("drawDeckBtn").addEventListener("click", () => {
+            if (currentTurnOwner !== "human") {
+                alert(`Şu an sıra ${getTurnLabel()}!`);
+                return;
+            }
             if (rackSlots.filter((t) => t !== null).length >= 15) {
-                alert("Elinde zaten 15 taş var! Önce sağ alt alana bir taş sürükleyip atmalısın.");
+                alert("Elinde zaten 15 taş var! Önce çapraz alana bir taş sürükleyip atmalısın.");
                 return;
             }
             if (deck.length === 0) return;
@@ -419,17 +554,22 @@
         dropZone.addEventListener("drop", (e) => {
             e.preventDefault();
             dropZone.classList.remove("drag-over");
+            if (currentTurnOwner !== "human") {
+                alert(`Şu an sıra ${getTurnLabel()}!`);
+                return;
+            }
             if (draggedSlotIndex === null || !rackSlots[draggedSlotIndex]) return;
             if (rackSlots.filter((t) => t !== null).length < 15) {
                 alert("Taş atmak için önce ortadan taş çekmelisin (15 taşın olmalı).");
                 return;
             }
             const thrownTile = rackSlots[draggedSlotIndex];
+            const rackEl = document.querySelector(".my-rack");
             rackSlots[draggedSlotIndex] = null;
             draggedSlotIndex = null;
-            dropZone.innerHTML = "";
-            dropZone.appendChild(createTileElement(thrownTile));
             renderRack();
+            placeThrownTileInZone(thrownTile, rackEl, "discardDropZone");
+            advanceTurn();
         });
 
         function sortTiles(mode) {
@@ -446,6 +586,11 @@
         }
 
         function initGame() {
+            if (botTurnTimer) {
+                clearTimeout(botTurnTimer);
+                botTurnTimer = null;
+            }
+            currentTurnOwner = "human";
             deck = createDeck();
             const indIdx = deck.findIndex((t) => !t.isFake);
             indicatorTile = deck.splice(indIdx, 1)[0];
@@ -462,6 +607,7 @@
             for (let i = 0; i < 15; i++) rackSlots[i] = deck.pop();
             updateDeckCounts();
             renderRack();
+            updateTurnUI();
         }
 
         document.getElementById("btnSortSeries").addEventListener("click", () => sortTiles("series"));
@@ -469,7 +615,6 @@
         document.getElementById("btnFinishGame").addEventListener("click", finishGame);
         document.getElementById("btnInitGame").addEventListener("click", initGame);
 
-        // CANLI MASA SOHBETİ
         const chatBox = document.getElementById("chatMessages");
         const chatInput = document.getElementById("chatInput");
         const sendChatBtn = document.getElementById("sendChatBtn");
@@ -499,9 +644,8 @@
 
         initGame();
 
-        // MKA BOTLAR: BOŞ KOLTUKLARI DOLDURMA
         if (window.MKA_BOTS) {
-            const barEl = document.querySelector(".okey-top-info, .room-header, header") || document.body;
+            const barEl = document.querySelector(".top-bar") || document.body;
             window.MKA_BOTS.mountLobbyBotButton({
                 gameType: "okey",
                 container: barEl,
@@ -530,14 +674,11 @@
                             }
                         });
                         applySeatNames(currentSeats);
+                        scheduleBotTurnIfNeeded();
                     });
                 }
             });
         }
     </script>
-    <script type="module" src="firebase-config.js"></script>
-    <script src="mka-xp.js"></script>
-    <script src="mka-bots.js"></script>
-
 </body>
 </html>
