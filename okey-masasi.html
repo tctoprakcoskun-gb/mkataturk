@@ -139,6 +139,23 @@
 
     </main>
 
+    <!-- OKEY KAZANAN EKRANI (SARI TEMA + KONFETİ + 10 XP) -->
+    <div id="okeyWinOverlay">
+        <canvas id="okeyConfettiCanvas"></canvas>
+        <div class="okey-win-card">
+            <div class="okey-win-trophy">🏆</div>
+            <h2 class="okey-win-title">EL BİTTİ!</h2>
+            <p class="okey-win-winner">
+                Kazanan: <strong id="okeyWinnerName" style="color:#fef08a;">-</strong>
+            </p>
+            <div id="okeyXpBadge" class="okey-win-xp">+10 XP Kazanıldı!</div>
+            <br>
+            <button id="okeyWinCloseBtn" type="button" class="okey-win-btn">
+                Masaya Dön / Yeni El
+            </button>
+        </div>
+    </div>
+
     <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
@@ -178,6 +195,7 @@
         let currentTurnOwner = "human";
         let botTurnTimer = null;
         let leftDiscardTile = null;
+        let okeyXpAwardedForHand = false;
 
         function cleanName(val) {
             if (!val || typeof val !== "string") return "";
@@ -596,8 +614,97 @@
             renderRack();
         }
 
+        function launchOkeyConfetti(canvas) {
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ["#ffffff", "#fef08a", "#ef4444", "#3b82f6", "#22c55e", "#f97316", "#a855f7"];
+            const pieces = Array.from({ length: 150 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                w: 8 + Math.random() * 8,
+                h: 6 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: -2 + Math.random() * 4,
+                vy: 3 + Math.random() * 5,
+                rot: Math.random() * Math.PI * 2,
+                vrot: -0.1 + Math.random() * 0.2
+            }));
+
+            let frame = 0;
+            function tick() {
+                frame++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vrot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                if (frame < 260) {
+                    requestAnimationFrame(tick);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            tick();
+        }
+
+        function awardOkeyWinXp(winnerName, xpAmount) {
+            if (okeyXpAwardedForHand) return;
+            okeyXpAwardedForHand = true;
+            const amount = typeof xpAmount === "number" ? xpAmount : 10;
+            try {
+                if (typeof window.addXP === "function") {
+                    window.addXP(amount, "okey_win");
+                } else if (typeof window.grantXP === "function") {
+                    window.grantXP(amount, "okey_win");
+                } else if (window.MKA_XP && typeof window.MKA_XP.add === "function") {
+                    window.MKA_XP.add(amount, "okey_win", winnerName);
+                } else if (window.MKA_XP && typeof window.MKA_XP.award === "function") {
+                    window.MKA_XP.award("okey", amount, winnerName);
+                }
+            } catch (err) {
+                console.warn("Okey XP eklenirken hata:", err);
+            }
+        }
+
+        function showOkeyWinScreen(winnerName, xpAmount = 10) {
+            if (botTurnTimer) {
+                clearTimeout(botTurnTimer);
+                botTurnTimer = null;
+            }
+            const overlay = document.getElementById("okeyWinOverlay");
+            const nameEl = document.getElementById("okeyWinnerName");
+            const xpEl = document.getElementById("okeyXpBadge");
+            const canvas = document.getElementById("okeyConfettiCanvas");
+            const closeBtn = document.getElementById("okeyWinCloseBtn");
+
+            const finalName = cleanName(winnerName) || myDiscordUser || "Oyuncu";
+            if (nameEl) nameEl.textContent = finalName;
+            if (xpEl) xpEl.textContent = `+${xpAmount} XP Kazanıldı!`;
+            if (overlay) overlay.style.display = "flex";
+
+            launchOkeyConfetti(canvas);
+            awardOkeyWinXp(finalName, xpAmount);
+
+            if (closeBtn) {
+                closeBtn.onclick = () => {
+                    if (overlay) overlay.style.display = "none";
+                    initGame();
+                };
+            }
+        }
+
         function finishGame() {
-            alert(`Tebrikler ${myDiscordUser}! El açma kontrolü yapıldı.`);
+            showOkeyWinScreen(myDiscordUser, 10);
         }
 
         function initGame() {
@@ -605,6 +712,10 @@
                 clearTimeout(botTurnTimer);
                 botTurnTimer = null;
             }
+            okeyXpAwardedForHand = false;
+            const overlay = document.getElementById("okeyWinOverlay");
+            if (overlay) overlay.style.display = "none";
+
             currentTurnOwner = "human";
             leftDiscardTile = null;
             document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
