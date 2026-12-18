@@ -1,4 +1,3 @@
-// Firebase Modüllerini Kesintisiz Yükle (URL'ler kısalmadan tam yüklenir)
 const p1 = "https://www.";
 const p2 = "gstatic.com";
 const p3 = "/firebasejs/9.23.0/";
@@ -32,6 +31,21 @@ window.db = {
                 set: (val) => onDisconnect(dbRef).set(val)
             })
         };
+    }
+};
+
+// MKA XP ve sıralama sistemi için doğrudan köprü
+window.MKA_DB_BRIDGE = {
+    read: function (path) {
+        return get(ref(rtdb, path)).then((snap) => (snap && snap.exists() ? snap.val() : null));
+    },
+    write: function (path, val) {
+        return set(ref(rtdb, path), val);
+    },
+    watch: function (path, cb) {
+        return onValue(ref(rtdb, path), (snap) => {
+            cb(snap && snap.exists() ? snap.val() : null);
+        });
     }
 };
 
