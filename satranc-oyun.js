@@ -1,6 +1,6 @@
 /* =========================================================
-   MKA SATRANÇ MASA MOTORU VE CANLI SENKRONİZASYON
-   Dosya: santranc-oyun.js
+   MKA SATRANÇ MASA MOTORU VE CANLI SENKRONİZASYON (+ BOTLAR)
+   Dosya: satranc-oyun.js
    ========================================================= */
 
 (function () {
@@ -9,6 +9,15 @@
     var PIECE_ICONS = {
         wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
         bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+    };
+
+    var PIECE_VALUES = {
+        P: 10,
+        N: 30,
+        B: 32,
+        R: 50,
+        Q: 90,
+        K: 900
     };
 
     var FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -64,22 +73,29 @@
 
     var currentUser = getCurrentUser();
     var meta = getQueryParams();
+    var humanSideDefault = meta.side === "b" ? "b" : "w";
 
     var state = {
         board: createInitialBoard(),
         turn: "w",
         selected: null,
-        flipped: meta.side === "b",
+        flipped: humanSideDefault === "b",
         moves: [],
         chat: [],
         roomName: meta.roomName,
         roomCode: meta.roomCode,
         host: meta.host || currentUser,
-        hostSide: meta.side === "b" ? "b" : "w",
-        whitePlayer: meta.side === "b" ? "Rakip Bekleniyor..." : (meta.host || currentUser),
-        blackPlayer: meta.side === "b" ? (meta.host || currentUser) : "Rakip Bekleniyor...",
-        mySide: null,
-        online: false
+        hostSide: humanSideDefault,
+        whitePlayer: humanSideDefault === "b" ? "Rakip Bekleniyor..." : (meta.host || currentUser),
+        blackPlayer: humanSideDefault === "b" ? (meta.host || currentUser) : "Rakip Bekleniyor...",
+        mySide: humanSideDefault,
+        online: false,
+        // BOT DURUMU
+        botActive: false,
+        botSide: humanSideDefault === "w" ? "b" : "w",
+        botName: "Bot 1",
+        botDifficulty: null,
+        botTimer: null
     };
 
     var dom = {};
@@ -181,7 +197,103 @@
         return false;
     }
 
+    function collectLegalMovesForColor(color) {
+        var moves = [];
+        for (var r = 0; r < 8; r++) {
+            for (var c = 0; c < 8; c++) {
+                var piece = state.board[r][c];
+                if (!piece || piece.charAt(0) !== color) continue;
+                for (var tr = 0; tr < 8; tr++) {
+                    for (var tc = 0; tc < 8; tc++) {
+                        if (isValidMove(r, c, tr, tc)) {
+                            moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                        }
+                    }
+                }
+            }
+        }
+        return moves;
+    }
+
+    function scoreChessMove(move) {
+        var piece = state.board[move.fromR][move.fromC];
+        var target = state.board[move.toR][move.toC];
+        var score = 0;
+
+        if (target) {
+            score += (PIECE_VALUES[target.charAt(1)] || 0) * 10;
+        }
+        if (piece && piece.charAt(1) === "P") {
+            score += piece.charAt(0) === "b" ? move.toR * 2 : (7 - move.toR) * 2;
+        }
+        if (move.toR >= 3 && move.toR <= 4 && move.toC >= 3 && move.toC <= 4) {
+            score += 6;
+        }
+        return score;
+    }
+
+    function clearBotTimer() {
+        if (state.botTimer) {
+            clearTimeout(state.botTimer);
+            state.botTimer = null;
+        }
+    }
+
+    function scheduleBotMoveIfNeeded() {
+        clearBotTimer();
+        if (!state.botActive || state.turn !== state.botSide) return;
+
+        var delay = (state.botDifficulty && state.botDifficulty.delayMs) || 800;
+        state.botTimer = setTimeout(function () {
+            if (!state.botActive || state.turn !== state.botSide) return;
+            var legalMoves = collectLegalMovesForColor(state.botSide);
+            if (!legalMoves.length) return;
+
+            var chosen = null;
+            if (window.MKA_BOTS && typeof window.MKA_BOTS.pickChessMove === "function") {
+                chosen = window.MKA_BOTS.pickChessMove(
+                    legalMoves,
+                    state.botDifficulty || { key: "easy", smartChance: 0.35 },
+                    scoreChessMove
+                );
+            } else {
+                chosen = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+            }
+
+            if (chosen) {
+                applyMove(chosen.fromR, chosen.fromC, chosen.toR, chosen.toC, state.botName);
+            }
+        }, delay);
+    }
+
+    function activateChessBot(setup) {
+        var safeSetup = setup || window.__MKA_BOT_SETUP || {};
+        window.__MKA_BOT_SETUP = Object.assign({}, safeSetup, { gameType: "chess" });
+
+        state.botActive = true;
+        state.botName = (safeSetup.bots && safeSetup.bots[0] && safeSetup.bots[0].name) || "Bot 1";
+        state.botDifficulty = safeSetup.difficulty || { key: "easy", label: "Kolay", delayMs: 800 };
+
+        var humanSide = state.mySide || state.hostSide || "w";
+        state.botSide = humanSide === "w" ? "b" : "w";
+
+        var botLabel = state.botName + (state.botDifficulty.label ? " (" + state.botDifficulty.label + ")" : "");
+        if (state.botSide === "b") {
+            state.blackPlayer = botLabel;
+            state.whitePlayer = state.host || currentUser;
+        } else {
+            state.whitePlayer = botLabel;
+            state.blackPlayer = state.host || currentUser;
+        }
+
+        renderAll();
+        scheduleBotMoveIfNeeded();
+    }
+
     function canControlTurn() {
+        if (state.botActive) {
+            return state.turn !== state.botSide;
+        }
         if (!state.online || !state.mySide) return true;
         return state.mySide === state.turn;
     }
@@ -199,6 +311,7 @@
     }
 
     function pushGameStateToFirebase() {
+        if (state.botActive) return;
         var roomRef = getRoomRef();
         if (!roomRef) return;
         roomRef.child("game").set({
@@ -209,7 +322,7 @@
         }).catch(function () {});
     }
 
-    function applyMove(fromR, fromC, toR, toC) {
+    function applyMove(fromR, fromC, toR, toC, moverName) {
         var piece = state.board[fromR][fromC];
         if (!piece) return;
 
@@ -226,7 +339,7 @@
         state.moves.unshift({
             side: piece.charAt(0) === "w" ? "Beyaz" : "Siyah",
             text: notation,
-            by: currentUser
+            by: moverName || currentUser
         });
 
         state.turn = state.turn === "w" ? "b" : "w";
@@ -234,9 +347,14 @@
 
         renderAll();
         pushGameStateToFirebase();
+        scheduleBotMoveIfNeeded();
     }
 
     function handleSquareClick(r, c) {
+        if (!state.botActive && window.__MKA_BOT_SETUP) {
+            activateChessBot(window.__MKA_BOT_SETUP);
+        }
+
         var clickedPiece = state.board[r][c];
 
         if (state.selected) {
@@ -248,7 +366,7 @@
             }
 
             if (canControlTurn() && isValidMove(state.selected.r, state.selected.c, r, c)) {
-                applyMove(state.selected.r, state.selected.c, r, c);
+                applyMove(state.selected.r, state.selected.c, r, c, currentUser);
                 return;
             }
         }
@@ -362,11 +480,15 @@
         if (dom.turnText) dom.turnText.textContent = "Sıra: " + turnLabel;
 
         if (dom.statusBox) {
-            var extra = "";
-            if (state.online && state.mySide) {
-                extra = " • Senin taşın: <strong>" + (state.mySide === "w" ? "Beyaz" : "Siyah") + "</strong>";
+            if (state.botActive && state.turn === state.botSide) {
+                dom.statusBox.innerHTML = "<strong>" + state.botName + "</strong> hamle düşünüyor...";
+            } else {
+                var extra = "";
+                if (state.online && state.mySide) {
+                    extra = " • Senin taşın: <strong>" + (state.mySide === "w" ? "Beyaz" : "Siyah") + "</strong>";
+                }
+                dom.statusBox.innerHTML = "Hamle sırası: <strong>" + turnLabel + "</strong>" + extra;
             }
-            dom.statusBox.innerHTML = "Hamle sırası: <strong>" + turnLabel + "</strong>" + extra;
         }
 
         if (dom.whiteSlot) dom.whiteSlot.classList.toggle("active-turn", state.turn === "w");
@@ -392,12 +514,14 @@
     function bindControls() {
         if (dom.resetBtn) {
             dom.resetBtn.addEventListener("click", function () {
+                clearBotTimer();
                 state.board = createInitialBoard();
                 state.turn = "w";
                 state.selected = null;
                 state.moves = [];
                 renderAll();
                 pushGameStateToFirebase();
+                scheduleBotMoveIfNeeded();
             });
         }
 
@@ -453,6 +577,8 @@
         var seatClaimed = false;
 
         roomRef.on("value", function (snap) {
+            if (state.botActive) return;
+
             var room = snap.val();
             if (!room) return;
 
@@ -520,10 +646,45 @@
         });
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
+    function bindBotIntegration() {
+        window.addEventListener("mka:bot-start", function (ev) {
+            var setup = (ev && ev.detail) || window.__MKA_BOT_SETUP;
+            if (setup && setup.gameType && setup.gameType !== "chess") return;
+            activateChessBot(setup);
+        });
+
+        if (window.__MKA_BOT_SETUP) {
+            activateChessBot(window.__MKA_BOT_SETUP);
+        }
+
+        if (window.MKA_BOTS && !document.getElementById("mkaBotPlayBtn")) {
+            var barEl =
+                document.querySelector(".game-top-info, .chess-top-info, .room-header, .top-bar, header") ||
+                (dom.whiteSlot && dom.whiteSlot.parentElement) ||
+                document.body;
+
+            window.MKA_BOTS.mountLobbyBotButton({
+                gameType: "chess",
+                container: barEl,
+                onStart: function (setup) {
+                    activateChessBot(setup);
+                    window.dispatchEvent(new CustomEvent("mka:bot-start", { detail: window.__MKA_BOT_SETUP }));
+                }
+            });
+        }
+    }
+
+    function boot() {
         cacheDom();
         bindControls();
         renderAll();
         attachFirebaseSync();
-    });
+        bindBotIntegration();
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot);
+    } else {
+        boot();
+    }
 })();
