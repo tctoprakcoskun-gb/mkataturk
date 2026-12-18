@@ -19,6 +19,59 @@
             document.head.appendChild(gf);
         })();
     </script>
+    <style>
+        .mka-lobby-xp-wrap {
+            margin-top: 32px;
+        }
+        .leaderboard-box {
+            background: rgba(24, 6, 6, 0.92);
+            border: 1px solid rgba(224, 36, 36, 0.45);
+            border-radius: 14px;
+            padding: 20px;
+            color: #fff;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+        .leaderboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .leaderboard-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .leaderboard-header span {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        #leaderboardList {
+            max-height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 13px;
+            gap: 12px;
+        }
+        .leaderboard-row .lb-score {
+            font-weight: 700;
+            color: #ff6b6b;
+            white-space: nowrap;
+        }
+    </style>
 </head>
 <body>
 
@@ -119,6 +172,18 @@
                     <span class="game-player-badge">Hızlı Kelime Oyunu</span>
                     <span class="game-play-cta">Hemen Başla</span>
                 </a>
+            </div>
+
+            <div class="mka-lobby-xp-wrap">
+                <aside class="leaderboard-box">
+                    <div class="leaderboard-header">
+                        <h3><i class="fa-solid fa-trophy" style="color:#ff6b6b;margin-right:6px;"></i>Seviye Sıralaması</h3>
+                        <span>Her 100 XP = +1 Seviye</span>
+                    </div>
+                    <div id="leaderboardList">
+                        <div style="opacity:0.7;font-size:13px;">Sıralama yükleniyor...</div>
+                    </div>
+                </aside>
             </div>
         </div>
     </section>
@@ -263,6 +328,46 @@
     </script>
     <script type="module" src="firebase-config.js"></script>
     <script src="mka-xp.js"></script>
-    
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+        const app = getApps()[0] || initializeApp({
+            databaseURL: "https://ataturk-okey-default-rtdb.firebaseio.com"
+        });
+        const db = getDatabase(app);
+        const listEl = document.getElementById("leaderboardList");
+
+        if (listEl) {
+            onValue(ref(db, "leaderboard"), (snap) => {
+                const val = snap.exists() ? snap.val() : null;
+                if (!val) {
+                    listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
+                    return;
+                }
+
+                const rows = Object.values(val)
+                    .filter((u) => u && u.username)
+                    .sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
+
+                if (!rows.length) {
+                    listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = rows.map((u, idx) => {
+                    const xp = Number(u.xp) || 0;
+                    const level = Number(u.level) || (Math.floor(xp / 100) + 1);
+                    const wins = Number(u.wins) || 0;
+                    return `
+                        <div class="leaderboard-row">
+                            <div><strong>#${idx + 1}</strong> ${u.username} <span style="opacity:0.7;">(Galibiyet: ${wins})</span></div>
+                            <div class="lb-score">Sv. ${level} • ${xp} XP</div>
+                        </div>
+                    `;
+                }).join("");
+            });
+        }
+    </script>
 </body>
 </html>
