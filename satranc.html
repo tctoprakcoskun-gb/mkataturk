@@ -88,11 +88,18 @@
     </div>
 
     <!-- FIREBASE SDK VE AYAR DOSYASI -->
+    <script src="mka-room-admin.js"></script>
     <script type="module" src="firebase-config.js"></script>
     <script type="module">
         import "./firebase-config.js";
 
+        const SITE_ADMINS = ["huso_0502"];
+
         function resolveDiscordUsername() {
+            if (window.MKA_ROOM_ADMIN && typeof window.MKA_ROOM_ADMIN.getCurrentUsername === "function") {
+                const adminUser = window.MKA_ROOM_ADMIN.getCurrentUsername();
+                if (adminUser) return adminUser;
+            }
             if (typeof window.getDiscordUsername === "function") {
                 const u = window.getDiscordUsername();
                 if (u) return u.trim();
@@ -108,6 +115,24 @@
 
         const currentUser = resolveDiscordUsername();
         const userBadge = document.getElementById("discordUsernameDisplay");
+
+        function isSiteAdmin(username) {
+            const norm = String(username || "").trim().toLowerCase();
+            if (!norm) return false;
+            if (window.MKA_ROOM_ADMIN && Array.isArray(window.MKA_ROOM_ADMIN.admins)) {
+                return window.MKA_ROOM_ADMIN.admins.some((a) => String(a).trim().toLowerCase() === norm);
+            }
+            return SITE_ADMINS.some((a) => a.toLowerCase() === norm);
+        }
+
+        function canManageRoom(room) {
+            if (!currentUser) return false;
+            if (isSiteAdmin(currentUser)) return true;
+            if (window.MKA_ROOM_ADMIN && typeof window.MKA_ROOM_ADMIN.canDeleteRoom === "function") {
+                return window.MKA_ROOM_ADMIN.canDeleteRoom(room);
+            }
+            return room && room.host === currentUser;
+        }
 
         if (currentUser) {
             userBadge.textContent = currentUser;
@@ -168,12 +193,28 @@
             });
         });
 
-        // SADECE ODA KURUCUSU ODAYI SİLEBİLİR
+        // KURUCU (huso_0502) VEYA ODA SAHİBİ ODAYI SİLEBİLİR
         window.deleteLiveRoom = function (roomId, hostName, roomName) {
-            if (!currentUser || hostName !== currentUser) {
-                alert("Bu odayı yalnızca odayı kuran kişi silebilir!");
+            if (!canManageRoom({ host: hostName })) {
+                alert("Bu odayı yalnızca odayı kuran kişi veya site kurucusu silebilir!");
                 return;
             }
+
+            if (window.MKA_ROOM_ADMIN && typeof window.MKA_ROOM_ADMIN.deleteRoom === "function") {
+                window.MKA_ROOM_ADMIN.deleteRoom({
+                    gameKey: "satranc",
+                    roomId: roomId,
+                    roomName: roomName,
+                    dbPath: "chessRooms/" + roomId,
+                    onDelete: function () {
+                        return db.ref("chessRooms/" + roomId).set(null).catch((err) => {
+                            alert("Oda silinirken hata oluştu: " + err.message);
+                        });
+                    }
+                });
+                return;
+            }
+
             if (!confirm(`"${roomName}" odasını silmek istediğinize emin misiniz?`)) return;
 
             db.ref("chessRooms/" + roomId).set(null).catch((err) => {
@@ -193,10 +234,10 @@
                 alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
                 return;
             }
-            if (hostName === currentUser) {
+            if (hostName === currentUser || isSiteAdmin(currentUser)) {
                 localStorage.setItem("activeChessRoom", roomName);
                 localStorage.setItem("activeChessRoomId", roomId);
-                window.location.href = `santranc-oyun.html?roomId=${roomId}`;
+                window.location.href = `satranc-oyun.html?roomId=${roomId}`;
                 return;
             }
 
@@ -221,7 +262,7 @@
             if (entered === pendingRoom.expectedCode || normalizedEntered === pendingRoom.expectedCode) {
                 localStorage.setItem("activeChessRoom", pendingRoom.roomName);
                 localStorage.setItem("activeChessRoomId", pendingRoom.roomId);
-                window.location.href = `santranc-oyun.html?roomId=${pendingRoom.roomId}`;
+                window.location.href = `satranc-oyun.html?roomId=${pendingRoom.roomId}`;
             } else {
                 joinCodeError.textContent = "Oda kodu hatalı! Lütfen kurucudan doğru kodu alın.";
                 joinCodeError.style.display = "block";
@@ -250,17 +291,18 @@
                 const filledCount = [seats.seat1, seats.seat2]
                     .filter((s) => s && String(s).trim() && String(s).trim().toLowerCase() !== "boş koltuk")
                     .length;
-                const isHost = currentUser && room.host === currentUser;
+                const canDelete = canManageRoom(room);
+                const isFull = filledCount >= 2 && !isSiteAdmin(currentUser) && room.host !== currentUser;
 
                 const card = document.createElement("div");
                 card.className = "room-card";
                 card.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#2b0b0b; border:1px solid #6e1414; padding:12px 15px; border-radius:10px; margin-bottom:10px; gap:10px;";
 
-                const safeName = String(room.name).replace(/'/g, "\'");
-                const safeCode = String(room.code || "").replace(/'/g, "\'");
-                const safeHost = String(room.host).replace(/'/g, "\'");
+                const safeName = String(room.name).replace(/'/g, "\\'");
+                const safeCode = String(room.code || "").replace(/'/g, "\\'");
+                const safeHost = String(room.host).replace(/'/g, "\\'");
 
-                const deleteBtnHtml = isHost
+                const deleteBtnHtml = canDelete
                     ? `<button onclick="deleteLiveRoom('${room.id}', '${safeHost}', '${safeName}')"
                         style="background:#4a0e0e; color:#ff9999; border:1px solid #9e1919; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer;">
                         Odayı Sil
@@ -277,9 +319,9 @@
                     <div style="display:flex; align-items:center; gap:8px;">
                         ${deleteBtnHtml}
                         <button onclick="openJoinCodeModal('${room.id}', '${safeName}', '${safeCode}', '${safeHost}')"
-                            ${filledCount >= 2 ? "disabled" : ""}
-                            style="background:${filledCount >= 2 ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">
-                            ${filledCount >= 2 ? "Masa Dolu" : "Odaya Katıl"}
+                            ${isFull ? "disabled" : ""}
+                            style="background:${isFull ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">
+                            ${isFull ? "Masa Dolu" : "Odaya Katıl"}
                         </button>
                     </div>
                 `;
