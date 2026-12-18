@@ -84,9 +84,9 @@
                                 </div>
                             </div>
 
-                            <!-- SON TAŞA KALINCA VE EL GEÇERLİYSE AÇILAN BİTİRME SLOTU -->
-                            <div id="finishDropSlot" class="finish-drop-slot" title="Son taşı buraya sürükle veya tıkla">
-                                SON TAŞ<br>BİTİR
+                            <!-- OYUN BAŞINDAN BERİ GÖRÜNEN SON TAŞ ATMA YERİ -->
+                            <div id="finishDropSlot" class="finish-drop-slot" title="El koşullarını sağladıysan son taşı buraya sürükle">
+                                SON TAŞ<br>ATMA
                             </div>
                         </div>
 
@@ -371,7 +371,6 @@
             return rackSlots.filter((t) => t !== null);
         }
 
-        // --- ARKA PLAN OKEY EL DOĞRULAMA ---
         function isValidGroup(group) {
             if (!Array.isArray(group) || group.length < 3) return false;
 
@@ -380,7 +379,6 @@
 
             if (normals.some((t) => t.isFake)) return false;
 
-            // 1) Per: Aynı sayı, farklı renkler (max 4 taş)
             if (group.length <= 4) {
                 const usedColors = new Set();
                 let targetNum = null;
@@ -396,7 +394,6 @@
                 if (ok && normals.length + okeys === group.length) return true;
             }
 
-            // 2) Seri: Aynı renk, ardışık sayılar (1-13)
             let targetColor = null;
             for (const t of normals) {
                 if (targetColor === null) targetColor = t.color;
@@ -476,45 +473,94 @@
             return unpaired <= okeys;
         }
 
-        function evaluateFinishEligibility() {
-            const hand = getHandTiles();
-            if (currentTurnOwner !== "human" || hand.length !== 1) {
-                return { eligible: false, reason: "" };
-            }
+        function isValidFinishHand(tiles) {
+            if (!Array.isArray(tiles) || tiles.length !== 14) return false;
+            return canPartitionIntoGroups(tiles) || canFormPairs(tiles);
+        }
 
+        function showFinishError(message) {
+            const slot = document.getElementById("finishDropSlot");
+            const hint = document.getElementById("finishStatusHint");
+            if (slot) {
+                slot.classList.add("is-error");
+                setTimeout(() => slot.classList.remove("is-error"), 1400);
+            }
+            if (hint) {
+                hint.textContent = message;
+                hint.classList.add("visible", "is-error");
+            }
+            alert(message);
+        }
+
+        function evaluateFinishAttempt(chosenSlotIndex = null) {
+            if (currentTurnOwner !== "human") {
+                return { ok: false, reason: `Şu an sıra ${getTurnLabel()}!`, discardIndex: -1 };
+            }
             if (!indicatorTile || !realOkeyTile) {
-                return { eligible: false, reason: "Gösterge/Okey henüz hazır değil." };
+                return { ok: false, reason: "Gösterge ve okey taşı henüz hazır değil.", discardIndex: -1 };
             }
 
-            const savedMelds = window.__MKA_OKEY_VALID_MELDS || null;
-            if (Array.isArray(savedMelds) && savedMelds.length === 14) {
-                const validSets = canPartitionIntoGroups(savedMelds);
-                const validPairs = canFormPairs(savedMelds);
-                if (!validSets && !validPairs) {
-                    return {
-                        eligible: false,
-                        reason: "Açılan 14 taş per/seri veya çift kuralına uymuyor."
-                    };
+            const hand = getHandTiles();
+            if (hand.length !== 15) {
+                return {
+                    ok: false,
+                    reason: `Eli bitirmek için elinde 15 taş olmalı (şu an ${hand.length} taş var).`,
+                    discardIndex: -1
+                };
+            }
+
+            // Sürüklenen taş varsa onu son taş sayıp kalan 14 taşı kontrol et
+            if (chosenSlotIndex !== null && rackSlots[chosenSlotIndex]) {
+                const thrown = rackSlots[chosenSlotIndex];
+                const remaining14 = hand.filter((t) => t !== thrown);
+                if (remaining14.length === 14 && isValidFinishHand(remaining14)) {
+                    return { ok: true, reason: "", discardIndex: chosenSlotIndex };
+                }
+                return {
+                    ok: false,
+                    reason: "Bu taşı atınca kalan 14 taş per/seri veya çift kuralını sağlamıyor!",
+                    discardIndex: -1
+                };
+            }
+
+            // Tıklama ile denendiyse 15 taştan herhangi biri atılınca 14'lük geçerli el var mı bak
+            for (let i = 0; i < rackSlots.length; i++) {
+                if (!rackSlots[i]) continue;
+                const remaining14 = hand.filter((t) => t !== rackSlots[i]);
+                if (remaining14.length === 14 && isValidFinishHand(remaining14)) {
+                    return { ok: true, reason: "", discardIndex: i };
                 }
             }
 
             return {
-                eligible: true,
-                reason: "Son taş hazır! Bitirmek için yanındaki BİTİR slotuna bırak."
+                ok: false,
+                reason: "El koşulları sağlanmadı: 14 taş geçerli per/seri veya 7 çift olmalı.",
+                discardIndex: -1
             };
         }
 
         function syncFinishSlotUI() {
             const slot = document.getElementById("finishDropSlot");
             const hint = document.getElementById("finishStatusHint");
-            const check = evaluateFinishEligibility();
+            if (!slot) return;
 
-            if (slot) {
-                slot.classList.toggle("is-ready", check.eligible);
+            const hand = getHandTiles();
+            let ready = false;
+            if (currentTurnOwner === "human" && hand.length === 15) {
+                for (let i = 0; i < rackSlots.length; i++) {
+                    if (!rackSlots[i]) continue;
+                    const remaining14 = hand.filter((t) => t !== rackSlots[i]);
+                    if (remaining14.length === 14 && isValidFinishHand(remaining14)) {
+                        ready = true;
+                        break;
+                    }
+                }
             }
-            if (hint) {
-                hint.classList.toggle("visible", Boolean(check.reason));
-                hint.textContent = check.reason || "";
+
+            slot.classList.toggle("is-ready", ready);
+            if (hint && !hint.classList.contains("is-error")) {
+                hint.classList.toggle("visible", ready);
+                hint.textContent = ready ? "El hazır! Son taşı SON TAŞ ATMA alanına bırak." : "";
             }
         }
 
@@ -759,8 +805,7 @@
                 return;
             }
             if (draggedSlotIndex === null || !rackSlots[draggedSlotIndex]) return;
-            const handCount = getHandTiles().length;
-            if (handCount < 15 && handCount !== 1) {
+            if (getHandTiles().length < 15) {
                 alert("Taş atmak için önce ortadan taş çekmelisin (15 taşın olmalı).");
                 return;
             }
@@ -773,17 +818,24 @@
             advanceTurn();
         });
 
-        // --- SON TAŞ BİTİRME SLOTU ---
+        // --- SON TAŞ ATMA YERİ (HER ZAMAN AÇIK, KOŞUL KONTROLLÜ) ---
         const finishSlot = document.getElementById("finishDropSlot");
-        function handleFinishWithLastTile() {
-            const check = evaluateFinishEligibility();
-            if (!check.eligible) return;
-
-            const idx = (draggedSlotIndex !== null && rackSlots[draggedSlotIndex])
+        function handleFinishAttempt(fromDrop = false) {
+            const slotToCheck = fromDrop && draggedSlotIndex !== null && rackSlots[draggedSlotIndex]
                 ? draggedSlotIndex
-                : rackSlots.findIndex((t) => t !== null);
-            if (idx === -1) return;
+                : null;
+            const result = evaluateFinishAttempt(slotToCheck);
 
+            if (!result.ok) {
+                draggedSlotIndex = null;
+                showFinishError(result.reason);
+                return;
+            }
+
+            const hint = document.getElementById("finishStatusHint");
+            if (hint) hint.classList.remove("is-error");
+
+            const idx = result.discardIndex;
             const lastTile = rackSlots[idx];
             const rackEl = document.querySelector(".my-rack");
             rackSlots[idx] = null;
@@ -800,9 +852,9 @@
         finishSlot.addEventListener("drop", (e) => {
             e.preventDefault();
             finishSlot.classList.remove("drag-over");
-            handleFinishWithLastTile();
+            handleFinishAttempt(true);
         });
-        finishSlot.addEventListener("click", handleFinishWithLastTile);
+        finishSlot.addEventListener("click", () => handleFinishAttempt(false));
 
         function sortTiles(mode) {
             const tiles = getHandTiles();
@@ -918,9 +970,13 @@
                 botTurnTimer = null;
             }
             okeyXpAwardedForHand = false;
-            window.__MKA_OKEY_VALID_MELDS = null;
             const overlay = document.getElementById("okeyWinOverlay");
             if (overlay) overlay.style.display = "none";
+            const hint = document.getElementById("finishStatusHint");
+            if (hint) {
+                hint.classList.remove("visible", "is-error");
+                hint.textContent = "";
+            }
 
             currentTurnOwner = "human";
             leftDiscardTile = null;
