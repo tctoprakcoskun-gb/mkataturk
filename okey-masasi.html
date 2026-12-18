@@ -163,8 +163,7 @@
             </button>
         </div>
     </div>
-
-    <script src="mka-xp.js"></script>
+        <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -509,7 +508,6 @@
                 };
             }
 
-            // Sürüklenen taş varsa onu son taş sayıp kalan 14 taşı kontrol et
             if (chosenSlotIndex !== null && rackSlots[chosenSlotIndex]) {
                 const thrown = rackSlots[chosenSlotIndex];
                 const remaining14 = hand.filter((t) => t !== thrown);
@@ -523,7 +521,6 @@
                 };
             }
 
-            // Tıklama ile denendiyse 15 taştan herhangi biri atılınca 14'lük geçerli el var mı bak
             for (let i = 0; i < rackSlots.length; i++) {
                 if (!rackSlots[i]) continue;
                 const remaining14 = hand.filter((t) => t !== rackSlots[i]);
@@ -818,7 +815,6 @@
             advanceTurn();
         });
 
-        // --- SON TAŞ ATMA YERİ (HER ZAMAN AÇIK, KOŞUL KONTROLLÜ) ---
         const finishSlot = document.getElementById("finishDropSlot");
         function handleFinishAttempt(fromDrop = false) {
             const slotToCheck = fromDrop && draggedSlotIndex !== null && rackSlots[draggedSlotIndex]
@@ -911,30 +907,38 @@
         function awardOkeyWinXp(winnerName, xpAmount) {
             if (okeyXpAwardedForHand) return;
             okeyXpAwardedForHand = true;
+
             const amount = typeof xpAmount === "number" ? xpAmount : 10;
+            const playerName = cleanName(winnerName) || myDiscordUser || "Oyuncu";
 
             try {
-                const key = "mka_xp_" + (winnerName || myDiscordUser);
+                if (window.MKA_XP && typeof window.MKA_XP.awardGameXp === "function") {
+                    const matchId = `${roomId || "okey"}_${Date.now()}`;
+                    const result = window.MKA_XP.awardGameXp({
+                        game: "okey",
+                        result: "win",
+                        xp: amount,
+                        winner: playerName,
+                        matchId: matchId
+                    });
+
+                    if (result && typeof result.then === "function") {
+                        result.then((res) => console.log("Okey XP sonucu:", res))
+                              .catch((err) => console.warn("Okey XP hatası:", err));
+                    } else {
+                        console.log("Okey XP sonucu:", result);
+                    }
+                    return;
+                }
+            } catch (err) {
+                console.warn("awardGameXp çağrılırken hata:", err);
+            }
+
+            try {
+                const key = "mka_xp_" + playerName;
                 const prev = Number(localStorage.getItem(key) || "0");
                 localStorage.setItem(key, String(prev + amount));
             } catch (_) {}
-
-            try {
-                if (typeof window.addXP === "function") {
-                    window.addXP(amount, "okey_win");
-                } else if (typeof window.grantXP === "function") {
-                    window.grantXP(amount, "okey_win");
-                } else if (window.MKA_XP && typeof window.MKA_XP.add === "function") {
-                    window.MKA_XP.add(amount, "okey_win", winnerName);
-                } else if (window.MKA_XP && typeof window.MKA_XP.award === "function") {
-                    window.MKA_XP.award("okey", amount, winnerName);
-                } else if (window.db && typeof window.db.ref === "function") {
-                    const safeKey = String(winnerName || myDiscordUser).replace(/[.#$[\]]/g, "_");
-                    window.db.ref("users/" + safeKey + "/xp").transaction((cur) => (Number(cur) || 0) + amount);
-                }
-            } catch (err) {
-                console.warn("Okey XP eklenirken hata:", err);
-            }
         }
 
         function showOkeyWinScreen(winnerName, xpAmount = 10) {
@@ -1070,5 +1074,6 @@
             });
         }
     </script>
+
 </body>
 </html>
