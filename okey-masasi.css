@@ -245,31 +245,42 @@ body {
 
 .discard-slot {
     position: absolute;
-    width: 54px;
-    height: 72px;
-    border: 2px dashed rgba(255, 255, 255, 0.28);
-    border-radius: 9px;
+    width: 78px;
+    height: 82px;
+    border: 2px dashed rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 10px;
-    color: rgba(255, 255, 255, 0.6);
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.72);
     text-align: center;
     transition: 0.2s;
 }
 
-.discard-top-left { top: 10px; left: 16px; }
-.discard-top-right { top: 10px; right: 16px; }
+.discard-top-left {
+    top: 10px;
+    left: 10px;
+}
+
+.discard-top-right {
+    top: 10px;
+    right: 10px;
+}
 
 .discard-bottom-left {
     bottom: 10px;
-    left: 16px;
+    left: 10px;
     cursor: pointer;
-    border-color: rgba(245, 197, 66, 0.6);
+    border-color: rgba(245, 197, 66, 0.65);
+    background: rgba(245, 197, 66, 0.12);
+    color: #ffe8a3;
 }
 
 .discard-bottom-left:hover {
-    background: rgba(245, 197, 66, 0.16);
+    background: rgba(245, 197, 66, 0.26);
 }
 
 .discard-diagonal-zone {
@@ -400,21 +411,18 @@ body {
     background: #fffdf0;
     border: 2px solid rgba(245, 197, 66, 0.9);
     border-bottom: 4px solid #d4b872;
-    box-shadow: 0 0 12px rgba(245, 197, 66, 0.45);
+    box-shadow: 0 0 10px rgba(245, 197, 66, 0.4);
+    justify-content: space-between;
+    padding: 4px 0;
 }
 
-.okey-star {
-    position: absolute;
-    font-size: 13px;
-    color: #eab308;
+.okey-badge-text {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #c27803;
     line-height: 1;
-    text-shadow: 0 0 6px rgba(245, 197, 66, 0.85);
 }
-
-.star-tl { top: 2px; left: 3px; }
-.star-tr { top: 2px; right: 3px; }
-.star-bl { bottom: 2px; left: 3px; }
-.star-br { bottom: 2px; right: 3px; }
 
 .tile.fake-okey {
     background: #f7f2e6;
@@ -439,7 +447,7 @@ body {
     position: fixed;
     z-index: 9999;
     pointer-events: none;
-    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
     filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.6));
 }
 
