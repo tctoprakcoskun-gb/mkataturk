@@ -529,7 +529,7 @@
             }
 
             // 8. OLAY BAĞLANTILARI
-            document.addEventListener("DOMContentLoaded", function () {
+            function initChessTable() {
                 if (dom.username) dom.username.textContent = currentUser;
                 if (dom.roomName) dom.roomName.textContent = meta.roomName;
                 if (dom.roomCode) dom.roomCode.textContent = meta.roomCode;
@@ -558,7 +558,61 @@
 
                 if (dom.copyCodeBtn) {
                     dom.copyCodeBtn.addEventListener("click", function () {
-                        var codeText = dom.room
+                        var codeText = dom.roomCode ? dom.roomCode.textContent : "";
+                        if (navigator.clipboard && codeText) {
+                            navigator.clipboard.writeText(codeText).catch(function () {});
+                        }
+                        if (dom.statusBox) {
+                            dom.statusBox.innerHTML = "Oda kodu kopyalandı: <strong>" + codeText + "</strong>";
+                        }
+                    });
+                }
+
+                if (dom.chatForm) {
+                    dom.chatForm.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        if (!dom.chatInput) return;
+                        var text = dom.chatInput.value.trim();
+                        if (!text) return;
+                        state.chat.push({ author: currentUser, text: text });
+                        dom.chatInput.value = "";
+                        renderChat();
+                    });
+                }
+
+                renderAll();
+
+                // MKA BOTLAR: TEK KİŞİLİK RAKİP (BOT 1)
+                if (window.MKA_BOTS && !document.getElementById("mkaBotPlayBtn")) {
+                    var barEl =
+                        document.querySelector(".game-top-info, .chess-top-info, .room-header, .top-bar, header") ||
+                        (dom.whiteSlot && dom.whiteSlot.parentElement) ||
+                        document.body;
+
+                    window.MKA_BOTS.mountLobbyBotButton({
+                        gameType: "chess",
+                        container: barEl,
+                        onStart: function (setup) {
+                            window.__MKA_BOT_SETUP = setup;
+                            state.botActive = true;
+                            state.botName = (setup.bots && setup.bots[0] && setup.bots[0].name) || "Bot 1";
+                            state.botDifficulty = setup.difficulty || { key: "medium", label: "Orta", delayMs: 800 };
+
+                            applySeatLabels();
+                            updateStatusLabels();
+                            scheduleBotMoveIfNeeded();
+                        }
+                    });
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initChessTable);
+            } else {
+                initChessTable();
+            }
+        })();
+    </script>
 
     <script type="module" src="firebase-config.js"></script>
     <script src="satranc-oyun.js"></script>
