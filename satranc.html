@@ -202,7 +202,6 @@
             });
         });
 
-        // KURUCU (huso_0502) VEYA ODA SAHİBİ ODAYI SİLEBİLİR
         window.deleteLiveRoom = function (roomId, hostName, roomName) {
             if (!canManageRoom({ host: hostName })) {
                 alert("Bu odayı yalnızca odayı kuran kişi veya site kurucusu silebilir!");
@@ -231,7 +230,6 @@
             });
         };
 
-        // ODA KODU DOĞRULAMA MODALI
         let pendingRoom = null;
         const codeModal = document.getElementById("codeModal");
         const modalRoomLabel = document.getElementById("modalRoomLabel");
@@ -280,7 +278,6 @@
         document.getElementById("confirmJoinBtn").addEventListener("click", verifyAndEnterRoom);
         joinCodeInput.addEventListener("keypress", (e) => { if (e.key === "Enter") verifyAndEnterRoom(); });
 
-        // CANLI MEVCUT ODALAR LİSTESİ
         const roomsListContainer = document.getElementById("roomsList");
 
         db.ref("chessRooms").on("value", (snapshot) => {
@@ -337,7 +334,6 @@
             });
         });
 
-        // CANLI LOBİ SOHBETİ
         const lobbyChatBox = document.getElementById("lobbyChatMessages");
         const chatTextInput = document.getElementById("chatTextInput");
         const chatSendBtn = document.getElementById("chatSendBtn");
