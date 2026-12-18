@@ -90,6 +90,15 @@
 
         const SITE_ADMINS = ["huso_0502"];
 
+        function generateRoomCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let code = "";
+            for (let i = 0; i < 6; i++) {
+                code += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return code;
+        }
+
         function resolveDiscordUsername() {
             if (window.MKA_ROOM_ADMIN && typeof window.MKA_ROOM_ADMIN.getCurrentUsername === "function") {
                 const adminUser = window.MKA_ROOM_ADMIN.getCurrentUsername();
@@ -160,7 +169,7 @@
             createRoomBtn.textContent = "Kuruluyor...";
 
             const roomId = "room_" + Date.now();
-            const roomCode = "#MKA" + Math.floor(100 + Math.random() * 899);
+            const roomCode = generateRoomCode();
 
             db.ref("rooms/" + roomId).set({
                 id: roomId,
@@ -234,7 +243,7 @@
             }
 
             pendingRoom = { roomId, roomName, expectedCode: (expectedCode || "").trim().toUpperCase() };
-            modalRoomLabel.textContent = `"${roomName}" masasına girmek için oda kodunu yazın.`;
+            modalRoomLabel.textContent = `"${roomName}" masasına girmek için 6 haneli oda kodunu yazın.`;
             joinCodeInput.value = "";
             joinCodeError.style.display = "none";
             codeModal.style.display = "flex";
@@ -249,14 +258,13 @@
         function verifyAndEnterRoom() {
             if (!pendingRoom) return;
             const entered = joinCodeInput.value.trim().toUpperCase();
-            const normalizedEntered = entered.startsWith("#") ? entered : "#" + entered;
 
-            if (entered === pendingRoom.expectedCode || normalizedEntered === pendingRoom.expectedCode) {
+            if (entered === pendingRoom.expectedCode) {
                 localStorage.setItem("activeOkeyRoom", pendingRoom.roomName);
                 localStorage.setItem("activeRoomId", pendingRoom.roomId);
                 window.location.href = `okey-masasi.html?roomId=${pendingRoom.roomId}`;
             } else {
-                joinCodeError.textContent = "Oda kodu hatalı! Lütfen kurucudan doğru kodu alın.";
+                joinCodeError.textContent = "Oda kodu hatalı! Lütfen kurucudan doğru 6 haneli kodu alın.";
                 joinCodeError.style.display = "block";
             }
         }
