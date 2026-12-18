@@ -84,11 +84,18 @@
         </div>
     </div>
 
+    <script src="mka-room-admin.js"></script>
     <script type="module" src="firebase-config.js"></script>
     <script type="module">
         import "./firebase-config.js";
 
+        const SITE_ADMINS = ["huso_0502"];
+
         function resolveDiscordUsername() {
+            if (window.MKA_ROOM_ADMIN && typeof window.MKA_ROOM_ADMIN.getCurrentUsername === "function") {
+                const adminUser = window.MKA_ROOM_ADMIN.getCurrentUsername();
+                if (adminUser) return adminUser;
+            }
             if (typeof window.getDiscordUsername === "function") {
                 const u = window.getDiscordUsername();
                 if (u) return u.trim();
@@ -104,6 +111,24 @@
 
         const currentUser = resolveDiscordUsername();
         const userBadge = document.getElementById("discordUsernameDisplay");
+
+        function isSiteAdmin(username) {
+            const norm = String(username || "").trim().toLowerCase();
+            if (!norm) return false;
+            if (window.MKA_ROOM_ADMIN && Array.isArray(window.MKA_ROOM_ADMIN.admins)) {
+                return window.MKA_ROOM_ADMIN.admins.some((a) => String(a).trim().toLowerCase() === norm);
+            }
+            return SITE_ADMINS.some((a) => a.toLowerCase() === norm);
+        }
+
+        function canManageRoom(room) {
+            if (!currentUser) return false;
+            if (isSiteAdmin(currentUser)) return true;
+            if (window.MKA_ROOM_ADMIN && typeof window.MKA_ROOM_ADMIN.canDeleteRoom === "function") {
+                return window.MKA_ROOM_ADMIN.canDeleteRoom(room);
+            }
+            return room && room.host === currentUser;
+        }
 
         if (currentUser) {
             userBadge.textContent = currentUser;
@@ -166,10 +191,26 @@
         });
 
         window.deleteBattleshipRoom = function (roomId, hostName, roomName) {
-            if (!currentUser || hostName !== currentUser) {
-                alert("Bu odayı yalnızca odayı kuran kişi silebilir!");
+            if (!canManageRoom({ host: hostName })) {
+                alert("Bu odayı yalnızca odayı kuran kişi veya site kurucusu silebilir!");
                 return;
             }
+
+            if (window.MKA_ROOM_ADMIN && typeof window.MKA_ROOM_ADMIN.deleteRoom === "function") {
+                window.MKA_ROOM_ADMIN.deleteRoom({
+                    gameKey: "amiral-batti",
+                    roomId: roomId,
+                    roomName: roomName,
+                    dbPath: roomsPath + "/" + roomId,
+                    onDelete: function () {
+                        return db.ref(roomsPath + "/" + roomId).set(null).catch((err) => {
+                            alert("Oda silinirken hata oluştu: " + err.message);
+                        });
+                    }
+                });
+                return;
+            }
+
             if (!confirm(`"${roomName}" Amiral Battı odasını silmek istediğinize emin misiniz?`)) return;
 
             db.ref(roomsPath + "/" + roomId).set(null).catch((err) => {
@@ -188,7 +229,7 @@
                 alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
                 return;
             }
-            if (hostName === currentUser || guestName === currentUser) {
+            if (hostName === currentUser || guestName === currentUser || isSiteAdmin(currentUser)) {
                 localStorage.setItem("activeBattleshipRoomId", roomId);
                 window.location.href = `amiral-batti-oyun.html?roomId=${roomId}`;
                 return;
@@ -244,16 +285,16 @@
 
                 const hasGuest = Boolean(room.guest && String(room.guest).trim());
                 const playerCount = (room.host ? 1 : 0) + (hasGuest ? 1 : 0);
-                const isHost = currentUser && room.host === currentUser;
+                const canDelete = canManageRoom(room);
                 const isParticipant = currentUser && (room.host === currentUser || room.guest === currentUser);
-                const isFull = playerCount >= 2 && !isParticipant;
+                const isFull = playerCount >= 2 && !isParticipant && !isSiteAdmin(currentUser);
 
-                const safeName = String(room.name).replace(/'/g, "\'");
-                const safeCode = String(room.code || "").replace(/'/g, "\'");
-                const safeHost = String(room.host).replace(/'/g, "\'");
-                const safeGuest = String(room.guest || "").replace(/'/g, "\'");
+                const safeName = String(room.name).replace(/'/g, "\\'");
+                const safeCode = String(room.code || "").replace(/'/g, "\\'");
+                const safeHost = String(room.host).replace(/'/g, "\\'");
+                const safeGuest = String(room.guest || "").replace(/'/g, "\\'");
 
-                const deleteBtnHtml = isHost
+                const deleteBtnHtml = canDelete
                     ? `<button class="btn-delete-room" onclick="deleteBattleshipRoom('${room.id}', '${safeHost}', '${safeName}')">Odayı Sil</button>`
                     : "";
 
