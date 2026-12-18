@@ -52,7 +52,7 @@
                     <div class="side-rack" id="leftRack"></div>
                 </div>
 
-                <!-- MASA ORTASI (KOYU KARE KALDIRILDI) -->
+                <!-- MASA ORTASI -->
                 <div class="table-center">
                     <div class="discard-slot discard-top-left" id="discardTopLeft">
                         Karşı<br>Atılan
@@ -72,16 +72,25 @@
                             <div id="indicatorTileSlot"></div>
                         </div>
 
-                        <div class="two-decks-wrapper" id="drawDeckBtn" title="Ortadan taş çekmek için tıkla">
-                            <div class="deck-pile">
-                                <span class="deck-count" id="deckCountLeft">24</span>
-                                <span class="deck-text">DESTE</span>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <div class="two-decks-wrapper" id="drawDeckBtn" title="Ortadan taş çekmek için tıkla">
+                                <div class="deck-pile">
+                                    <span class="deck-count" id="deckCountLeft">24</span>
+                                    <span class="deck-text">DESTE</span>
+                                </div>
+                                <div class="deck-pile">
+                                    <span class="deck-count" id="deckCountRight">24</span>
+                                    <span class="deck-text">ÇEK</span>
+                                </div>
                             </div>
-                            <div class="deck-pile">
-                                <span class="deck-count" id="deckCountRight">24</span>
-                                <span class="deck-text">ÇEK</span>
+
+                            <!-- SON TAŞA KALINCA VE EL GEÇERLİYSE AÇILAN BİTİRME SLOTU -->
+                            <div id="finishDropSlot" class="finish-drop-slot" title="Son taşı buraya sürükle veya tıkla">
+                                SON TAŞ<br>BİTİR
                             </div>
                         </div>
+
+                        <div id="finishStatusHint" class="finish-status-hint"></div>
                     </div>
                 </div>
 
@@ -117,7 +126,6 @@
                 <div class="action-bar">
                     <button class="btn-action" id="btnSortSeries">Seri Diz</button>
                     <button class="btn-action" id="btnSortPairs">Çift Diz</button>
-                    <button class="btn-action btn-finish" id="btnFinishGame">Bitir (El Aç)</button>
                     <button class="btn-action" id="btnInitGame">Yeni El Dağıt</button>
                 </div>
             </div>
@@ -353,6 +361,163 @@
             );
         }
 
+        function tileKey(tile) {
+            if (!tile) return "";
+            if (tile.isFake) return "fake";
+            return `${tile.color}_${tile.number}`;
+        }
+
+        function getHandTiles() {
+            return rackSlots.filter((t) => t !== null);
+        }
+
+        // --- ARKA PLAN OKEY EL DOĞRULAMA ---
+        function isValidGroup(group) {
+            if (!Array.isArray(group) || group.length < 3) return false;
+
+            const okeys = group.filter((t) => isRealOkey(t)).length;
+            const normals = group.filter((t) => !isRealOkey(t));
+
+            if (normals.some((t) => t.isFake)) return false;
+
+            // 1) Per: Aynı sayı, farklı renkler (max 4 taş)
+            if (group.length <= 4) {
+                const usedColors = new Set();
+                let targetNum = null;
+                let ok = true;
+                for (const t of normals) {
+                    if (targetNum === null) targetNum = t.number;
+                    if (t.number !== targetNum || usedColors.has(t.color)) {
+                        ok = false;
+                        break;
+                    }
+                    usedColors.add(t.color);
+                }
+                if (ok && normals.length + okeys === group.length) return true;
+            }
+
+            // 2) Seri: Aynı renk, ardışık sayılar (1-13)
+            let targetColor = null;
+            for (const t of normals) {
+                if (targetColor === null) targetColor = t.color;
+                if (t.color !== targetColor) return false;
+            }
+
+            const nums = normals.map((t) => t.number).sort((a, b) => a - b);
+            if (new Set(nums).size !== nums.length) return false;
+            if (nums.length === 0) return okeys >= 3;
+
+            const minN = nums[0];
+            const maxN = nums[nums.length - 1];
+            if (minN < 1 || maxN > 13) return false;
+
+            const span = maxN - minN + 1;
+            const neededOkeys = span - nums.length;
+            if (neededOkeys < 0 || neededOkeys > okeys) return false;
+
+            const extraOkeys = okeys - neededOkeys;
+            return group.length === span + extraOkeys;
+        }
+
+        function canPartitionIntoGroups(tiles) {
+            if (tiles.length === 0) return true;
+            if (tiles.length < 3) return false;
+
+            const first = tiles[0];
+            const rest = tiles.slice(1);
+
+            function pickSubsets(arr, size, start, current, results) {
+                if (current.length === size) {
+                    results.push(current.slice());
+                    return;
+                }
+                for (let i = start; i <= arr.length - (size - current.length); i++) {
+                    current.push(arr[i]);
+                    pickSubsets(arr, size, i + 1, current, results);
+                    current.pop();
+                }
+            }
+
+            for (let groupSize = 3; groupSize <= Math.min(7, tiles.length); groupSize++) {
+                const combos = [];
+                pickSubsets(rest, groupSize - 1, 0, [], combos);
+
+                for (const combo of combos) {
+                    const candidate = [first, ...combo];
+                    if (!isValidGroup(candidate)) continue;
+
+                    const remaining = tiles.slice();
+                    for (const used of candidate) {
+                        const idx = remaining.indexOf(used);
+                        if (idx !== -1) remaining.splice(idx, 1);
+                    }
+
+                    if (canPartitionIntoGroups(remaining)) return true;
+                }
+            }
+            return false;
+        }
+
+        function canFormPairs(tiles) {
+            if (tiles.length !== 14) return false;
+            const okeys = tiles.filter((t) => isRealOkey(t)).length;
+            const normals = tiles.filter((t) => !isRealOkey(t));
+
+            const counts = new Map();
+            for (const t of normals) {
+                const k = tileKey(t);
+                counts.set(k, (counts.get(k) || 0) + 1);
+            }
+
+            let unpaired = 0;
+            for (const c of counts.values()) {
+                if (c % 2 === 1) unpaired += 1;
+            }
+            return unpaired <= okeys;
+        }
+
+        function evaluateFinishEligibility() {
+            const hand = getHandTiles();
+            if (currentTurnOwner !== "human" || hand.length !== 1) {
+                return { eligible: false, reason: "" };
+            }
+
+            if (!indicatorTile || !realOkeyTile) {
+                return { eligible: false, reason: "Gösterge/Okey henüz hazır değil." };
+            }
+
+            const savedMelds = window.__MKA_OKEY_VALID_MELDS || null;
+            if (Array.isArray(savedMelds) && savedMelds.length === 14) {
+                const validSets = canPartitionIntoGroups(savedMelds);
+                const validPairs = canFormPairs(savedMelds);
+                if (!validSets && !validPairs) {
+                    return {
+                        eligible: false,
+                        reason: "Açılan 14 taş per/seri veya çift kuralına uymuyor."
+                    };
+                }
+            }
+
+            return {
+                eligible: true,
+                reason: "Son taş hazır! Bitirmek için yanındaki BİTİR slotuna bırak."
+            };
+        }
+
+        function syncFinishSlotUI() {
+            const slot = document.getElementById("finishDropSlot");
+            const hint = document.getElementById("finishStatusHint");
+            const check = evaluateFinishEligibility();
+
+            if (slot) {
+                slot.classList.toggle("is-ready", check.eligible);
+            }
+            if (hint) {
+                hint.classList.toggle("visible", Boolean(check.reason));
+                hint.textContent = check.reason || "";
+            }
+        }
+
         function renderOpponentRacks(hasTop, hasLeft, hasRight) {
             const topRack = document.getElementById("topRack");
             const leftRack = document.getElementById("leftRack");
@@ -470,6 +635,7 @@
             const nextIdx = (order.indexOf(currentTurnOwner) + 1) % order.length;
             currentTurnOwner = order[nextIdx];
             updateTurnUI();
+            syncFinishSlotUI();
             scheduleBotTurnIfNeeded();
         }
 
@@ -534,6 +700,7 @@
                 if (i < 14) topRow.appendChild(slot);
                 else bottomRow.appendChild(slot);
             }
+            syncFinishSlotUI();
         }
 
         function addTileToTopLeft(newTile) {
@@ -558,7 +725,7 @@
                 alert("Soldan çekilecek taş henüz yok.");
                 return;
             }
-            if (rackSlots.filter((t) => t !== null).length >= 15) {
+            if (getHandTiles().length >= 15) {
                 alert("Elinde zaten 15 taş var! Önce çapraz alana bir taş sürükleyip atmalısın.");
                 return;
             }
@@ -572,7 +739,7 @@
                 alert(`Şu an sıra ${getTurnLabel()}!`);
                 return;
             }
-            if (rackSlots.filter((t) => t !== null).length >= 15) {
+            if (getHandTiles().length >= 15) {
                 alert("Elinde zaten 15 taş var! Önce çapraz alana bir taş sürükleyip atmalısın.");
                 return;
             }
@@ -592,7 +759,8 @@
                 return;
             }
             if (draggedSlotIndex === null || !rackSlots[draggedSlotIndex]) return;
-            if (rackSlots.filter((t) => t !== null).length < 15) {
+            const handCount = getHandTiles().length;
+            if (handCount < 15 && handCount !== 1) {
                 alert("Taş atmak için önce ortadan taş çekmelisin (15 taşın olmalı).");
                 return;
             }
@@ -605,8 +773,39 @@
             advanceTurn();
         });
 
+        // --- SON TAŞ BİTİRME SLOTU ---
+        const finishSlot = document.getElementById("finishDropSlot");
+        function handleFinishWithLastTile() {
+            const check = evaluateFinishEligibility();
+            if (!check.eligible) return;
+
+            const idx = (draggedSlotIndex !== null && rackSlots[draggedSlotIndex])
+                ? draggedSlotIndex
+                : rackSlots.findIndex((t) => t !== null);
+            if (idx === -1) return;
+
+            const lastTile = rackSlots[idx];
+            const rackEl = document.querySelector(".my-rack");
+            rackSlots[idx] = null;
+            draggedSlotIndex = null;
+            renderRack();
+            placeThrownTileInZone(lastTile, rackEl, "finishDropSlot");
+            setTimeout(() => {
+                showOkeyWinScreen(myDiscordUser, 10);
+            }, 350);
+        }
+
+        finishSlot.addEventListener("dragover", (e) => { e.preventDefault(); finishSlot.classList.add("drag-over"); });
+        finishSlot.addEventListener("dragleave", () => finishSlot.classList.remove("drag-over"));
+        finishSlot.addEventListener("drop", (e) => {
+            e.preventDefault();
+            finishSlot.classList.remove("drag-over");
+            handleFinishWithLastTile();
+        });
+        finishSlot.addEventListener("click", handleFinishWithLastTile);
+
         function sortTiles(mode) {
-            const tiles = rackSlots.filter((t) => t !== null);
+            const tiles = getHandTiles();
             if (mode === "series") tiles.sort((a, b) => a.color.localeCompare(b.color) || a.number - b.number);
             else tiles.sort((a, b) => a.number - b.number || a.color.localeCompare(b.color));
             rackSlots = new Array(28).fill(null);
@@ -661,6 +860,13 @@
             if (okeyXpAwardedForHand) return;
             okeyXpAwardedForHand = true;
             const amount = typeof xpAmount === "number" ? xpAmount : 10;
+
+            try {
+                const key = "mka_xp_" + (winnerName || myDiscordUser);
+                const prev = Number(localStorage.getItem(key) || "0");
+                localStorage.setItem(key, String(prev + amount));
+            } catch (_) {}
+
             try {
                 if (typeof window.addXP === "function") {
                     window.addXP(amount, "okey_win");
@@ -670,6 +876,9 @@
                     window.MKA_XP.add(amount, "okey_win", winnerName);
                 } else if (window.MKA_XP && typeof window.MKA_XP.award === "function") {
                     window.MKA_XP.award("okey", amount, winnerName);
+                } else if (window.db && typeof window.db.ref === "function") {
+                    const safeKey = String(winnerName || myDiscordUser).replace(/[.#$[\]]/g, "_");
+                    window.db.ref("users/" + safeKey + "/xp").transaction((cur) => (Number(cur) || 0) + amount);
                 }
             } catch (err) {
                 console.warn("Okey XP eklenirken hata:", err);
@@ -703,16 +912,13 @@
             }
         }
 
-        function finishGame() {
-            showOkeyWinScreen(myDiscordUser, 10);
-        }
-
         function initGame() {
             if (botTurnTimer) {
                 clearTimeout(botTurnTimer);
                 botTurnTimer = null;
             }
             okeyXpAwardedForHand = false;
+            window.__MKA_OKEY_VALID_MELDS = null;
             const overlay = document.getElementById("okeyWinOverlay");
             if (overlay) overlay.style.display = "none";
 
@@ -736,11 +942,11 @@
             updateDeckCounts();
             renderRack();
             updateTurnUI();
+            syncFinishSlotUI();
         }
 
         document.getElementById("btnSortSeries").addEventListener("click", () => sortTiles("series"));
         document.getElementById("btnSortPairs").addEventListener("click", () => sortTiles("pairs"));
-        document.getElementById("btnFinishGame").addEventListener("click", finishGame);
         document.getElementById("btnInitGame").addEventListener("click", initGame);
 
         const chatBox = document.getElementById("chatMessages");
