@@ -177,6 +177,7 @@
         let botSeats = {};
         let currentTurnOwner = "human";
         let botTurnTimer = null;
+        let leftDiscardTile = null;
 
         function cleanName(val) {
             if (!val || typeof val !== "string") return "";
@@ -385,12 +386,9 @@
                 if (isRealOkey(tile)) {
                     div.classList.add("real-okey");
                     div.innerHTML = `
-                        <span class="okey-star star-tl">★</span>
-                        <span class="okey-star star-tr">★</span>
+                        <span class="okey-badge-text">OKEY</span>
                         <span class="tile-num">${tile.number}</span>
-                        <span class="tile-dot"></span>
-                        <span class="okey-star star-bl">★</span>
-                        <span class="okey-star star-br">★</span>
+                        <span class="okey-badge-text">OKEY</span>
                     `;
                 } else {
                     div.innerHTML = `<span class="tile-num">${tile.number}</span><span class="tile-dot"></span>`;
@@ -429,11 +427,11 @@
             const dy = (targetRect.top + targetRect.height / 2) - (sourceRect.top + sourceRect.height / 2);
 
             requestAnimationFrame(() => {
-                ghost.style.transform = `translate(${dx}px, ${dy}px) rotate(12deg) scale(1.08)`;
+                ghost.style.transform = `translate(${dx}px, ${dy}px) rotate(10deg) scale(1.06)`;
                 ghost.style.opacity = "0.95";
             });
 
-            setTimeout(() => ghost.remove(), 460);
+            setTimeout(() => ghost.remove(), 900);
         }
 
         function placeThrownTileInZone(tile, sourceEl, targetSlotId = "discardDropZone") {
@@ -443,7 +441,10 @@
             setTimeout(() => {
                 targetEl.innerHTML = "";
                 targetEl.appendChild(createTileElement(tile));
-            }, 220);
+                if (targetSlotId === "discardBottomLeft") {
+                    leftDiscardTile = tile;
+                }
+            }, 650);
         }
 
         function advanceTurn() {
@@ -461,13 +462,9 @@
             }
             if (!activeBotSetup || currentTurnOwner === "human") return;
 
-            const delay = (activeBotSetup.difficulty && activeBotSetup.difficulty.delayMs) || 850;
+            const delay = Math.max(1600, (activeBotSetup.difficulty && activeBotSetup.difficulty.delayMs) || 1600);
             botTurnTimer = setTimeout(() => {
                 if (currentTurnOwner === "human") return;
-                if (deck.length > 0) {
-                    deck.pop();
-                    updateDeckCounts();
-                }
 
                 const botTile = {
                     color: colors[Math.floor(Math.random() * colors.length)],
@@ -483,7 +480,7 @@
                 const targetMap = {
                     bot1: "discardTopRight",
                     bot2: "discardTopLeft",
-                    bot3: "discardDropZone"
+                    bot3: "discardBottomLeft"
                 };
 
                 placeThrownTileInZone(botTile, sourceMap[currentTurnOwner], targetMap[currentTurnOwner]);
@@ -533,6 +530,24 @@
             }
             renderRack();
         }
+
+        document.getElementById("discardBottomLeft").addEventListener("click", () => {
+            if (currentTurnOwner !== "human") {
+                alert(`Şu an sıra ${getTurnLabel()}!`);
+                return;
+            }
+            if (!leftDiscardTile) {
+                alert("Soldan çekilecek taş henüz yok.");
+                return;
+            }
+            if (rackSlots.filter((t) => t !== null).length >= 15) {
+                alert("Elinde zaten 15 taş var! Önce çapraz alana bir taş sürükleyip atmalısın.");
+                return;
+            }
+            addTileToTopLeft(leftDiscardTile);
+            leftDiscardTile = null;
+            document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
+        });
 
         document.getElementById("drawDeckBtn").addEventListener("click", () => {
             if (currentTurnOwner !== "human") {
@@ -591,6 +606,8 @@
                 botTurnTimer = null;
             }
             currentTurnOwner = "human";
+            leftDiscardTile = null;
+            document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
             deck = createDeck();
             const indIdx = deck.findIndex((t) => !t.isFake);
             indicatorTile = deck.splice(indIdx, 1)[0];
