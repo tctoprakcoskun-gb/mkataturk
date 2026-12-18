@@ -99,13 +99,10 @@
     </main>
 
     <!-- ADIM ADIM ÇALIŞAN TEMİZ MASA JS MANTIĞI -->
-       <script type="module">
-        import "./firebase-config.js";
-
+       <script>
         (function () {
             "use strict";
 
-            // 1. KULLANICI VE ODA BİLGİLERİNİ OKU
             function getCurrentUser() {
                 try {
                     if (typeof window.getDiscordUsername === "function") {
@@ -141,34 +138,12 @@
                 return cleaned;
             }
 
-            function loadRoomCodeFromFirebase(roomId, onFound) {
-                if (!roomId || !window.db || typeof window.db.ref !== "function") return;
-                try {
-                    window.db.ref("chessRooms/" + roomId).on("value", function (snap) {
-                        var room = snap && typeof snap.val === "function" ? snap.val() : null;
-                        if (!room) return;
-                        var code = normalizeRoomCode(room.code || room.roomCode);
-                        if (code && typeof onFound === "function") {
-                            onFound(code, room);
-                        }
-                    });
-                } catch (_) {}
-            }
-
-            // 2. BAŞLANGIÇ TAHTASI VE SİMGELER
             var PIECE_ICONS = {
                 wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
                 bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
             };
 
-            var PIECE_VALUES = {
-                P: 10,
-                N: 30,
-                B: 32,
-                R: 50,
-                Q: 90,
-                K: 900
-            };
+            var PIECE_VALUES = { P: 10, N: 30, B: 32, R: 50, Q: 90, K: 900 };
 
             function createInitialBoard() {
                 return [
@@ -183,7 +158,6 @@
                 ];
             }
 
-            // 3. MASA DURUMU
             var currentUser = getCurrentUser();
             var meta = getQueryParams();
             var humanSide = meta.side === "b" ? "b" : "w";
@@ -202,29 +176,7 @@
                 botTimer: null
             };
 
-            // 4. DOM REFERANSLARI
-            var dom = {
-                roomName: document.getElementById("tableRoomName"),
-                roomCode: document.getElementById("tableRoomCode"),
-                username: document.getElementById("tableUsername"),
-                whiteName: document.getElementById("whitePlayerName"),
-                blackName: document.getElementById("blackPlayerName"),
-                whiteSlot: document.getElementById("whitePlayerSlot"),
-                blackSlot: document.getElementById("blackPlayerSlot"),
-                statusBox: document.getElementById("gameStatusBox"),
-                boardEl: document.getElementById("chessboard"),
-                topSide: document.getElementById("topSideLabel"),
-                bottomSide: document.getElementById("bottomSideLabel"),
-                turnText: document.getElementById("turnIndicatorText"),
-                selectedLabel: document.getElementById("selectedPieceLabel"),
-                movesList: document.getElementById("movesList"),
-                chatMessages: document.getElementById("tableChatMessages"),
-                chatForm: document.getElementById("tableChatForm"),
-                chatInput: document.getElementById("tableChatInput"),
-                resetBtn: document.getElementById("resetBoardBtn"),
-                flipBtn: document.getElementById("flipBoardBtn"),
-                copyCodeBtn: document.getElementById("copyCodeBtn")
-            };
+            var dom = {};
 
             function toAlgebraic(r, c) {
                 var files = ["a", "b", "c", "d", "e", "f", "g", "h"];
@@ -257,28 +209,18 @@
                     var dir = color === "w" ? -1 : 1;
                     var startRow = color === "w" ? 6 : 1;
                     if (dc === 0 && dr === dir && !target) return true;
-                    if (dc === 0 && fromR === startRow && dr === dir * 2 && !target && !state.board[fromR + dir][fromC]) {
-                        return true;
-                    }
+                    if (dc === 0 && fromR === startRow && dr === dir * 2 && !target && !state.board[fromR + dir][fromC]) return true;
                     if (absC === 1 && dr === dir && target) return true;
                     return false;
                 }
-
-                if (type === "N") {
-                    return (absR === 2 && absC === 1) || (absR === 1 && absC === 2);
-                }
-
-                if (type === "K") {
-                    return absR <= 1 && absC <= 1;
-                }
-
+                if (type === "N") return (absR === 2 && absC === 1) || (absR === 1 && absC === 2);
+                if (type === "K") return absR <= 1 && absC <= 1;
                 if (type === "R" || type === "B" || type === "Q") {
-                    var straight = (dr === 0 || dc === 0);
-                    var diagonal = (absR === absC);
+                    var straight = dr === 0 || dc === 0;
+                    var diagonal = absR === absC;
                     if (type === "R" && !straight) return false;
                     if (type === "B" && !diagonal) return false;
                     if (type === "Q" && !straight && !diagonal) return false;
-
                     var stepR = dr === 0 ? 0 : dr / absR;
                     var stepC = dc === 0 ? 0 : dc / absC;
                     var curR = fromR + stepR;
@@ -290,7 +232,6 @@
                     }
                     return true;
                 }
-
                 return false;
             }
 
@@ -302,9 +243,7 @@
                         if (!piece || piece.charAt(0) !== color) continue;
                         for (var tr = 0; tr < 8; tr++) {
                             for (var tc = 0; tc < 8; tc++) {
-                                if (isValidMove(r, c, tr, tc)) {
-                                    moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
-                                }
+                                if (isValidMove(r, c, tr, tc)) moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
                             }
                         }
                     }
@@ -316,16 +255,9 @@
                 var piece = state.board[move.fromR][move.fromC];
                 var target = state.board[move.toR][move.toC];
                 var score = 0;
-
-                if (target) {
-                    score += (PIECE_VALUES[target.charAt(1)] || 0) * 10;
-                }
-                if (piece && piece.charAt(1) === "P") {
-                    score += piece.charAt(0) === "b" ? move.toR * 2 : (7 - move.toR) * 2;
-                }
-                if (move.toR >= 3 && move.toR <= 4 && move.toC >= 3 && move.toC <= 4) {
-                    score += 6;
-                }
+                if (target) score += (PIECE_VALUES[target.charAt(1)] || 0) * 10;
+                if (piece && piece.charAt(1) === "P") score += piece.charAt(0) === "b" ? move.toR * 2 : (7 - move.toR) * 2;
+                if (move.toR >= 3 && move.toR <= 4 && move.toC >= 3 && move.toC <= 4) score += 6;
                 return score;
             }
 
@@ -339,62 +271,37 @@
             function scheduleBotMoveIfNeeded() {
                 clearBotTimer();
                 if (!state.botActive || state.turn !== botSide) return;
-
                 var delay = (state.botDifficulty && state.botDifficulty.delayMs) || 800;
                 state.botTimer = setTimeout(function () {
                     if (!state.botActive || state.turn !== botSide) return;
                     var legalMoves = collectLegalMovesForColor(botSide);
                     if (!legalMoves.length) return;
-
-                    var chosen = null;
-                    if (window.MKA_BOTS && typeof window.MKA_BOTS.pickChessMove === "function") {
-                        chosen = window.MKA_BOTS.pickChessMove(
-                            legalMoves,
-                            state.botDifficulty || { key: "medium", smartChance: 0.55 },
-                            scoreChessMove
-                        );
-                    } else {
-                        chosen = legalMoves[Math.floor(Math.random() * legalMoves.length)];
-                    }
-
-                    if (chosen) {
-                        applyMove(chosen.fromR, chosen.fromC, chosen.toR, chosen.toC);
-                    }
+                    var chosen = window.MKA_BOTS && typeof window.MKA_BOTS.pickChessMove === "function"
+                        ? window.MKA_BOTS.pickChessMove(legalMoves, state.botDifficulty || { key: "medium", smartChance: 0.55 }, scoreChessMove)
+                        : legalMoves[Math.floor(Math.random() * legalMoves.length)];
+                    if (chosen) applyMove(chosen.fromR, chosen.fromC, chosen.toR, chosen.toC);
                 }, delay);
             }
 
-            // 5. HAMLE UYGULAMA
             function applyMove(fromR, fromC, toR, toC) {
                 var piece = state.board[fromR][fromC];
                 var captured = state.board[toR][toC];
                 state.board[toR][toC] = piece;
                 state.board[fromR][fromC] = null;
-
                 if (piece === "wP" && toR === 0) state.board[toR][toC] = "wQ";
                 if (piece === "bP" && toR === 7) state.board[toR][toC] = "bQ";
-
-                var moveNotation = toAlgebraic(fromR, fromC) + " → " + toAlgebraic(toR, toC);
-                if (captured) moveNotation += " (x)";
-
-                state.moves.unshift({
-                    side: piece.charAt(0) === "w" ? "Beyaz" : "Siyah",
-                    text: moveNotation
-                });
-
+                var moveNotation = toAlgebraic(fromR, fromC) + " → " + toAlgebraic(toR, toC) + (captured ? " (x)" : "");
+                state.moves.unshift({ side: piece.charAt(0) === "w" ? "Beyaz" : "Siyah", text: moveNotation });
                 state.turn = state.turn === "w" ? "b" : "w";
                 state.selected = null;
                 renderAll();
                 scheduleBotMoveIfNeeded();
             }
 
-            // 6. KARE TIKLAMA AKIŞI
             function handleSquareClick(r, c) {
-                if (!state.botActive && window.__MKA_BOT_SETUP) {
-                    activateChessBot(window.__MKA_BOT_SETUP);
-                }
+                if (!state.botActive && window.__MKA_BOT_SETUP) activateChessBot(window.__MKA_BOT_SETUP);
                 if (state.botActive && state.turn === botSide) return;
                 var clickedPiece = state.board[r][c];
-
                 if (state.selected) {
                     if (state.selected.r === r && state.selected.c === c) {
                         state.selected = null;
@@ -402,52 +309,38 @@
                         updateStatusLabels();
                         return;
                     }
-
                     if (isValidMove(state.selected.r, state.selected.c, r, c)) {
                         applyMove(state.selected.r, state.selected.c, r, c);
                         return;
                     }
                 }
-
-                if (canSelectPiece(clickedPiece)) {
-                    state.selected = { r: r, c: c };
-                } else {
-                    state.selected = null;
-                }
-
+                state.selected = canSelectPiece(clickedPiece) ? { r: r, c: c } : null;
                 renderBoard();
                 updateStatusLabels();
             }
 
-            // 7. EKRAN ÇİZİMLERİ
             function renderBoard() {
                 if (!dom.boardEl) return;
                 dom.boardEl.innerHTML = "";
-
                 var files = ["a", "b", "c", "d", "e", "f", "g", "h"];
                 var ranks = ["8", "7", "6", "5", "4", "3", "2", "1"];
-
                 for (var visualR = 0; visualR < 8; visualR++) {
                     for (var visualC = 0; visualC < 8; visualC++) {
                         var r = state.flipped ? 7 - visualR : visualR;
                         var c = state.flipped ? 7 - visualC : visualC;
-
                         var sq = document.createElement("div");
                         var isLight = (r + c) % 2 === 0;
                         sq.className = "square " + (isLight ? "light" : "dark");
-
                         var piece = state.board[r][c];
                         if (piece) {
                             sq.classList.add(piece.charAt(0) === "w" ? "piece-white" : "piece-black");
                             sq.textContent = PIECE_ICONS[piece] || "";
                         }
-
                         if (state.selected && state.selected.r === r && state.selected.c === c) {
                             sq.classList.add("selected");
                         } else if (state.selected && isValidMove(state.selected.r, state.selected.c, r, c)) {
                             sq.classList.add("valid-target");
                         }
-
                         if (visualC === 0) {
                             var rankSpan = document.createElement("span");
                             rankSpan.className = "coord-label coord-rank";
@@ -460,13 +353,9 @@
                             fileSpan.textContent = files[c];
                             sq.appendChild(fileSpan);
                         }
-
                         (function (rr, cc) {
-                            sq.addEventListener("click", function () {
-                                handleSquareClick(rr, cc);
-                            });
+                            sq.addEventListener("click", function () { handleSquareClick(rr, cc); });
                         })(r, c);
-
                         dom.boardEl.appendChild(sq);
                     }
                 }
@@ -474,28 +363,18 @@
 
             function renderMoves() {
                 if (!dom.movesList) return;
-                dom.movesList.innerHTML = "";
-                if (!state.moves.length) {
-                    dom.movesList.innerHTML = '<div class="move-item"><span>Henüz hamle yapılmadı.</span></div>';
-                    return;
-                }
+                dom.movesList.innerHTML = state.moves.length ? "" : '<div class="move-item"><span>Henüz hamle yapılmadı.</span></div>';
                 state.moves.forEach(function (m, idx) {
                     var row = document.createElement("div");
                     row.className = "move-item";
-                    row.innerHTML =
-                        "<span>#" + (state.moves.length - idx) + " • " + m.side + "</span>" +
-                        "<strong>" + m.text + "</strong>";
+                    row.innerHTML = "<span>#" + (state.moves.length - idx) + " • " + m.side + "</span><strong>" + m.text + "</strong>";
                     dom.movesList.appendChild(row);
                 });
             }
 
             function renderChat() {
                 if (!dom.chatMessages) return;
-                dom.chatMessages.innerHTML = "";
-                if (!state.chat.length) {
-                    dom.chatMessages.innerHTML = '<div class="chat-msg">Masa sohbeti hazır.</div>';
-                    return;
-                }
+                dom.chatMessages.innerHTML = state.chat.length ? "" : '<div class="chat-msg">Masa sohbeti hazır.</div>';
                 state.chat.forEach(function (msg) {
                     var div = document.createElement("div");
                     div.className = "chat-msg";
@@ -510,15 +389,8 @@
                 var hasBot = Boolean(state.botActive || window.__MKA_BOT_SETUP);
                 var setup = window.__MKA_BOT_SETUP || {};
                 var activeBotName = state.botName || (setup.bots && setup.bots[0] && setup.bots[0].name) || "Bot 1";
-                var activeDiffLabel =
-                    (state.botDifficulty && state.botDifficulty.label) ||
-                    (setup.difficulty && setup.difficulty.label) ||
-                    "";
-
-                var botLabel = hasBot
-                    ? activeBotName + (activeDiffLabel ? " (" + activeDiffLabel + ")" : "")
-                    : "Rakip Bekleniyor...";
-
+                var activeDiffLabel = (state.botDifficulty && state.botDifficulty.label) || (setup.difficulty && setup.difficulty.label) || "";
+                var botLabel = hasBot ? activeBotName + (activeDiffLabel ? " (" + activeDiffLabel + ")" : "") : "Rakip Bekleniyor...";
                 if (humanSide === "b") {
                     if (dom.blackName) dom.blackName.textContent = hostDisplay;
                     if (dom.whiteName) dom.whiteName.textContent = botLabel;
@@ -532,19 +404,14 @@
                 var turnLabel = state.turn === "w" ? "Beyaz" : "Siyah";
                 if (dom.turnText) dom.turnText.textContent = "Sıra: " + turnLabel;
                 if (dom.statusBox) {
-                    if (state.botActive && state.turn === botSide) {
-                        dom.statusBox.innerHTML = "<strong>" + state.botName + "</strong> hamle düşünüyor...";
-                    } else {
-                        dom.statusBox.innerHTML = "Oyun aktif. Hamle sırası: <strong>" + turnLabel + "</strong>";
-                    }
+                    dom.statusBox.innerHTML = state.botActive && state.turn === botSide
+                        ? "<strong>" + state.botName + "</strong> hamle düşünüyor..."
+                        : "Oyun aktif. Hamle sırası: <strong>" + turnLabel + "</strong>";
                 }
-
                 if (dom.whiteSlot) dom.whiteSlot.classList.toggle("active-turn", state.turn === "w");
                 if (dom.blackSlot) dom.blackSlot.classList.toggle("active-turn", state.turn === "b");
-
                 if (dom.topSide) dom.topSide.textContent = state.flipped ? "Üst Taraf: Beyaz" : "Üst Taraf: Siyah";
                 if (dom.bottomSide) dom.bottomSide.textContent = state.flipped ? "Alt Taraf: Siyah" : "Alt Taraf: Beyaz";
-
                 if (dom.selectedLabel) {
                     dom.selectedLabel.textContent = state.selected
                         ? "Seçili Kare: " + toAlgebraic(state.selected.r, state.selected.c).toUpperCase()
@@ -563,22 +430,53 @@
             function activateChessBot(setup) {
                 var safeSetup = setup || window.__MKA_BOT_SETUP || {};
                 window.__MKA_BOT_SETUP = Object.assign({}, safeSetup, { gameType: "chess" });
-
                 state.botActive = true;
                 state.botName = (safeSetup.bots && safeSetup.bots[0] && safeSetup.bots[0].name) || "Bot 1";
                 state.botDifficulty = safeSetup.difficulty || { key: "easy", label: "Kolay", delayMs: 800 };
-
                 applySeatLabels();
                 var targetSlot = humanSide === "b" ? dom.whiteName : dom.blackName;
-                if (targetSlot) {
-                    targetSlot.textContent = state.botName + " (" + state.botDifficulty.label + ")";
-                }
-
+                if (targetSlot) targetSlot.textContent = state.botName + " (" + state.botDifficulty.label + ")";
                 updateStatusLabels();
                 scheduleBotMoveIfNeeded();
             }
 
-            // 8. OLAY BAĞLANTILARI
+            function applyRoomCodeToDom(code, room) {
+                var cleanCode = normalizeRoomCode(code);
+                if (!cleanCode) return;
+                meta.roomCode = cleanCode;
+                if (room && room.name) {
+                    meta.roomName = room.name;
+                    if (dom.roomName) dom.roomName.textContent = room.name;
+                }
+                if (room && room.host) {
+                    meta.host = room.host;
+                    applySeatLabels();
+                }
+                if (dom.roomCode) dom.roomCode.textContent = cleanCode;
+            }
+
+            function subscribeRoomCode(roomId) {
+                if (!roomId) return;
+                var attempts = 0;
+
+                function tryAttach() {
+                    attempts++;
+                    if (window.db && typeof window.db.ref === "function") {
+                        window.db.ref("chessRooms/" + roomId).on("value", function (snap) {
+                            var room = snap && typeof snap.val === "function" ? snap.val() : null;
+                            if (!room) return;
+                            applyRoomCodeToDom(room.code || room.roomCode, room);
+                        });
+                        return;
+                    }
+                    if (attempts < 40) {
+                        setTimeout(tryAttach, 150);
+                    }
+                }
+
+                tryAttach();
+            }
+
             function initChessTable() {
                 dom.roomName = document.getElementById("tableRoomName");
                 dom.roomCode = document.getElementById("tableRoomCode");
