@@ -102,7 +102,7 @@
 
     </main>
 
-    <script type="module">
+        <script type="module">
         import "./firebase-config.js";
 
         function resolveDiscordUsername() {
@@ -151,6 +151,14 @@
         let placedShips = {};
         let isConfirmedReady = false;
 
+        // MKA BOT DURUMU
+        let activeBotSetup = null;
+        let botName = "";
+        let isBotMatch = false;
+        let botFireTimer = null;
+        let botBoardState = Array.from({ length: 10 }, () => Array(10).fill(0));
+        let botShips = {};
+
         function cellKey(r, c) {
             return `${r},${c}`;
         }
@@ -166,13 +174,38 @@
             return coords;
         }
 
-        function canPlaceShip(shipId, coords) {
+        function canPlaceShip(shipId, coords, targetMap = placedShips) {
             if (!coords) return false;
-            for (const [otherId, shipObj] of Object.entries(placedShips)) {
+            for (const [otherId, shipObj] of Object.entries(targetMap)) {
                 if (otherId === shipId || !shipObj || !Array.isArray(shipObj.cells)) continue;
                 if (shipObj.cells.some((k) => coords.includes(k))) return false;
             }
             return true;
+        }
+
+        function generateBotFleet() {
+            const fleet = {};
+            for (const spec of SHIPS_SPEC) {
+                let placed = false;
+                let guard = 0;
+                while (!placed && guard < 300) {
+                    guard++;
+                    const horiz = Math.random() < 0.5;
+                    const r = Math.floor(Math.random() * 10);
+                    const c = Math.floor(Math.random() * 10);
+                    const coords = getShipCoords(r, c, spec.size, horiz);
+                    if (coords && canPlaceShip(spec.id, coords, fleet)) {
+                        fleet[spec.id] = {
+                            name: spec.name,
+                            size: spec.size,
+                            cells: coords,
+                            hits: []
+                        };
+                        placed = true;
+                    }
+                }
+            }
+            return fleet;
         }
 
         function placeShipAt(r, c) {
@@ -367,6 +400,84 @@
             }
         }
 
+        function scheduleBotTurn() {
+            if (!isBotMatch || !roomData || roomData.winner || roomData.phase !== "battle") return;
+            if (roomData.turn !== botName) return;
+            if (botFireTimer) clearTimeout(botFireTimer);
+
+            const delay = (activeBotSetup && activeBotSetup.difficulty && activeBotSetup.difficulty.delayMs) || 850;
+            botFireTimer = setTimeout(() => {
+                if (!isBotMatch || !roomData || roomData.winner || roomData.turn !== botName) return;
+
+                const diff = activeBotSetup ? activeBotSetup.difficulty : { smartChance: 0.5, key: "medium" };
+                const target = (window.MKA_BOTS && typeof window.MKA_BOTS.pickBattleshipTarget === "function")
+                    ? window.MKA_BOTS.pickBattleshipTarget(botBoardState, diff)
+                    : null;
+
+                if (!target) return;
+
+                const fbKey = `${target.r}_${target.c}`;
+                const coordKey = cellKey(target.r, target.c);
+                const myShips = (roomData.boards && roomData.boards[role] && roomData.boards[role].ships)
+                    ? JSON.parse(JSON.stringify(roomData.boards[role].ships))
+                    : {};
+
+                let hitShipKey = null;
+                for (const [sKey, sObj] of Object.entries(myShips)) {
+                    if (sObj && Array.isArray(sObj.cells) && sObj.cells.includes(coordKey)) {
+                        hitShipKey = sKey;
+                        sObj.hits = Array.isArray(sObj.hits) ? sObj.hits : [];
+                        if (!sObj.hits.includes(coordKey)) sObj.hits.push(coordKey);
+                        break;
+                    }
+                }
+
+                let shotResult = "miss";
+                if (hitShipKey) {
+                    const targetShip = myShips[hitShipKey];
+                    const isSunk = targetShip.cells.every((k) => targetShip.hits.includes(k));
+                    shotResult = isSunk ? "sunk" : "hit";
+                    botBoardState[target.r][target.c] = "hit";
+                } else {
+                    botBoardState[target.r][target.c] = "miss";
+                }
+
+                let totalMyHits = 0;
+                Object.values(myShips).forEach((sObj) => {
+                    if (sObj && Array.isArray(sObj.hits)) {
+                        totalMyHits += new Set(sObj.hits).size;
+                    }
+                });
+
+                const nextShots = JSON.parse(JSON.stringify(roomData.shots || {}));
+                nextShots[role] = nextShots[role] || {};
+                nextShots[role][fbKey] = shotResult;
+
+                const nextBoards = JSON.parse(JSON.stringify(roomData.boards || {}));
+                nextBoards[role] = { ships: myShips };
+
+                const nextWinner = totalMyHits >= TOTAL_SHIP_CELLS ? botName : "";
+                const nextPhase = nextWinner ? "finished" : "battle";
+                const nextTurn = nextWinner ? roomData.turn : (hitShipKey ? botName : myUser);
+
+                roomData = {
+                    ...roomData,
+                    boards: nextBoards,
+                    shots: nextShots,
+                    winner: nextWinner,
+                    phase: nextPhase,
+                    turn: nextTurn
+                };
+
+                updateBanner();
+                renderBoards();
+
+                if (!nextWinner && nextTurn === botName) {
+                    scheduleBotTurn();
+                }
+            }, delay);
+        }
+
         document.getElementById("btnRotate").addEventListener("click", () => {
             if (isConfirmedReady) return;
             isHorizontal = !isHorizontal;
@@ -382,12 +493,32 @@
                 alert("Önce 5 geminin tamamını haritaya yerleştirmelisiniz!");
                 return;
             }
-            if (!roomData.guest) {
-                alert("Rakip oyuncunun odaya katılmasını bekleyin!");
+            if (!roomData.guest && !isBotMatch) {
+                alert("Rakip oyuncunun odaya katılmasını bekleyin veya 'Botlarla Oyna' butonuna basın!");
                 return;
             }
 
             isConfirmedReady = true;
+
+            if (isBotMatch) {
+                botShips = generateBotFleet();
+                roomData = {
+                    ...roomData,
+                    boards: {
+                        ...(roomData.boards || {}),
+                        [role]: { ships: JSON.parse(JSON.stringify(placedShips)) },
+                        [enemyRole]: { ships: botShips }
+                    },
+                    ready: { p1: true, p2: true },
+                    phase: "battle",
+                    turn: myUser
+                };
+                updateBanner();
+                renderShipyard();
+                renderBoards();
+                return;
+            }
+
             const p1Ready = role === "p1" ? true : Boolean(roomData.ready && roomData.ready.p1);
             const p2Ready = role === "p2" ? true : Boolean(roomData.ready && roomData.ready.p2);
             const nextPhase = (p1Ready && p2Ready) ? "battle" : "placing";
@@ -458,6 +589,33 @@
                 }
             });
 
+            if (isBotMatch) {
+                const nextShots = JSON.parse(JSON.stringify(roomData.shots || {}));
+                nextShots[enemyRole] = nextShots[enemyRole] || {};
+                nextShots[enemyRole][fbKey] = shotResult;
+
+                const nextBoards = JSON.parse(JSON.stringify(roomData.boards || {}));
+                nextBoards[enemyRole] = { ships: enemyShips };
+
+                const wonNow = totalEnemyHits >= TOTAL_SHIP_CELLS;
+                roomData = {
+                    ...roomData,
+                    boards: nextBoards,
+                    shots: nextShots,
+                    winner: wonNow ? myUser : "",
+                    phase: wonNow ? "finished" : "battle",
+                    turn: wonNow ? myUser : (hitShipKey ? myUser : botName)
+                };
+
+                updateBanner();
+                renderBoards();
+
+                if (!wonNow && roomData.turn === botName) {
+                    scheduleBotTurn();
+                }
+                return;
+            }
+
             const updates = {};
             updates[`shots/${enemyRole}/${fbKey}`] = shotResult;
             if (hitShipKey) {
@@ -480,7 +638,9 @@
         function updateBanner() {
             if (!roomData) return;
             const hostName = roomData.host || "-";
-            const guestName = roomData.guest || "Bekleniyor...";
+            const guestName = isBotMatch
+                ? `${botName} (${activeBotSetup.difficulty.label})`
+                : (roomData.guest || "Bekleniyor...");
             document.getElementById("p1Name").textContent = hostName;
             document.getElementById("p2Name").textContent = guestName;
 
@@ -492,7 +652,7 @@
                 statusEl.textContent = isMyTurn
                     ? "🎯 SIRA SENDE! Rakip radar haritasında bir kare vur."
                     : `⏳ Sıra rakipte (${roomData.turn})...`;
-            } else if (!roomData.guest) {
+            } else if (!roomData.guest && !isBotMatch) {
                 statusEl.textContent = "Rakip oyuncunun odaya girmesi bekleniyor. Bu sırada filonu dizebilirsin.";
             } else {
                 const p1r = Boolean(roomData.ready && roomData.ready.p1);
@@ -555,6 +715,7 @@
         });
 
         roomRef.on("value", (snap) => {
+            if (isBotMatch) return;
             const r = snap.val();
             if (!r) {
                 alert("Oda kurucu tarafından silindi.");
@@ -586,7 +747,7 @@
 
         roomRef.child("chat").limitToLast(40).on("value", (snap) => {
             chatBox.innerHTML = "";
-            const msgs = snap.val();
+            const msgs = snapshotVal(snap);
             if (!msgs) return;
             Object.values(msgs).forEach((m) => {
                 if (!m || !m.sender || !m.text) return;
@@ -597,7 +758,53 @@
             });
             chatBox.scrollTop = chatBox.scrollHeight;
         });
+
+        function snapshotVal(snap) {
+            return snap && typeof snap.val === "function" ? snap.val() : null;
+        }
+
+        // MKA BOTLAR: TEK KİŞİLİK RAKİP (BOT 1)
+        if (window.MKA_BOTS) {
+            const barEl = document.querySelector(".game-top-info, .bs-top-info, .room-header, header") || document.body;
+            window.MKA_BOTS.mountLobbyBotButton({
+                gameType: "battleship",
+                container: barEl,
+                onStart: function (setup) {
+                    activeBotSetup = setup;
+                    window.__MKA_BOT_SETUP = setup;
+                    botName = (setup.bots && setup.bots[0] && setup.bots[0].name) || "Bot 1";
+                    isBotMatch = true;
+
+                    if (!role) {
+                        role = "p1";
+                        enemyRole = "p2";
+                    }
+
+                    botBoardState = Array.from({ length: 10 }, () => Array(10).fill(0));
+                    botShips = generateBotFleet();
+
+                    roomData = {
+                        ...(roomData || {}),
+                        host: (roomData && roomData.host) || myUser,
+                        guest: botName,
+                        phase: "placing",
+                        ready: { p1: false, p2: true },
+                        shots: { p1: {}, p2: {} },
+                        boards: {
+                            ...(roomData && roomData.boards ? roomData.boards : {}),
+                            [enemyRole]: { ships: botShips }
+                        },
+                        turn: myUser
+                    };
+
+                    updateBanner();
+                    renderShipyard();
+                    renderBoards();
+                }
+            });
+        }
     </script>
+
     <script type="module" src="firebase-config.js"></script>
     <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
