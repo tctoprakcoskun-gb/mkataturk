@@ -992,7 +992,95 @@
 
             currentTurnOwner = "human";
             leftDiscardTile = null;
-            document.getElementById("
+                       document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
+            deck = createDeck();
+            const indIdx = deck.findIndex((t) => !t.isFake);
+            indicatorTile = deck.splice(indIdx, 1)[0];
+            realOkeyTile = {
+                color: indicatorTile.color,
+                number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1
+            };
 
+            const indSlot = document.getElementById("indicatorTileSlot");
+            indSlot.innerHTML = "";
+            indSlot.appendChild(createTileElement(indicatorTile));
+
+            rackSlots = new Array(28).fill(null);
+            for (let i = 0; i < 15; i++) rackSlots[i] = deck.pop();
+            updateDeckCounts();
+            renderRack();
+            updateTurnUI();
+            syncFinishSlotUI();
+        }
+
+        document.getElementById("btnSortSeries").addEventListener("click", () => sortTiles("series"));
+        document.getElementById("btnSortPairs").addEventListener("click", () => sortTiles("pairs"));
+        document.getElementById("btnInitGame").addEventListener("click", initGame);
+
+        const chatBox = document.getElementById("chatMessages");
+        const chatInput = document.getElementById("chatInput");
+        const sendChatBtn = document.getElementById("sendChatBtn");
+
+        function sendRoomChat() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            roomRef.child("chat").push({ sender: myDiscordUser, text, time: Date.now() });
+            chatInput.value = "";
+        }
+
+        sendChatBtn.addEventListener("click", sendRoomChat);
+        chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendRoomChat(); });
+
+        roomRef.child("chat").limitToLast(40).on("value", (snapshot) => {
+            chatBox.innerHTML = "";
+            const msgs = snapshot.val();
+            if (!msgs) return;
+            Object.values(msgs).forEach((m) => {
+                const div = document.createElement("div");
+                div.className = "msg-user";
+                div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
+                chatBox.appendChild(div);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+
+        initGame();
+
+        if (window.MKA_BOTS) {
+            const barEl = document.querySelector(".top-bar") || document.body;
+            window.MKA_BOTS.mountLobbyBotButton({
+                gameType: "okey",
+                container: barEl,
+                onStart: function (setup) {
+                    activeBotSetup = setup;
+                    window.__MKA_BOT_SETUP = setup;
+
+                    const allSeats = ["seat1", "seat2", "seat3", "seat4"];
+                    const otherSeats = mySeatKey
+                        ? allSeats.filter((k) => k !== mySeatKey)
+                        : ["seat2", "seat3", "seat4"];
+
+                    const nextBotSeats = {};
+                    otherSeats.forEach((seatKey, idx) => {
+                        const bot = setup.bots[idx] || setup.bots[0];
+                        nextBotSeats[seatKey] = bot ? bot.name : `Bot ${idx + 1}`;
+                    });
+                    botSeats = nextBotSeats;
+
+                    roomRef.once("value", (snap) => {
+                        const room = snap.val() || {};
+                        const currentSeats = room.seats || {};
+                        otherSeats.forEach((seatKey) => {
+                            if (!cleanName(currentSeats[seatKey])) {
+                                roomRef.child("seats/" + seatKey).set(nextBotSeats[seatKey]);
+                            }
+                        });
+                        applySeatNames(currentSeats);
+                        scheduleBotTurnIfNeeded();
+                    });
+                }
+            });
+        }
+    </script>
 </body>
 </html>
