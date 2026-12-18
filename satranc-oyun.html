@@ -99,7 +99,7 @@
     </main>
 
     <!-- ADIM ADIM ÇALIŞAN TEMİZ MASA JS MANTIĞI -->
-    <script>
+        <script>
         (function () {
             "use strict";
 
@@ -139,6 +139,15 @@
                 bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
             };
 
+            var PIECE_VALUES = {
+                P: 10,
+                N: 30,
+                B: 32,
+                R: 50,
+                Q: 90,
+                K: 900
+            };
+
             function createInitialBoard() {
                 return [
                     ["bR", "bN", "bB", "bQ", "bK", "bB", "bN", "bR"],
@@ -155,14 +164,20 @@
             // 3. MASA DURUMU
             var currentUser = getCurrentUser();
             var meta = getQueryParams();
+            var humanSide = meta.side === "b" ? "b" : "w";
+            var botSide = humanSide === "w" ? "b" : "w";
 
             var state = {
                 board: createInitialBoard(),
                 turn: "w", // "w" veya "b"
                 selected: null, // { r, c }
-                flipped: meta.side === "b",
+                flipped: humanSide === "b",
                 moves: [],
-                chat: []
+                chat: [],
+                botActive: false,
+                botName: "Bot 1",
+                botDifficulty: null,
+                botTimer: null
             };
 
             // 4. DOM REFERANSLARI
@@ -197,7 +212,9 @@
 
             function canSelectPiece(piece) {
                 if (!piece) return false;
-                return piece.charAt(0) === state.turn;
+                if (piece.charAt(0) !== state.turn) return false;
+                if (state.botActive && state.turn === botSide) return false;
+                return true;
             }
 
             function isValidMove(fromR, fromC, toR, toC) {
@@ -255,6 +272,75 @@
                 return false;
             }
 
+            function collectLegalMovesForColor(color) {
+                var moves = [];
+                for (var r = 0; r < 8; r++) {
+                    for (var c = 0; c < 8; c++) {
+                        var piece = state.board[r][c];
+                        if (!piece || piece.charAt(0) !== color) continue;
+                        for (var tr = 0; tr < 8; tr++) {
+                            for (var tc = 0; tc < 8; tc++) {
+                                if (isValidMove(r, c, tr, tc)) {
+                                    moves.push({ fromR: r, fromC: c, toR: tr, toC: tc });
+                                }
+                            }
+                        }
+                    }
+                }
+                return moves;
+            }
+
+            function scoreChessMove(move) {
+                var piece = state.board[move.fromR][move.fromC];
+                var target = state.board[move.toR][move.toC];
+                var score = 0;
+
+                if (target) {
+                    score += (PIECE_VALUES[target.charAt(1)] || 0) * 10;
+                }
+                if (piece && piece.charAt(1) === "P") {
+                    score += piece.charAt(0) === "b" ? move.toR * 2 : (7 - move.toR) * 2;
+                }
+                if (move.toR >= 3 && move.toR <= 4 && move.toC >= 3 && move.toC <= 4) {
+                    score += 6;
+                }
+                return score;
+            }
+
+            function clearBotTimer() {
+                if (state.botTimer) {
+                    clearTimeout(state.botTimer);
+                    state.botTimer = null;
+                }
+            }
+
+            function scheduleBotMoveIfNeeded() {
+                clearBotTimer();
+                if (!state.botActive || state.turn !== botSide) return;
+
+                var delay = (state.botDifficulty && state.botDifficulty.delayMs) || 800;
+                state.botTimer = setTimeout(function () {
+                    if (!state.botActive || state.turn !== botSide) return;
+                    var legalMoves = collectLegalMovesForColor(botSide);
+                    if (!legalMoves.length) return;
+
+                    var chosen = null;
+                    if (window.MKA_BOTS && typeof window.MKA_BOTS.pickChessMove === "function") {
+                        chosen = window.MKA_BOTS.pickChessMove(
+                            legalMoves,
+                            state.botDifficulty || { key: "medium", smartChance: 0.55 },
+                            scoreChessMove
+                        );
+                    } else {
+                        chosen = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+                    }
+
+                    if (chosen) {
+                        applyMove(chosen.fromR, chosen.fromC, chosen.toR, chosen.toC);
+                    }
+                }, delay);
+            }
+
             // 5. HAMLE UYGULAMA
             function applyMove(fromR, fromC, toR, toC) {
                 var piece = state.board[fromR][fromC];
@@ -277,10 +363,12 @@
                 state.turn = state.turn === "w" ? "b" : "w";
                 state.selected = null;
                 renderAll();
+                scheduleBotMoveIfNeeded();
             }
 
             // 6. KARE TIKLAMA AKIŞI
             function handleSquareClick(r, c) {
+                if (state.botActive && state.turn === botSide) return;
                 var clickedPiece = state.board[r][c];
 
                 if (state.selected) {
@@ -393,11 +481,30 @@
                 dom.chatMessages.scrollTop = dom.chatMessages.scrollHeight;
             }
 
+            function applySeatLabels() {
+                var hostDisplay = meta.host || currentUser;
+                var botLabel = state.botActive
+                    ? state.botName + (state.botDifficulty ? " (" + state.botDifficulty.label + ")" : "")
+                    : "Rakip Bekleniyor...";
+
+                if (humanSide === "b") {
+                    if (dom.blackName) dom.blackName.textContent = hostDisplay;
+                    if (dom.whiteName) dom.whiteName.textContent = botLabel;
+                } else {
+                    if (dom.whiteName) dom.whiteName.textContent = hostDisplay;
+                    if (dom.blackName) dom.blackName.textContent = botLabel;
+                }
+            }
+
             function updateStatusLabels() {
                 var turnLabel = state.turn === "w" ? "Beyaz" : "Siyah";
                 if (dom.turnText) dom.turnText.textContent = "Sıra: " + turnLabel;
                 if (dom.statusBox) {
-                    dom.statusBox.innerHTML = "Oyun aktif. Hamle sırası: <strong>" + turnLabel + "</strong>";
+                    if (state.botActive && state.turn === botSide) {
+                        dom.statusBox.innerHTML = "<strong>" + state.botName + "</strong> hamle düşünüyor...";
+                    } else {
+                        dom.statusBox.innerHTML = "Oyun aktif. Hamle sırası: <strong>" + turnLabel + "</strong>";
+                    }
                 }
 
                 if (dom.whiteSlot) dom.whiteSlot.classList.toggle("active-turn", state.turn === "w");
@@ -417,6 +524,7 @@
                 renderBoard();
                 renderMoves();
                 renderChat();
+                applySeatLabels();
                 updateStatusLabels();
             }
 
@@ -426,22 +534,17 @@
                 if (dom.roomName) dom.roomName.textContent = meta.roomName;
                 if (dom.roomCode) dom.roomCode.textContent = meta.roomCode;
 
-                var hostDisplay = meta.host || currentUser;
-                if (meta.side === "b") {
-                    if (dom.blackName) dom.blackName.textContent = hostDisplay;
-                    if (dom.whiteName) dom.whiteName.textContent = "Rakip Bekleniyor...";
-                } else {
-                    if (dom.whiteName) dom.whiteName.textContent = hostDisplay;
-                    if (dom.blackName) dom.blackName.textContent = "Rakip Bekleniyor...";
-                }
+                applySeatLabels();
 
                 if (dom.resetBtn) {
                     dom.resetBtn.addEventListener("click", function () {
+                        clearBotTimer();
                         state.board = createInitialBoard();
                         state.turn = "w";
                         state.selected = null;
                         state.moves = [];
                         renderAll();
+                        scheduleBotMoveIfNeeded();
                     });
                 }
 
@@ -455,32 +558,8 @@
 
                 if (dom.copyCodeBtn) {
                     dom.copyCodeBtn.addEventListener("click", function () {
-                        var codeText = dom.roomCode ? dom.roomCode.textContent : "";
-                        if (navigator.clipboard && codeText) {
-                            navigator.clipboard.writeText(codeText).catch(function () {});
-                        }
-                        if (dom.statusBox) {
-                            dom.statusBox.innerHTML = "Oda kodu kopyalandı: <strong>" + codeText + "</strong>";
-                        }
-                    });
-                }
+                        var codeText = dom.room
 
-                if (dom.chatForm) {
-                    dom.chatForm.addEventListener("submit", function (e) {
-                        e.preventDefault();
-                        if (!dom.chatInput) return;
-                        var text = dom.chatInput.value.trim();
-                        if (!text) return;
-                        state.chat.push({ author: currentUser, text: text });
-                        dom.chatInput.value = "";
-                        renderChat();
-                    });
-                }
-
-                renderAll();
-            });
-        })();
-    </script>
     <script type="module" src="firebase-config.js"></script>
     <script src="satranc-oyun.js"></script>
     <script src="mka-xp.js"></script>
