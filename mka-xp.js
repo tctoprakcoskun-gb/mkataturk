@@ -97,8 +97,8 @@
     function loadModularDb() {
         if (modDbCache) return Promise.resolve(modDbCache);
         return Promise.all([
-            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-            import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js")
+            import("https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js")
         ]).then(function (mods) {
             var appMod = mods[0];
             var dbMod = mods[1];
@@ -120,6 +120,15 @@
     }
 
     function getDbAdapter(maxWaitMs) {
+        if (window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.read === "function") {
+            return Promise.resolve({
+                mode: "bridge",
+                read: window.MKA_DB_BRIDGE.read,
+                write: window.MKA_DB_BRIDGE.write,
+                watch: window.MKA_DB_BRIDGE.watch
+            });
+        }
+
         var limit = typeof maxWaitMs === "number" ? maxWaitMs : 4500;
         var start = Date.now();
 
