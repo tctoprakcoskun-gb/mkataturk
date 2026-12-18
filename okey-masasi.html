@@ -163,7 +163,7 @@
             </button>
         </div>
     </div>
-        <script src="mka-xp.js"></script>
+    <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -274,7 +274,17 @@
             updateTurnUI();
         }
 
+        const fallbackTimer = setTimeout(() => {
+            const titleEl = document.getElementById("displayRoomName");
+            if (titleEl && titleEl.textContent.includes("Yükleniyor")) {
+                titleEl.textContent = "Okey Masası";
+                document.getElementById("chatRoomTitle").textContent = "Oda Sohbeti";
+                applySeatNames({});
+            }
+        }, 4000);
+
         roomRef.once("value", (snapshot) => {
+            clearTimeout(fallbackTimer);
             const room = snapshot.val();
             if (!room) {
                 alert("Bu oda kapanmış veya bulunamadı!");
@@ -285,9 +295,10 @@
             roomHostName = cleanName(room.host);
             const isHost = roomHostName === myDiscordUser;
             const roomCodeText = room.code || "#MKA000";
+            const roomTitle = cleanName(room.name) || "Okey Masası";
 
-            document.getElementById("displayRoomName").textContent = room.name;
-            document.getElementById("chatRoomTitle").textContent = `${room.name} Sohbeti`;
+            document.getElementById("displayRoomName").textContent = roomTitle;
+            document.getElementById("chatRoomTitle").textContent = `${roomTitle} Sohbeti`;
 
             const codeBadge = document.getElementById("displayRoomCode");
             const chatSub = document.getElementById("chatRoomSub");
@@ -297,7 +308,7 @@
                 chatSub.textContent = `Oda Kodu: ${roomCodeText} • 4 Kişilik Masa`;
             } else {
                 codeBadge.style.display = "none";
-                chatSub.textContent = `${room.name} • 4 Kişilik Masa`;
+                chatSub.textContent = `${roomTitle} • 4 Kişilik Masa`;
             }
 
             const rawSeats = room.seats || {};
@@ -949,6 +960,44 @@
             } catch (_) {}
         }
 
+        async function flushPendingXpQueue() {
+            const pendingKey = "mka_pending_xp_queue";
+            let queue = [];
+            try {
+                queue = JSON.parse(localStorage.getItem(pendingKey) || "[]");
+            } catch (_) {
+                return;
+            }
+            if (!Array.isArray(queue) || queue.length === 0) return;
+            if (!window.MKA_XP || typeof window.MKA_XP.awardGameXp !== "function") return;
+
+            const remaining = [];
+            for (const item of queue) {
+                try {
+                    if (typeof window.MKA_XP.ensureUserProfileInFirebase === "function") {
+                        await window.MKA_XP.ensureUserProfileInFirebase(item.winner);
+                    }
+                    if (typeof window.MKA_XP.resetMatchLock === "function") {
+                        window.MKA_XP.resetMatchLock(item.game || "okey");
+                    }
+                    const res = await window.MKA_XP.awardGameXp({
+                        game: item.game || "okey",
+                        result: "win",
+                        xp: item.xp || 10,
+                        winner: item.winner,
+                        user: item.winner,
+                        matchId: item.matchId
+                    });
+                    if (!(res && res.ok)) {
+                        remaining.push(item);
+                    }
+                } catch (_) {
+                    remaining.push(item);
+                }
+            }
+            localStorage.setItem(pendingKey, JSON.stringify(remaining));
+        }
+
         function showOkeyWinScreen(winnerName, xpAmount = 10) {
             if (botTurnTimer) {
                 clearTimeout(botTurnTimer);
@@ -992,7 +1041,7 @@
 
             currentTurnOwner = "human";
             leftDiscardTile = null;
-                       document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
+            document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
             deck = createDeck();
             const indIdx = deck.findIndex((t) => !t.isFake);
             indicatorTile = deck.splice(indIdx, 1)[0];
@@ -1044,6 +1093,7 @@
             chatBox.scrollTop = chatBox.scrollHeight;
         });
 
+        flushPendingXpQueue();
         initGame();
 
         if (window.MKA_BOTS) {
