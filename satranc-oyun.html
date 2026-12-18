@@ -587,9 +587,95 @@
                 dom.blackName = document.getElementById("blackPlayerName");
                 dom.whiteSlot = document.getElementById("whitePlayerSlot");
                 dom.blackSlot = document.getElementById("blackPlayerSlot");
-                dom.statusBox = document.getElementById("gameStatusBox
+                dom.statusBox = document.getElementById("gameStatusBox");
+                dom.boardEl = document.getElementById("chessboard");
+                dom.topSide = document.getElementById("topSideLabel");
+                dom.bottomSide = document.getElementById("bottomSideLabel");
+                dom.turnText = document.getElementById("turnIndicatorText");
+                dom.selectedLabel = document.getElementById("selectedPieceLabel");
+                dom.movesList = document.getElementById("movesList");
+                dom.chatMessages = document.getElementById("tableChatMessages");
+                dom.chatForm = document.getElementById("tableChatForm");
+                dom.chatInput = document.getElementById("tableChatInput");
+                dom.resetBtn = document.getElementById("resetBoardBtn");
+                dom.flipBtn = document.getElementById("flipBoardBtn");
+                dom.copyCodeBtn = document.getElementById("copyCodeBtn");
 
+                if (dom.username) dom.username.textContent = currentUser;
+                if (dom.roomName) dom.roomName.textContent = meta.roomName;
+                if (dom.roomCode) dom.roomCode.textContent = normalizeRoomCode(meta.roomCode) || "YÜKLENİYOR...";
 
+                subscribeRoomCode(meta.roomId);
+                applySeatLabels();
+
+                if (dom.resetBtn) {
+                    dom.resetBtn.addEventListener("click", function () {
+                        clearBotTimer();
+                        state.board = createInitialBoard();
+                        state.turn = "w";
+                        state.selected = null;
+                        state.moves = [];
+                        renderAll();
+                        scheduleBotMoveIfNeeded();
+                    });
+                }
+
+                if (dom.flipBtn) {
+                    dom.flipBtn.addEventListener("click", function () {
+                        state.flipped = !state.flipped;
+                        renderBoard();
+                        updateStatusLabels();
+                    });
+                }
+
+                if (dom.copyCodeBtn) {
+                    dom.copyCodeBtn.addEventListener("click", function () {
+                        var codeText = dom.roomCode ? dom.roomCode.textContent : "";
+                        if (navigator.clipboard && codeText) navigator.clipboard.writeText(codeText).catch(function () {});
+                        if (dom.statusBox) dom.statusBox.innerHTML = "Oda kodu kopyalandı: <strong>" + codeText + "</strong>";
+                    });
+                }
+
+                if (dom.chatForm) {
+                    dom.chatForm.addEventListener("submit", function (e) {
+                        e.preventDefault();
+                        if (!dom.chatInput) return;
+                        var text = dom.chatInput.value.trim();
+                        if (!text) return;
+                        state.chat.push({ author: currentUser, text: text });
+                        dom.chatInput.value = "";
+                        renderChat();
+                    });
+                }
+
+                renderAll();
+
+                window.addEventListener("mka:bot-start", function (ev) {
+                    var setup = (ev && ev.detail) || window.__MKA_BOT_SETUP;
+                    if (setup && setup.gameType && setup.gameType !== "chess") return;
+                    activateChessBot(setup);
+                });
+
+                if (window.MKA_BOTS && !document.getElementById("mkaBotPlayBtn")) {
+                    var barEl = document.querySelector(".game-top-info, .chess-top-info, .room-header, .top-bar, header") || (dom.whiteSlot && dom.whiteSlot.parentElement) || document.body;
+                    window.MKA_BOTS.mountLobbyBotButton({
+                        gameType: "chess",
+                        container: barEl,
+                        onStart: function (setup) {
+                            activateChessBot(setup);
+                            window.dispatchEvent(new CustomEvent("mka:bot-start", { detail: window.__MKA_BOT_SETUP }));
+                        }
+                    });
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initChessTable);
+            } else {
+                initChessTable();
+            }
+        })();
+    </script>
     <script type="module" src="firebase-config.js"></script>
     <script src="satranc-oyun.js"></script>
     <script src="mka-xp.js"></script>
