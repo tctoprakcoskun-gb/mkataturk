@@ -99,7 +99,7 @@
     </main>
 
     <!-- ADIM ADIM ÇALIŞAN TEMİZ MASA JS MANTIĞI -->
-        <script>
+       <script>
         (function () {
             "use strict";
 
@@ -169,8 +169,8 @@
 
             var state = {
                 board: createInitialBoard(),
-                turn: "w", // "w" veya "b"
-                selected: null, // { r, c }
+                turn: "w",
+                selected: null,
                 flipped: humanSide === "b",
                 moves: [],
                 chat: [],
@@ -348,7 +348,6 @@
                 state.board[toR][toC] = piece;
                 state.board[fromR][fromC] = null;
 
-                // Piyon terfisi (son sıraya ulaşırsa Vezir)
                 if (piece === "wP" && toR === 0) state.board[toR][toC] = "wQ";
                 if (piece === "bP" && toR === 7) state.board[toR][toC] = "bQ";
 
@@ -528,8 +527,47 @@
                 updateStatusLabels();
             }
 
+            function activateChessBot(setup) {
+                var safeSetup = setup || window.__MKA_BOT_SETUP || {};
+                window.__MKA_BOT_SETUP = Object.assign({}, safeSetup, { gameType: "chess" });
+
+                state.botActive = true;
+                state.botName = (safeSetup.bots && safeSetup.bots[0] && safeSetup.bots[0].name) || "Bot 1";
+                state.botDifficulty = safeSetup.difficulty || { key: "easy", label: "Kolay", delayMs: 800 };
+
+                applySeatLabels();
+                var targetSlot = humanSide === "b" ? dom.whiteName : dom.blackName;
+                if (targetSlot) {
+                    targetSlot.textContent = state.botName + " (" + state.botDifficulty.label + ")";
+                }
+
+                updateStatusLabels();
+                scheduleBotMoveIfNeeded();
+            }
+
             // 8. OLAY BAĞLANTILARI
             function initChessTable() {
+                dom.roomName = document.getElementById("tableRoomName");
+                dom.roomCode = document.getElementById("tableRoomCode");
+                dom.username = document.getElementById("tableUsername");
+                dom.whiteName = document.getElementById("whitePlayerName");
+                dom.blackName = document.getElementById("blackPlayerName");
+                dom.whiteSlot = document.getElementById("whitePlayerSlot");
+                dom.blackSlot = document.getElementById("blackPlayerSlot");
+                dom.statusBox = document.getElementById("gameStatusBox");
+                dom.boardEl = document.getElementById("chessboard");
+                dom.topSide = document.getElementById("topSideLabel");
+                dom.bottomSide = document.getElementById("bottomSideLabel");
+                dom.turnText = document.getElementById("turnIndicatorText");
+                dom.selectedLabel = document.getElementById("selectedPieceLabel");
+                dom.movesList = document.getElementById("movesList");
+                dom.chatMessages = document.getElementById("tableChatMessages");
+                dom.chatForm = document.getElementById("tableChatForm");
+                dom.chatInput = document.getElementById("tableChatInput");
+                dom.resetBtn = document.getElementById("resetBoardBtn");
+                dom.flipBtn = document.getElementById("flipBoardBtn");
+                dom.copyCodeBtn = document.getElementById("copyCodeBtn");
+
                 if (dom.username) dom.username.textContent = currentUser;
                 if (dom.roomName) dom.roomName.textContent = meta.roomName;
                 if (dom.roomCode) dom.roomCode.textContent = meta.roomCode;
@@ -582,7 +620,12 @@
 
                 renderAll();
 
-                // MKA BOTLAR: TEK KİŞİLİK RAKİP (BOT 1)
+                window.addEventListener("mka:bot-start", function (ev) {
+                    var setup = (ev && ev.detail) || window.__MKA_BOT_SETUP;
+                    if (setup && setup.gameType && setup.gameType !== "chess") return;
+                    activateChessBot(setup);
+                });
+
                 if (window.MKA_BOTS && !document.getElementById("mkaBotPlayBtn")) {
                     var barEl =
                         document.querySelector(".game-top-info, .chess-top-info, .room-header, .top-bar, header") ||
@@ -593,14 +636,8 @@
                         gameType: "chess",
                         container: barEl,
                         onStart: function (setup) {
-                            window.__MKA_BOT_SETUP = setup;
-                            state.botActive = true;
-                            state.botName = (setup.bots && setup.bots[0] && setup.bots[0].name) || "Bot 1";
-                            state.botDifficulty = setup.difficulty || { key: "medium", label: "Orta", delayMs: 800 };
-
-                            applySeatLabels();
-                            updateStatusLabels();
-                            scheduleBotMoveIfNeeded();
+                            activateChessBot(setup);
+                            window.dispatchEvent(new CustomEvent("mka:bot-start", { detail: window.__MKA_BOT_SETUP }));
                         }
                     });
                 }
