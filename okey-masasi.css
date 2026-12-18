@@ -740,3 +740,61 @@ body {
     font-weight: 700;
     cursor: pointer;
 }
+
+/* OYUN BAŞINDAN BERİ GÖRÜNEN SON TAŞ ATMA SLOTU */
+.finish-drop-slot {
+    width: 68px;
+    height: 76px;
+    border: 2px dashed rgba(250, 204, 21, 0.55);
+    border-radius: 10px;
+    background: rgba(250, 204, 21, 0.08);
+    color: #fef08a;
+    font-size: 10px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.finish-drop-slot.is-ready {
+    border-color: #facc15;
+    background: rgba(250, 204, 21, 0.22);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+}
+
+.finish-drop-slot:hover,
+.finish-drop-slot.drag-over {
+    transform: scale(1.06);
+    background: rgba(250, 204, 21, 0.32);
+    border-style: solid;
+}
+
+.finish-drop-slot.is-error {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.25);
+    color: #fecaca;
+}
+
+.finish-status-hint {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fde68a;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: none;
+}
+
+.finish-status-hint.visible {
+    display: inline-flex;
+}
+
+.finish-status-hint.is-error {
+    color: #fecaca;
+    border-color: rgba(239, 68, 68, 0.7);
+    background: rgba(127, 29, 29, 0.85);
+}
