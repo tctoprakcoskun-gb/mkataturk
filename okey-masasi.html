@@ -163,7 +163,7 @@
             </button>
         </div>
     </div>
-    <script src="mka-xp.js"></script>
+        <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -352,7 +352,79 @@
                 return;
             }
             applySeatNames(room.seats || {});
+            if (!room.gameState && mySeatKey === "seat1") {
+                roomRef.child("gameState").set({
+                    turnSeat: "seat1",
+                    lastDiscard: null,
+                    updatedAt: Date.now()
+                });
+            } else if (room.gameState) {
+                syncMultiplayerState(room.gameState);
+            }
         });
+
+        const SEAT_ORDER = ["seat1", "seat2", "seat3", "seat4"];
+        let currentTurnSeat = "seat1";
+        let lastSyncedDiscardTime = 0;
+
+        function getSeatOrderRelativeToMe() {
+            const myIdx = SEAT_ORDER.indexOf(mySeatKey);
+            if (myIdx === -1) return SEAT_ORDER;
+            return [
+                SEAT_ORDER[myIdx],
+                SEAT_ORDER[(myIdx + 1) % 4],
+                SEAT_ORDER[(myIdx + 2) % 4],
+                SEAT_ORDER[(myIdx + 3) % 4]
+            ];
+        }
+
+        function getNextSeat(seatKey) {
+            const idx = SEAT_ORDER.indexOf(seatKey);
+            if (idx === -1) return "seat1";
+            return SEAT_ORDER[(idx + 1) % 4];
+        }
+
+        function syncMultiplayerState(gameState) {
+            if (!gameState) return;
+
+            if (gameState.turnSeat) {
+                currentTurnSeat = gameState.turnSeat;
+                const rel = getSeatOrderRelativeToMe();
+                if (currentTurnSeat === mySeatKey) currentTurnOwner = "human";
+                else if (currentTurnSeat === rel[1]) currentTurnOwner = "bot1";
+                else if (currentTurnSeat === rel[2]) currentTurnOwner = "bot2";
+                else if (currentTurnSeat === rel[3]) currentTurnOwner = "bot3";
+                updateTurnUI();
+                syncFinishSlotUI();
+            }
+
+            if (
+                gameState.lastDiscard &&
+                gameState.lastDiscard.time &&
+                gameState.lastDiscard.time > lastSyncedDiscardTime
+            ) {
+                lastSyncedDiscardTime = gameState.lastDiscard.time;
+                const { fromSeat, tile } = gameState.lastDiscard;
+                if (!tile || !fromSeat) return;
+
+                const rel = getSeatOrderRelativeToMe();
+                let targetSlotId = null;
+                if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
+                else if (fromSeat === rel[2]) targetSlotId = "discardTopLeft";
+                else if (fromSeat === rel[3]) {
+                    targetSlotId = "discardBottomLeft";
+                    leftDiscardTile = tile;
+                }
+
+                if (targetSlotId) {
+                    const slotEl = document.getElementById(targetSlotId);
+                    if (slotEl) {
+                        slotEl.innerHTML = "";
+                        slotEl.appendChild(createTileElement(tile));
+                    }
+                }
+            }
+        }
 
         const colors = ["red", "blue", "black", "yellow"];
         let deck = [];
@@ -823,7 +895,17 @@
             draggedSlotIndex = null;
             renderRack();
             placeThrownTileInZone(thrownTile, rackEl, "discardDropZone");
-            advanceTurn();
+
+            const nextSeat = getNextSeat(mySeatKey || currentTurnSeat);
+            roomRef.child("gameState").update({
+                turnSeat: nextSeat,
+                lastDiscard: {
+                    fromSeat: mySeatKey || "seat1",
+                    tile: thrownTile,
+                    time: Date.now()
+                },
+                updatedAt: Date.now()
+            });
         });
 
         const finishSlot = document.getElementById("finishDropSlot");
@@ -1132,5 +1214,6 @@
             });
         }
     </script>
+
 </body>
 </html>
