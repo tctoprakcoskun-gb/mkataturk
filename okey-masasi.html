@@ -163,7 +163,7 @@
             </button>
         </div>
     </div>
-          <script src="mka-xp.js"></script>
+        <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -193,8 +193,8 @@
         document.getElementById("myDiscordNameTop").textContent = myDiscordUser;
         document.getElementById("myDiscordNameRack").textContent = myDiscordUser;
 
-        const db = window.db;
-        const roomRef = db.ref("rooms/" + roomId);
+        const db = window.db || null;
+        const roomRef = db && typeof db.ref === "function" ? db.ref("rooms/" + roomId) : null;
         let mySeatKey = null;
         let roomHostName = "";
         let activeBotSetup = null;
@@ -235,10 +235,10 @@
                     : `• Sıra ${label}`;
             }
 
-            myTag.classList.toggle("active-turn", currentTurnOwner === "human");
-            rightTag.classList.toggle("active-turn", currentTurnOwner === "bot1");
-            topTag.classList.toggle("active-turn", currentTurnOwner === "bot2");
-            leftTag.classList.toggle("active-turn", currentTurnOwner === "bot3");
+            if (myTag) myTag.classList.toggle("active-turn", currentTurnOwner === "human");
+            if (rightTag) rightTag.classList.toggle("active-turn", currentTurnOwner === "bot1");
+            if (topTag) topTag.classList.toggle("active-turn", currentTurnOwner === "bot2");
+            if (leftTag) leftTag.classList.toggle("active-turn", currentTurnOwner === "bot3");
         }
 
         function applySeatNames(seats) {
@@ -276,92 +276,109 @@
 
         const fallbackTimer = setTimeout(() => {
             const titleEl = document.getElementById("displayRoomName");
-            if (titleEl && titleEl.textContent.includes("Yükleniyor")) {
+            const chatTitleEl = document.getElementById("chatRoomTitle");
+            if (titleEl && /yükleniyor/i.test(titleEl.textContent || "")) {
                 titleEl.textContent = "Okey Masası";
-                document.getElementById("chatRoomTitle").textContent = "Oda Sohbeti";
-                applySeatNames({});
             }
-        }, 4000);
-
-        roomRef.once("value", (snapshot) => {
-            clearTimeout(fallbackTimer);
-            const room = snapshot.val();
-            if (!room) {
-                alert("Bu oda kapanmış veya bulunamadı!");
-                window.location.href = "okey.html";
-                return;
+            if (chatTitleEl && /yükleniyor|oda sohbeti/i.test(chatTitleEl.textContent || "")) {
+                chatTitleEl.textContent = "Oda Sohbeti";
             }
+            if (!mySeatKey) mySeatKey = "seat1";
+            applySeatNames({});
+            updateTurnUI();
+        }, 2500);
 
-            roomHostName = cleanName(room.host);
-            const isHost = roomHostName === myDiscordUser;
-            const roomCodeText = room.code || "#MKA000";
-            const roomTitle = cleanName(room.name) || "Okey Masası";
-
-            document.getElementById("displayRoomName").textContent = roomTitle;
-            document.getElementById("chatRoomTitle").textContent = `${roomTitle} Sohbeti`;
-
-            const codeBadge = document.getElementById("displayRoomCode");
-            const chatSub = document.getElementById("chatRoomSub");
-            if (isHost) {
-                codeBadge.textContent = `Oda Kodu: ${roomCodeText}`;
-                codeBadge.style.display = "inline-flex";
-                chatSub.textContent = `Oda Kodu: ${roomCodeText} • 4 Kişilik Masa`;
-            } else {
-                codeBadge.style.display = "none";
-                chatSub.textContent = `${roomTitle} • 4 Kişilik Masa`;
-            }
-
-            const rawSeats = room.seats || {};
-            const seats = {
-                seat1: cleanName(rawSeats.seat1),
-                seat2: cleanName(rawSeats.seat2),
-                seat3: cleanName(rawSeats.seat3),
-                seat4: cleanName(rawSeats.seat4)
-            };
-
-            for (const key of ["seat1", "seat2", "seat3", "seat4"]) {
-                if (seats[key] === myDiscordUser) {
-                    mySeatKey = key;
-                    break;
-                }
-            }
-
-            if (!mySeatKey) {
-                for (const key of ["seat1", "seat2", "seat3", "seat4"]) {
-                    if (!seats[key]) {
-                        mySeatKey = key;
-                        seats[key] = myDiscordUser;
-                        roomRef.child("seats/" + key).set(myDiscordUser);
-                        break;
+        if (roomRef) {
+            try {
+                roomRef.once("value", (snapshot) => {
+                    clearTimeout(fallbackTimer);
+                    const room = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
+                    if (!room) {
+                        alert("Bu oda kapanmış veya bulunamadı!");
+                        window.location.href = "okey.html";
+                        return;
                     }
-                }
-            }
 
-            if (mySeatKey) {
-                roomRef.child("seats/" + mySeatKey).onDisconnect().set("");
-            }
+                    roomHostName = cleanName(room.host);
+                    const isHost = roomHostName === myDiscordUser;
+                    const roomCodeText = room.code || "#MKA000";
+                    const roomTitle = cleanName(room.name) || "Okey Masası";
 
-            applySeatNames(seats);
-        });
+                    document.getElementById("displayRoomName").textContent = roomTitle;
+                    document.getElementById("chatRoomTitle").textContent = `${roomTitle} Sohbeti`;
 
-        roomRef.on("value", (snapshot) => {
-            const room = snapshot.val();
-            if (!room) {
-                alert("Bu oda kurucu tarafından kapatıldı.");
-                window.location.href = "okey.html";
-                return;
-            }
-            applySeatNames(room.seats || {});
-            if (!room.gameState && mySeatKey === "seat1") {
-                roomRef.child("gameState").set({
-                    turnSeat: "seat1",
-                    lastDiscard: null,
-                    updatedAt: Date.now()
+                    const codeBadge = document.getElementById("displayRoomCode");
+                    const chatSub = document.getElementById("chatRoomSub");
+                    if (isHost) {
+                        codeBadge.textContent = `Oda Kodu: ${roomCodeText}`;
+                        codeBadge.style.display = "inline-flex";
+                        chatSub.textContent = `Oda Kodu: ${roomCodeText} • 4 Kişilik Masa`;
+                    } else {
+                        codeBadge.style.display = "none";
+                        chatSub.textContent = `${roomTitle} • 4 Kişilik Masa`;
+                    }
+
+                    const rawSeats = room.seats || {};
+                    const seats = {
+                        seat1: cleanName(rawSeats.seat1),
+                        seat2: cleanName(rawSeats.seat2),
+                        seat3: cleanName(rawSeats.seat3),
+                        seat4: cleanName(rawSeats.seat4)
+                    };
+
+                    for (const key of ["seat1", "seat2", "seat3", "seat4"]) {
+                        if (seats[key] === myDiscordUser) {
+                            mySeatKey = key;
+                            break;
+                        }
+                    }
+
+                    if (!mySeatKey) {
+                        for (const key of ["seat1", "seat2", "seat3", "seat4"]) {
+                            if (!seats[key]) {
+                                mySeatKey = key;
+                                seats[key] = myDiscordUser;
+                                roomRef.child("seats/" + key).set(myDiscordUser);
+                                break;
+                            }
+                        }
+                    }
+
+                    if (mySeatKey && roomRef.child("seats/" + mySeatKey).onDisconnect) {
+                        roomRef.child("seats/" + mySeatKey).onDisconnect().set("");
+                    }
+
+                    applySeatNames(seats);
                 });
-            } else if (room.gameState) {
-                syncMultiplayerState(room.gameState);
+
+                roomRef.on("value", (snapshot) => {
+                    clearTimeout(fallbackTimer);
+                    const room = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
+                    if (!room) {
+                        alert("Bu oda kurucu tarafından kapatıldı.");
+                        window.location.href = "okey.html";
+                        return;
+                    }
+                    applySeatNames(room.seats || {});
+                    if (!room.gameState && mySeatKey === "seat1") {
+                        updateRoomGameState({
+                            turnSeat: "seat1",
+                            lastDiscard: null,
+                            updatedAt: Date.now()
+                        });
+                    } else if (room.gameState) {
+                        syncMultiplayerState(room.gameState);
+                    }
+                });
+            } catch (err) {
+                console.warn("roomRef dinleme hatası:", err);
             }
-        });
+        } else {
+            clearTimeout(fallbackTimer);
+            mySeatKey = "seat1";
+            document.getElementById("displayRoomName").textContent = "Okey Masası";
+            document.getElementById("chatRoomTitle").textContent = "Oda Sohbeti";
+        }
 
         const SEAT_ORDER = ["seat1", "seat2", "seat3", "seat4"];
         let currentTurnSeat = "seat1";
@@ -1139,7 +1156,146 @@
                 clearTimeout(botTurnTimer);
                 botTurnTimer = null;
             }
-            
+            const overlay = document.getElementById("okeyWinOverlay");
+            const nameEl = document.getElementById("okeyWinnerName");
+            const xpEl = document.getElementById("okeyXpBadge");
+            const canvas = document.getElementById("okeyConfettiCanvas");
+            const closeBtn = document.getElementById("okeyWinCloseBtn");
 
+            const finalName = cleanName(winnerName) || myDiscordUser || "Oyuncu";
+            if (nameEl) nameEl.textContent = finalName;
+            if (xpEl) xpEl.textContent = `+${xpAmount} XP Kazanıldı!`;
+            if (overlay) overlay.style.display = "flex";
+
+            launchOkeyConfetti(canvas);
+            awardOkeyWinXp(finalName, xpAmount);
+
+            if (closeBtn) {
+                closeBtn.onclick = () => {
+                    if (overlay) overlay.style.display = "none";
+                    initGame();
+                };
+            }
+        }
+
+        function initGame() {
+            if (botTurnTimer) {
+                clearTimeout(botTurnTimer);
+                botTurnTimer = null;
+            }
+            okeyXpAwardedForHand = false;
+            const overlay = document.getElementById("okeyWinOverlay");
+            if (overlay) overlay.style.display = "none";
+            const hint = document.getElementById("finishStatusHint");
+            if (hint) {
+                hint.classList.remove("visible", "is-error");
+                hint.textContent = "";
+            }
+
+            currentTurnOwner = "human";
+            leftDiscardTile = null;
+            document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
+            deck = createDeck();
+            const indIdx = deck.findIndex((t) => !t.isFake);
+            indicatorTile = deck.splice(indIdx, 1)[0];
+            realOkeyTile = {
+                color: indicatorTile.color,
+                number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1
+            };
+
+            const indSlot = document.getElementById("indicatorTileSlot");
+            indSlot.innerHTML = "";
+            indSlot.appendChild(createTileElement(indicatorTile));
+
+            rackSlots = new Array(28).fill(null);
+            for (let i = 0; i < 15; i++) rackSlots[i] = deck.pop();
+            updateDeckCounts();
+            renderRack();
+            updateTurnUI();
+            syncFinishSlotUI();
+        }
+
+        document.getElementById("btnSortSeries").addEventListener("click", () => sortTiles("series"));
+        document.getElementById("btnSortPairs").addEventListener("click", () => sortTiles("pairs"));
+        document.getElementById("btnInitGame").addEventListener("click", initGame);
+
+        const chatBox = document.getElementById("chatMessages");
+        const chatInput = document.getElementById("chatInput");
+        const sendChatBtn = document.getElementById("sendChatBtn");
+
+        function sendRoomChat() {
+            const text = chatInput.value.trim();
+            if (!text) return;
+            if (!roomRef || typeof roomRef.child !== "function") return;
+            roomRef.child("chat").push({ sender: myDiscordUser, text, time: Date.now() });
+            chatInput.value = "";
+        }
+
+        sendChatBtn.addEventListener("click", sendRoomChat);
+        chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendRoomChat(); });
+
+        if (roomRef && typeof roomRef.child === "function") {
+            try {
+                roomRef.child("chat").limitToLast(40).on("value", (snapshot) => {
+                    chatBox.innerHTML = "";
+                    const msgs = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
+                    if (!msgs) return;
+                    Object.values(msgs).forEach((m) => {
+                        const div = document.createElement("div");
+                        div.className = "msg-user";
+                        div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
+                        chatBox.appendChild(div);
+                    });
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                });
+            } catch (err) {
+                console.warn("chat dinleme hatası:", err);
+            }
+        }
+
+        flushPendingXpQueue();
+        initGame();
+
+        if (window.MKA_BOTS) {
+            const barEl = document.querySelector(".top-bar") || document.body;
+            window.MKA_BOTS.mountLobbyBotButton({
+                gameType: "okey",
+                container: barEl,
+                onStart: function (setup) {
+                    activeBotSetup = setup;
+                    window.__MKA_BOT_SETUP = setup;
+
+                    const allSeats = ["seat1", "seat2", "seat3", "seat4"];
+                    const otherSeats = mySeatKey
+                        ? allSeats.filter((k) => k !== mySeatKey)
+                        : ["seat2", "seat3", "seat4"];
+
+                    const nextBotSeats = {};
+                    otherSeats.forEach((seatKey, idx) => {
+                        const bot = setup.bots[idx] || setup.bots[0];
+                        nextBotSeats[seatKey] = bot ? bot.name : `Bot ${idx + 1}`;
+                    });
+                    botSeats = nextBotSeats;
+
+                    if (roomRef && typeof roomRef.once === "function") {
+                        roomRef.once("value", (snap) => {
+                            const room = (snap && typeof snap.val === "function" && snap.val()) || {};
+                            const currentSeats = room.seats || {};
+                            otherSeats.forEach((seatKey) => {
+                                if (!cleanName(currentSeats[seatKey])) {
+                                    roomRef.child("seats/" + seatKey).set(nextBotSeats[seatKey]);
+                                }
+                            });
+                            applySeatNames(currentSeats);
+                            scheduleBotTurnIfNeeded();
+                        });
+                    } else {
+                        applySeatNames({});
+                        scheduleBotTurnIfNeeded();
+                    }
+                }
+            });
+        }
+    </script>
 </body>
 </html>
