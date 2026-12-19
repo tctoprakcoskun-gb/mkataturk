@@ -163,7 +163,7 @@
             </button>
         </div>
     </div>
-        <script src="mka-xp.js"></script>
+          <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -458,6 +458,21 @@
         let rackSlots = new Array(28).fill(null);
         let draggedSlotIndex = null;
 
+        function randomInt(maxExclusive) {
+            if (maxExclusive <= 0) return 0;
+            if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+                const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+                const buf = new Uint32Array(1);
+                let val = 0;
+                do {
+                    window.crypto.getRandomValues(buf);
+                    val = buf[0];
+                } while (val >= limit);
+                return val % maxExclusive;
+            }
+            return Math.floor(Math.random() * maxExclusive);
+        }
+
         function isRealOkey(tile) {
             return Boolean(
                 tile &&
@@ -696,9 +711,11 @@
             newDeck.push({ color: "fake", number: 0, isFake: true });
             newDeck.push({ color: "fake", number: 0, isFake: true });
 
-            for (let i = newDeck.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
+            for (let pass = 0; pass < 3; pass++) {
+                for (let i = newDeck.length - 1; i > 0; i--) {
+                    const j = randomInt(i + 1);
+                    [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
+                }
             }
             return newDeck;
         }
@@ -801,11 +818,14 @@
             botTurnTimer = setTimeout(() => {
                 if (currentTurnOwner === "human") return;
 
-                const botTile = {
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    number: Math.floor(1 + Math.random() * 13),
-                    isFake: false
-                };
+                const botTile = deck.length > 0
+                    ? deck.pop()
+                    : {
+                        color: colors[randomInt(colors.length)],
+                        number: 1 + randomInt(13),
+                        isFake: false
+                    };
+                updateDeckCounts();
 
                 const sourceMap = {
                     bot1: document.getElementById("rightRack"),
@@ -1119,134 +1139,7 @@
                 clearTimeout(botTurnTimer);
                 botTurnTimer = null;
             }
-            const overlay = document.getElementById("okeyWinOverlay");
-            const nameEl = document.getElementById("okeyWinnerName");
-            const xpEl = document.getElementById("okeyXpBadge");
-            const canvas = document.getElementById("okeyConfettiCanvas");
-            const closeBtn = document.getElementById("okeyWinCloseBtn");
+            
 
-            const finalName = cleanName(winnerName) || myDiscordUser || "Oyuncu";
-            if (nameEl) nameEl.textContent = finalName;
-            if (xpEl) xpEl.textContent = `+${xpAmount} XP Kazanıldı!`;
-            if (overlay) overlay.style.display = "flex";
-
-            launchOkeyConfetti(canvas);
-            awardOkeyWinXp(finalName, xpAmount);
-
-            if (closeBtn) {
-                closeBtn.onclick = () => {
-                    if (overlay) overlay.style.display = "none";
-                    initGame();
-                };
-            }
-        }
-
-        function initGame() {
-            if (botTurnTimer) {
-                clearTimeout(botTurnTimer);
-                botTurnTimer = null;
-            }
-            okeyXpAwardedForHand = false;
-            const overlay = document.getElementById("okeyWinOverlay");
-            if (overlay) overlay.style.display = "none";
-            const hint = document.getElementById("finishStatusHint");
-            if (hint) {
-                hint.classList.remove("visible", "is-error");
-                hint.textContent = "";
-            }
-
-            currentTurnOwner = "human";
-            leftDiscardTile = null;
-            document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
-            deck = createDeck();
-            const indIdx = deck.findIndex((t) => !t.isFake);
-            indicatorTile = deck.splice(indIdx, 1)[0];
-            realOkeyTile = {
-                color: indicatorTile.color,
-                number: indicatorTile.number === 13 ? 1 : indicatorTile.number + 1
-            };
-
-            const indSlot = document.getElementById("indicatorTileSlot");
-            indSlot.innerHTML = "";
-            indSlot.appendChild(createTileElement(indicatorTile));
-
-            rackSlots = new Array(28).fill(null);
-            for (let i = 0; i < 15; i++) rackSlots[i] = deck.pop();
-            updateDeckCounts();
-            renderRack();
-            updateTurnUI();
-            syncFinishSlotUI();
-        }
-
-        document.getElementById("btnSortSeries").addEventListener("click", () => sortTiles("series"));
-        document.getElementById("btnSortPairs").addEventListener("click", () => sortTiles("pairs"));
-        document.getElementById("btnInitGame").addEventListener("click", initGame);
-
-        const chatBox = document.getElementById("chatMessages");
-        const chatInput = document.getElementById("chatInput");
-        const sendChatBtn = document.getElementById("sendChatBtn");
-
-        function sendRoomChat() {
-            const text = chatInput.value.trim();
-            if (!text) return;
-            roomRef.child("chat").push({ sender: myDiscordUser, text, time: Date.now() });
-            chatInput.value = "";
-        }
-
-        sendChatBtn.addEventListener("click", sendRoomChat);
-        chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendRoomChat(); });
-
-        roomRef.child("chat").limitToLast(40).on("value", (snapshot) => {
-            chatBox.innerHTML = "";
-            const msgs = snapshot.val();
-            if (!msgs) return;
-            Object.values(msgs).forEach((m) => {
-                const div = document.createElement("div");
-                div.className = "msg-user";
-                div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
-                chatBox.appendChild(div);
-            });
-            chatBox.scrollTop = chatBox.scrollHeight;
-        });
-
-        flushPendingXpQueue();
-        initGame();
-
-        if (window.MKA_BOTS) {
-            const barEl = document.querySelector(".top-bar") || document.body;
-            window.MKA_BOTS.mountLobbyBotButton({
-                gameType: "okey",
-                container: barEl,
-                onStart: function (setup) {
-                    activeBotSetup = setup;
-                    window.__MKA_BOT_SETUP = setup;
-
-                    const allSeats = ["seat1", "seat2", "seat3", "seat4"];
-                    const otherSeats = mySeatKey
-                        ? allSeats.filter((k) => k !== mySeatKey)
-                        : ["seat2", "seat3", "seat4"];
-
-                    const nextBotSeats = {};
-                    otherSeats.forEach((seatKey, idx) => {
-                        const bot = setup.bots[idx] || setup.bots[0];
-                        nextBotSeats[seatKey] = bot ? bot.name : `Bot ${idx + 1}`;
-                    });
-                    botSeats = nextBotSeats;
-
-                    roomRef.once("value", (snap) => {
-                        const room = snap.val() || {};
-                        const currentSeats = room.seats || {};
-                        otherSeats.forEach((seatKey) => {
-                            if (!cleanName(currentSeats[seatKey])) {
-                                roomRef.child("seats/" + seatKey).set(nextBotSeats[seatKey]);
-                            }
-                        });
-                        applySeatNames(currentSeats);
-                        scheduleBotTurnIfNeeded();
-                    });
-                }
-            });
-        }
-    </script>
 </body>
 </html>
