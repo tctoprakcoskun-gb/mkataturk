@@ -384,18 +384,43 @@
             return SEAT_ORDER[(idx + 1) % 4];
         }
 
+        function applySeatTurnOwner(seatKey) {
+            currentTurnSeat = seatKey || "seat1";
+            const rel = getSeatOrderRelativeToMe();
+            if (currentTurnSeat === mySeatKey) currentTurnOwner = "human";
+            else if (currentTurnSeat === rel[1]) currentTurnOwner = "bot1";
+            else if (currentTurnSeat === rel[2]) currentTurnOwner = "bot2";
+            else if (currentTurnSeat === rel[3]) currentTurnOwner = "bot3";
+            updateTurnUI();
+            syncFinishSlotUI();
+        }
+
+        async function updateRoomGameState(patch) {
+            const gameStateRef = roomRef && typeof roomRef.child === "function"
+                ? roomRef.child("gameState")
+                : null;
+
+            if (gameStateRef && typeof gameStateRef.update === "function") {
+                return gameStateRef.update(patch);
+            }
+
+            if (gameStateRef && typeof gameStateRef.set === "function") {
+                let current = {};
+                if (typeof gameStateRef.once === "function") {
+                    const snap = await gameStateRef.once("value");
+                    current = (snap && typeof snap.val === "function" && snap.val()) || {};
+                }
+                return gameStateRef.set({ ...current, ...patch });
+            }
+
+            syncMultiplayerState(patch);
+        }
+
         function syncMultiplayerState(gameState) {
             if (!gameState) return;
 
             if (gameState.turnSeat) {
-                currentTurnSeat = gameState.turnSeat;
-                const rel = getSeatOrderRelativeToMe();
-                if (currentTurnSeat === mySeatKey) currentTurnOwner = "human";
-                else if (currentTurnSeat === rel[1]) currentTurnOwner = "bot1";
-                else if (currentTurnSeat === rel[2]) currentTurnOwner = "bot2";
-                else if (currentTurnSeat === rel[3]) currentTurnOwner = "bot3";
-                updateTurnUI();
-                syncFinishSlotUI();
+                applySeatTurnOwner(gameState.turnSeat);
             }
 
             if (
@@ -897,7 +922,7 @@
             placeThrownTileInZone(thrownTile, rackEl, "discardDropZone");
 
             const nextSeat = getNextSeat(mySeatKey || currentTurnSeat);
-            roomRef.child("gameState").update({
+            const nextState = {
                 turnSeat: nextSeat,
                 lastDiscard: {
                     fromSeat: mySeatKey || "seat1",
@@ -905,7 +930,16 @@
                     time: Date.now()
                 },
                 updatedAt: Date.now()
+            };
+
+            Promise.resolve(updateRoomGameState(nextState)).catch((err) => {
+                console.warn("gameState yazılamadı:", err);
             });
+
+            if (activeBotSetup) {
+                applySeatTurnOwner(nextSeat);
+                scheduleBotTurnIfNeeded();
+            }
         });
 
         const finishSlot = document.getElementById("finishDropSlot");
@@ -1214,6 +1248,5 @@
             });
         }
     </script>
-
 </body>
 </html>
