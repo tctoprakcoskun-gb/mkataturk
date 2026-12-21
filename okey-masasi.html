@@ -163,7 +163,7 @@
             </button>
         </div>
     </div>
-    <script src="mka-xp.js"></script>
+        <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -195,11 +195,14 @@
 
         const db = window.db || null;
         const roomRef = db && typeof db.ref === "function" ? db.ref("rooms/" + roomId) : null;
+        const SEAT_ORDER = ["seat1", "seat2", "seat3", "seat4"];
         let mySeatKey = null;
         let roomHostName = "";
         let activeBotSetup = null;
         let botSeats = {};
-        let currentTurnOwner = "human";
+        let currentTurnSeat = "seat1";
+        let currentTurnOwner = "waiting";
+        let lastSyncedDiscardTime = 0;
         let botTurnTimer = null;
         let leftDiscardTile = null;
         let okeyXpAwardedForHand = false;
@@ -212,6 +215,7 @@
         }
 
         function getTurnLabel() {
+            if (currentTurnOwner === "waiting") return "Masa senkronlanıyor...";
             if (currentTurnOwner === "human") return `Kullanıcı (${myDiscordUser})`;
             const idx = Number(currentTurnOwner.replace("bot", "")) - 1;
             const botName = (activeBotSetup && activeBotSetup.bots && activeBotSetup.bots[idx] && activeBotSetup.bots[idx].name)
@@ -230,9 +234,13 @@
 
             if (banner) banner.textContent = `Sıra: ${label}`;
             if (statusText) {
-                statusText.textContent = currentTurnOwner === "human"
-                    ? "• Sıra Kullanıcıda (Taşı çapraz alana sürükle)"
-                    : `• Sıra ${label}`;
+                if (currentTurnOwner === "waiting") {
+                    statusText.textContent = "• Sıra senkronlanıyor...";
+                } else if (currentTurnOwner === "human") {
+                    statusText.textContent = "• Sıra Kullanıcıda (Taşı çapraz alana sürükle)";
+                } else {
+                    statusText.textContent = `• Sıra ${label}`;
+                }
             }
 
             if (myTag) myTag.classList.toggle("active-turn", currentTurnOwner === "human");
@@ -274,116 +282,6 @@
             updateTurnUI();
         }
 
-        const fallbackTimer = setTimeout(() => {
-            const titleEl = document.getElementById("displayRoomName");
-            const chatTitleEl = document.getElementById("chatRoomTitle");
-            if (titleEl && /yükleniyor/i.test(titleEl.textContent || "")) {
-                titleEl.textContent = "Okey Masası";
-            }
-            if (chatTitleEl && /yükleniyor|oda sohbeti/i.test(chatTitleEl.textContent || "")) {
-                chatTitleEl.textContent = "Oda Sohbeti";
-            }
-            if (!mySeatKey) mySeatKey = "seat1";
-            applySeatNames({});
-            updateTurnUI();
-        }, 2500);
-
-        if (roomRef) {
-            try {
-                roomRef.once("value", (snapshot) => {
-                    clearTimeout(fallbackTimer);
-                    const room = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
-                    if (!room) {
-                        alert("Bu oda kapanmış veya bulunamadı!");
-                        window.location.href = "okey.html";
-                        return;
-                    }
-
-                    roomHostName = cleanName(room.host);
-                    const isHost = roomHostName === myDiscordUser;
-                    const roomCodeText = room.code || "#MKA000";
-                    const roomTitle = cleanName(room.name) || "Okey Masası";
-
-                    document.getElementById("displayRoomName").textContent = roomTitle;
-                    document.getElementById("chatRoomTitle").textContent = `${roomTitle} Sohbeti`;
-
-                    const codeBadge = document.getElementById("displayRoomCode");
-                    const chatSub = document.getElementById("chatRoomSub");
-                    if (isHost) {
-                        codeBadge.textContent = `Oda Kodu: ${roomCodeText}`;
-                        codeBadge.style.display = "inline-flex";
-                        chatSub.textContent = `Oda Kodu: ${roomCodeText} • 4 Kişilik Masa`;
-                    } else {
-                        codeBadge.style.display = "none";
-                        chatSub.textContent = `${roomTitle} • 4 Kişilik Masa`;
-                    }
-
-                    const rawSeats = room.seats || {};
-                    const seats = {
-                        seat1: cleanName(rawSeats.seat1),
-                        seat2: cleanName(rawSeats.seat2),
-                        seat3: cleanName(rawSeats.seat3),
-                        seat4: cleanName(rawSeats.seat4)
-                    };
-
-                    for (const key of ["seat1", "seat2", "seat3", "seat4"]) {
-                        if (seats[key] === myDiscordUser) {
-                            mySeatKey = key;
-                            break;
-                        }
-                    }
-
-                    if (!mySeatKey) {
-                        for (const key of ["seat1", "seat2", "seat3", "seat4"]) {
-                            if (!seats[key]) {
-                                mySeatKey = key;
-                                seats[key] = myDiscordUser;
-                                roomRef.child("seats/" + key).set(myDiscordUser);
-                                break;
-                            }
-                        }
-                    }
-
-                    if (mySeatKey && roomRef.child("seats/" + mySeatKey).onDisconnect) {
-                        roomRef.child("seats/" + mySeatKey).onDisconnect().set("");
-                    }
-
-                    applySeatNames(seats);
-                });
-
-                roomRef.on("value", (snapshot) => {
-                    clearTimeout(fallbackTimer);
-                    const room = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
-                    if (!room) {
-                        alert("Bu oda kurucu tarafından kapatıldı.");
-                        window.location.href = "okey.html";
-                        return;
-                    }
-                    applySeatNames(room.seats || {});
-                    if (!room.gameState && mySeatKey === "seat1") {
-                        updateRoomGameState({
-                            turnSeat: "seat1",
-                            lastDiscard: null,
-                            updatedAt: Date.now()
-                        });
-                    } else if (room.gameState) {
-                        syncMultiplayerState(room.gameState);
-                    }
-                });
-            } catch (err) {
-                console.warn("roomRef dinleme hatası:", err);
-            }
-        } else {
-            clearTimeout(fallbackTimer);
-            mySeatKey = "seat1";
-            document.getElementById("displayRoomName").textContent = "Okey Masası";
-            document.getElementById("chatRoomTitle").textContent = "Oda Sohbeti";
-        }
-
-        const SEAT_ORDER = ["seat1", "seat2", "seat3", "seat4"];
-        let currentTurnSeat = "seat1";
-        let lastSyncedDiscardTime = 0;
-
         function getSeatOrderRelativeToMe() {
             const myIdx = SEAT_ORDER.indexOf(mySeatKey);
             if (myIdx === -1) return SEAT_ORDER;
@@ -402,7 +300,13 @@
         }
 
         function applySeatTurnOwner(seatKey) {
-            currentTurnSeat = seatKey || "seat1";
+            currentTurnSeat = SEAT_ORDER.includes(seatKey) ? seatKey : "seat1";
+            if (!mySeatKey) {
+                currentTurnOwner = "waiting";
+                updateTurnUI();
+                syncFinishSlotUI();
+                return;
+            }
             const rel = getSeatOrderRelativeToMe();
             if (currentTurnSeat === mySeatKey) currentTurnOwner = "human";
             else if (currentTurnSeat === rel[1]) currentTurnOwner = "bot1";
@@ -444,23 +348,23 @@
                 applySeatTurnOwner(gameState.turnSeat);
             }
 
-            if (
-                gameState.lastDiscard &&
-                gameState.lastDiscard.time &&
-                gameState.lastDiscard.time > lastSyncedDiscardTime
-            ) {
-                lastSyncedDiscardTime = gameState.lastDiscard.time;
-                const { fromSeat, tile } = gameState.lastDiscard;
+            const discard = gameState.lastDiscard;
+            if (discard && discard.time && discard.time > lastSyncedDiscardTime) {
+                lastSyncedDiscardTime = discard.time;
+                const { fromSeat, toSeat, tile } = discard;
                 if (!tile || !fromSeat) return;
+
+                const centerZone = document.getElementById("discardDropZone");
+                if (centerZone) {
+                    centerZone.innerHTML = "";
+                    centerZone.appendChild(createTileElement(tile));
+                }
 
                 const rel = getSeatOrderRelativeToMe();
                 let targetSlotId = null;
                 if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
                 else if (fromSeat === rel[2]) targetSlotId = "discardTopLeft";
-                else if (fromSeat === rel[3]) {
-                    targetSlotId = "discardBottomLeft";
-                    leftDiscardTile = tile;
-                }
+                else if (fromSeat === rel[3]) targetSlotId = "discardBottomLeft";
 
                 if (targetSlotId) {
                     const slotEl = document.getElementById(targetSlotId);
@@ -469,7 +373,137 @@
                         slotEl.appendChild(createTileElement(tile));
                     }
                 }
+
+                if (toSeat === mySeatKey) {
+                    leftDiscardTile = tile;
+                    const leftSlot = document.getElementById("discardBottomLeft");
+                    if (leftSlot) {
+                        leftSlot.innerHTML = "";
+                        leftSlot.appendChild(createTileElement(tile));
+                    }
+                }
             }
+        }
+
+        const fallbackTimer = setTimeout(() => {
+            const titleEl = document.getElementById("displayRoomName");
+            const chatTitleEl = document.getElementById("chatRoomTitle");
+            if (titleEl && /yükleniyor/i.test(titleEl.textContent || "")) {
+                titleEl.textContent = "Okey Masası";
+            }
+            if (chatTitleEl && /yükleniyor|oda sohbeti/i.test(chatTitleEl.textContent || "")) {
+                chatTitleEl.textContent = "Oda Sohbeti";
+            }
+            if (!mySeatKey) mySeatKey = "seat1";
+            applySeatNames({});
+            applySeatTurnOwner(currentTurnSeat || "seat1");
+        }, 2500);
+
+        if (roomRef) {
+            try {
+                roomRef.once("value", (snapshot) => {
+                    clearTimeout(fallbackTimer);
+                    const room = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
+                    if (!room) {
+                        alert("Bu oda kapanmış veya bulunamadı!");
+                        window.location.href = "okey.html";
+                        return;
+                    }
+
+                    roomHostName = cleanName(room.host);
+                    const isHost = roomHostName === myDiscordUser;
+                    const roomCodeText = room.code || "#MKA000";
+                    const roomTitle = cleanName(room.name) || "Okey Masası";
+
+                    document.getElementById("displayRoomName").textContent = roomTitle;
+                    document.getElementById("chatRoomTitle").textContent = `${roomTitle} Sohbeti`;
+
+                    const codeBadge = document.getElementById("displayRoomCode");
+                    const chatSub = document.getElementById("chatRoomSub");
+                    if (isHost) {
+                        codeBadge.textContent = `Oda Kodu: ${roomCodeText}`;
+                        codeBadge.style.display = "inline-flex";
+                        chatSub.textContent = `Oda Kodu: ${roomCodeText} • 4 Kişilik Masa`;
+                    } else {
+                        codeBadge.style.display = "none";
+                        chatSub.textContent = `${roomTitle} • 4 Kişilik Masa`;
+                    }
+
+                    const rawSeats = room.seats || {};
+                    const seats = {
+                        seat1: cleanName(rawSeats.seat1),
+                        seat2: cleanName(rawSeats.seat2),
+                        seat3: cleanName(rawSeats.seat3),
+                        seat4: cleanName(rawSeats.seat4)
+                    };
+
+                    for (const key of SEAT_ORDER) {
+                        if (seats[key] === myDiscordUser) {
+                            mySeatKey = key;
+                            break;
+                        }
+                    }
+
+                    if (!mySeatKey) {
+                        for (const key of SEAT_ORDER) {
+                            if (!seats[key]) {
+                                mySeatKey = key;
+                                seats[key] = myDiscordUser;
+                                roomRef.child("seats/" + key).set(myDiscordUser);
+                                break;
+                            }
+                        }
+                    }
+
+                    if (mySeatKey && roomRef.child("seats/" + mySeatKey).onDisconnect) {
+                        roomRef.child("seats/" + mySeatKey).onDisconnect().set("");
+                    }
+
+                    applySeatNames(seats);
+                    applySeatTurnOwner((room.gameState && room.gameState.turnSeat) || "seat1");
+                });
+
+                roomRef.on("value", (snapshot) => {
+                    clearTimeout(fallbackTimer);
+                    const room = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
+                    if (!room) {
+                        alert("Bu oda kurucu tarafından kapatıldı.");
+                        window.location.href = "okey.html";
+                        return;
+                    }
+
+                    const rawSeats = room.seats || {};
+                    if (!mySeatKey) {
+                        for (const key of SEAT_ORDER) {
+                            if (cleanName(rawSeats[key]) === myDiscordUser) {
+                                mySeatKey = key;
+                                break;
+                            }
+                        }
+                    }
+
+                    applySeatNames(rawSeats);
+                    if (!room.gameState && mySeatKey === "seat1") {
+                        updateRoomGameState({
+                            turnSeat: "seat1",
+                            lastDiscard: null,
+                            updatedAt: Date.now()
+                        });
+                    } else if (room.gameState) {
+                        syncMultiplayerState(room.gameState);
+                    } else if (mySeatKey) {
+                        applySeatTurnOwner("seat1");
+                    }
+                });
+            } catch (err) {
+                console.warn("roomRef dinleme hatası:", err);
+            }
+        } else {
+            clearTimeout(fallbackTimer);
+            mySeatKey = "seat1";
+            document.getElementById("displayRoomName").textContent = "Okey Masası";
+            document.getElementById("chatRoomTitle").textContent = "Oda Sohbeti";
+            applySeatTurnOwner("seat1");
         }
 
         const colors = ["red", "blue", "black", "yellow"];
@@ -833,11 +867,11 @@
                 clearTimeout(botTurnTimer);
                 botTurnTimer = null;
             }
-            if (!activeBotSetup || currentTurnOwner === "human") return;
+            if (!activeBotSetup || currentTurnOwner === "human" || currentTurnOwner === "waiting") return;
 
             const delay = Math.max(1600, (activeBotSetup.difficulty && activeBotSetup.difficulty.delayMs) || 1600);
             botTurnTimer = setTimeout(() => {
-                if (currentTurnOwner === "human") return;
+                if (currentTurnOwner === "human" || currentTurnOwner === "waiting") return;
 
                 const botTile = deck.length > 0
                     ? deck.pop()
@@ -962,23 +996,26 @@
             renderRack();
             placeThrownTileInZone(thrownTile, rackEl, "discardDropZone");
 
-            const nextSeat = getNextSeat(mySeatKey || currentTurnSeat);
+            const fromSeat = mySeatKey || "seat1";
+            const nextSeat = getNextSeat(fromSeat);
             const nextState = {
                 turnSeat: nextSeat,
                 lastDiscard: {
-                    fromSeat: mySeatKey || "seat1",
+                    fromSeat,
+                    toSeat: nextSeat,
                     tile: thrownTile,
                     time: Date.now()
                 },
                 updatedAt: Date.now()
             };
 
+            applySeatTurnOwner(nextSeat);
+
             Promise.resolve(updateRoomGameState(nextState)).catch((err) => {
                 console.warn("gameState yazılamadı:", err);
             });
 
             if (activeBotSetup) {
-                applySeatTurnOwner(nextSeat);
                 scheduleBotTurnIfNeeded();
             }
         });
@@ -1196,7 +1233,6 @@
                 hint.textContent = "";
             }
 
-            currentTurnOwner = "human";
             leftDiscardTile = null;
             document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
             deck = createDeck();
@@ -1215,7 +1251,7 @@
             for (let i = 0; i < 15; i++) rackSlots[i] = deck.pop();
             updateDeckCounts();
             renderRack();
-            updateTurnUI();
+            applySeatTurnOwner(currentTurnSeat || "seat1");
             syncFinishSlotUI();
         }
 
