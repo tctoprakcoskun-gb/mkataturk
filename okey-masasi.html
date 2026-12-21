@@ -163,7 +163,7 @@
             </button>
         </div>
     </div>
-        <script src="mka-xp.js"></script>
+    <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -418,7 +418,11 @@
                 : null;
 
             if (gameStateRef && typeof gameStateRef.update === "function") {
-                return gameStateRef.update(patch);
+                try {
+                    return await gameStateRef.update(patch);
+                } catch (err) {
+                    console.warn("gameState update fallback:", err);
+                }
             }
 
             if (gameStateRef && typeof gameStateRef.set === "function") {
@@ -1243,7 +1247,10 @@
                     Object.values(msgs).forEach((m) => {
                         const div = document.createElement("div");
                         div.className = "msg-user";
-                        div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
+                        const strong = document.createElement("strong");
+                        strong.textContent = (m.sender || "Oyuncu") + ": ";
+                        div.appendChild(strong);
+                        div.appendChild(document.createTextNode(m.text || ""));
                         chatBox.appendChild(div);
                     });
                     chatBox.scrollTop = chatBox.scrollHeight;
