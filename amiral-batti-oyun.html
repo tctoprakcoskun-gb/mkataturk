@@ -101,8 +101,9 @@
         </aside>
 
     </main>
-
-        <script type="module">
+        <script src="mka-xp.js"></script>
+    <script src="mka-bots.js"></script>
+    <script type="module">
         import "./firebase-config.js";
 
         function resolveDiscordUsername() {
@@ -129,8 +130,8 @@
 
         document.getElementById("myDiscordName").textContent = myUser;
 
-        const db = window.db;
-        const roomRef = db.ref("battleshipRooms/" + roomId);
+        const db = window.db || null;
+        const roomRef = db && typeof db.ref === "function" ? db.ref("battleshipRooms/" + roomId) : null;
 
         const SHIPS_SPEC = [
             { id: "carrier", name: "Amiral Gemisi", size: 5 },
@@ -150,6 +151,7 @@
         let isHorizontal = true;
         let placedShips = {};
         let isConfirmedReady = false;
+        let xpAwardedForMatch = false;
 
         // MKA BOT DURUMU
         let activeBotSetup = null;
@@ -161,6 +163,11 @@
 
         function cellKey(r, c) {
             return `${r},${c}`;
+        }
+
+        function cleanName(val) {
+            if (!val || typeof val !== "string") return "";
+            return val.trim();
         }
 
         function getShipCoords(r, c, size, horizontal) {
@@ -299,6 +306,149 @@
                 const el = document.getElementById(id);
                 el.innerHTML = `<div></div>` + COLS.map((c) => `<div>${c}</div>`).join("");
             });
+        }
+
+        async function awardBattleshipWinXp(winnerName, xpAmount = 15) {
+            if (xpAwardedForMatch) return;
+            const playerName = cleanName(winnerName);
+            if (!playerName || playerName !== myUser) return;
+            xpAwardedForMatch = true;
+
+            const amount = typeof xpAmount === "number" && xpAmount > 0 ? xpAmount : 15;
+            const matchId = `${roomId || "battleship"}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+            try {
+                if (window.MKA_XP && typeof window.MKA_XP.awardGameXp === "function") {
+                    if (typeof window.MKA_XP.ensureUserProfileInFirebase === "function") {
+                        await window.MKA_XP.ensureUserProfileInFirebase(playerName);
+                    }
+                    if (typeof window.MKA_XP.resetMatchLock === "function") {
+                        window.MKA_XP.resetMatchLock("battleship");
+                    }
+
+                    const result = await window.MKA_XP.awardGameXp({
+                        game: "battleship",
+                        result: "win",
+                        xp: amount,
+                        amount,
+                        winner: playerName,
+                        user: playerName,
+                        username: playerName,
+                        isBotMatch,
+                        matchId
+                    });
+
+                    console.log("Amiral Battı XP sonucu:", result);
+                    if (result && (result.ok === true || result.success === true || result.awarded === true)) {
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("awardGameXp hatası, doğrudan köprüye geçiliyor:", err);
+            }
+
+            try {
+                if (window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.read === "function") {
+                    const safeKey = encodeURIComponent(playerName).replace(/\./g, "_");
+                    const current = (await window.MKA_DB_BRIDGE.read("leaderboard/" + safeKey)) || {};
+                    await window.MKA_DB_BRIDGE.write("leaderboard/" + safeKey, {
+                        ...current,
+                        username: playerName,
+                        xp: Number(current.xp || 0) + amount,
+                        wins: Number(current.wins || 0) + 1,
+                        lastGame: "battleship",
+                        lastBotMatch: isBotMatch,
+                        updatedAt: Date.now()
+                    });
+                    console.log("Leaderboard XP yazıldı:", playerName, "+" + amount);
+                    return;
+                }
+            } catch (err) {
+                console.warn("MKA_DB_BRIDGE XP yazma hatası:", err);
+            }
+
+            try {
+                const pendingKey = "mka_pending_xp_queue";
+                const queue = JSON.parse(localStorage.getItem(pendingKey) || "[]");
+                queue.push({
+                    game: "battleship",
+                    xp: amount,
+                    winner: playerName,
+                    isBotMatch,
+                    matchId,
+                    time: Date.now()
+                });
+                localStorage.setItem(pendingKey, JSON.stringify(queue));
+
+                const userKey = "mka_xp_" + playerName;
+                localStorage.setItem(userKey, String(Number(localStorage.getItem(userKey) || "0") + amount));
+                console.warn("XP yerel kuyruğa alındı:", playerName, "+" + amount);
+            } catch (_) {}
+        }
+
+        async function flushPendingXpQueue() {
+            const pendingKey = "mka_pending_xp_queue";
+            let queue = [];
+            try {
+                queue = JSON.parse(localStorage.getItem(pendingKey) || "[]");
+            } catch (_) {
+                return;
+            }
+            if (!Array.isArray(queue) || queue.length === 0) return;
+
+            const remaining = [];
+            for (const item of queue) {
+                let flushed = false;
+                try {
+                    if (window.MKA_XP && typeof window.MKA_XP.awardGameXp === "function") {
+                        if (typeof window.MKA_XP.ensureUserProfileInFirebase === "function") {
+                            await window.MKA_XP.ensureUserProfileInFirebase(item.winner);
+                        }
+                        if (typeof window.MKA_XP.resetMatchLock === "function") {
+                            window.MKA_XP.resetMatchLock(item.game || "battleship");
+                        }
+                        const res = await window.MKA_XP.awardGameXp({
+                            game: item.game || "battleship",
+                            result: "win",
+                            xp: item.xp || 15,
+                            winner: item.winner,
+                            user: item.winner,
+                            matchId: item.matchId
+                        });
+                        if (res && (res.ok === true || res.success === true || res.awarded === true)) {
+                            flushed = true;
+                        }
+                    }
+                } catch (_) {}
+
+                if (!flushed && window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.read === "function") {
+                    try {
+                        const safeKey = encodeURIComponent(item.winner).replace(/\./g, "_");
+                        const current = (await window.MKA_DB_BRIDGE.read("leaderboard/" + safeKey)) || {};
+                        await window.MKA_DB_BRIDGE.write("leaderboard/" + safeKey, {
+                            ...current,
+                            username: item.winner,
+                            xp: Number(current.xp || 0) + Number(item.xp || 15),
+                            wins: Number(current.wins || 0) + 1,
+                            updatedAt: Date.now()
+                        });
+                        flushed = true;
+                    } catch (_) {}
+                }
+
+                if (!flushed) remaining.push(item);
+            }
+            localStorage.setItem(pendingKey, JSON.stringify(remaining));
+        }
+
+        async function patchRoom(updates) {
+            if (!roomRef) return;
+            if (typeof roomRef.update === "function") {
+                return roomRef.update(updates);
+            }
+            return Promise.all(
+                Object.entries(updates).map(([path, val]) => roomRef.child(path).set(val))
+            );
         }
 
         function renderBoards() {
@@ -499,6 +649,7 @@
             }
 
             isConfirmedReady = true;
+            xpAwardedForMatch = false;
 
             if (isBotMatch) {
                 botShips = generateBotFleet();
@@ -511,7 +662,8 @@
                     },
                     ready: { p1: true, p2: true },
                     phase: "battle",
-                    turn: myUser
+                    turn: myUser,
+                    winner: ""
                 };
                 updateBanner();
                 renderShipyard();
@@ -528,9 +680,14 @@
             }).then(() => {
                 return roomRef.child("ready/" + role).set(true);
             }).then(() => {
+                const updates = {};
                 if (nextPhase === "battle") {
-                    return roomRef.child("phase").set("battle");
+                    updates.phase = "battle";
+                    if (!roomData.turn) {
+                        updates.turn = roomData.host || myUser;
+                    }
                 }
+                return Object.keys(updates).length ? patchRoom(updates) : Promise.resolve();
             }).catch((err) => {
                 alert("Filo onaylanırken hata oluştu: " + err.message);
                 isConfirmedReady = false;
@@ -575,10 +732,9 @@
             }
 
             let shotResult = "miss";
-            let isSunk = false;
             if (hitShipKey) {
                 const targetShip = enemyShips[hitShipKey];
-                isSunk = targetShip.cells.every((k) => targetShip.hits.includes(k));
+                const isSunk = targetShip.cells.every((k) => targetShip.hits.includes(k));
                 shotResult = isSunk ? "sunk" : "hit";
             }
 
@@ -610,7 +766,9 @@
                 updateBanner();
                 renderBoards();
 
-                if (!wonNow && roomData.turn === botName) {
+                if (wonNow) {
+                    awardBattleshipWinXp(myUser, 15);
+                } else if (roomData.turn === botName) {
                     scheduleBotTurn();
                 }
                 return;
@@ -625,14 +783,15 @@
             if (totalEnemyHits >= TOTAL_SHIP_CELLS) {
                 updates["winner"] = myUser;
                 updates["phase"] = "finished";
+                awardBattleshipWinXp(myUser, 15);
             } else if (!hitShipKey) {
                 const nextTurnUser = role === "p1" ? roomData.guest : roomData.host;
                 updates["turn"] = nextTurnUser;
             }
 
-            roomRef.update ? roomRef.update(updates) : Promise.all(
-                Object.entries(updates).map(([p, v]) => roomRef.child(p).set(v))
-            );
+            patchRoom(updates).catch((err) => {
+                console.warn("Atış yazılamadı:", err);
+            });
         }
 
         function updateBanner() {
@@ -647,6 +806,9 @@
             const statusEl = document.getElementById("gameStatusText");
             if (roomData.winner) {
                 statusEl.textContent = `🏆 ZAFER! Kazanan: ${roomData.winner}`;
+                if (roomData.winner === myUser) {
+                    awardBattleshipWinXp(myUser, 15);
+                }
             } else if (roomData.phase === "battle") {
                 const isMyTurn = roomData.turn === myUser;
                 statusEl.textContent = isMyTurn
@@ -665,71 +827,75 @@
             }
         }
 
-        roomRef.once("value", (snap) => {
-            const r = snap.val();
-            if (!r) {
-                alert("Bu oda bulunamadı veya kapatıldı.");
-                window.location.href = "amiral-batti.html";
-                return;
-            }
-
-            if (r.host === myUser) {
-                role = "p1";
-                enemyRole = "p2";
-            } else if (r.guest === myUser || !r.guest) {
-                role = "p2";
-                enemyRole = "p1";
-                if (!r.guest) {
-                    roomRef.child("guest").set(myUser);
-                    roomRef.child("guest").onDisconnect().set("");
+        if (roomRef) {
+            roomRef.once("value", (snap) => {
+                const r = snap && typeof snap.val === "function" ? snap.val() : null;
+                if (!r) {
+                    alert("Bu oda bulunamadı veya kapatıldı.");
+                    window.location.href = "amiral-batti.html";
+                    return;
                 }
-            } else {
-                alert("Bu oda 2 oyuncu ile dolu!");
-                window.location.href = "amiral-batti.html";
-                return;
-            }
 
-            document.getElementById("displayRoomName").textContent = r.name;
-            document.getElementById("chatRoomTitle").textContent = `${r.name} Sohbeti`;
+                if (r.host === myUser) {
+                    role = "p1";
+                    enemyRole = "p2";
+                } else if (r.guest === myUser || !r.guest) {
+                    role = "p2";
+                    enemyRole = "p1";
+                    if (!r.guest) {
+                        roomRef.child("guest").set(myUser);
+                        if (roomRef.child("guest").onDisconnect) {
+                            roomRef.child("guest").onDisconnect().set("");
+                        }
+                    }
+                } else {
+                    alert("Bu oda 2 oyuncu ile dolu!");
+                    window.location.href = "amiral-batti.html";
+                    return;
+                }
 
-            const codeBadge = document.getElementById("displayRoomCode");
-            if (r.host === myUser && r.code) {
-                codeBadge.textContent = `Oda Kodu: ${r.code}`;
-                codeBadge.style.display = "inline-flex";
-            } else {
-                codeBadge.style.display = "none";
-            }
+                document.getElementById("displayRoomName").textContent = r.name || "Amiral Battı";
+                document.getElementById("chatRoomTitle").textContent = `${r.name || "Amiral Battı"} Sohbeti`;
 
-            if (r.boards && r.boards[role] && r.boards[role].ships) {
-                placedShips = r.boards[role].ships;
-                isConfirmedReady = Boolean(r.ready && r.ready[role]);
-            }
+                const codeBadge = document.getElementById("displayRoomCode");
+                if (r.host === myUser && r.code) {
+                    codeBadge.textContent = `Oda Kodu: ${r.code}`;
+                    codeBadge.style.display = "inline-flex";
+                } else {
+                    codeBadge.style.display = "none";
+                }
 
-            buildCoordHeaders();
-            if (Object.keys(placedShips).length === 0) {
-                randomizeShips();
-            } else {
+                if (r.boards && r.boards[role] && r.boards[role].ships) {
+                    placedShips = r.boards[role].ships;
+                    isConfirmedReady = Boolean(r.ready && r.ready[role]);
+                }
+
+                buildCoordHeaders();
+                if (Object.keys(placedShips).length === 0) {
+                    randomizeShips();
+                } else {
+                    renderShipyard();
+                    renderBoards();
+                }
+            });
+
+            roomRef.on("value", (snap) => {
+                if (isBotMatch) return;
+                const r = snap && typeof snap.val === "function" ? snap.val() : null;
+                if (!r) {
+                    alert("Oda kurucu tarafından silindi.");
+                    window.location.href = "amiral-batti.html";
+                    return;
+                }
+                roomData = r;
+                if (role && r.ready && r.ready[role]) {
+                    isConfirmedReady = true;
+                }
+                updateBanner();
                 renderShipyard();
                 renderBoards();
-            }
-        });
-
-        roomRef.on("value", (snap) => {
-            if (isBotMatch) return;
-            const r = snap.val();
-            if (!r) {
-                alert("Oda kurucu tarafından silindi.");
-                window.location.href = "amiral-batti.html";
-                return;
-            }
-            roomData = r;
-            if (role && r.ready && r.ready[role]) {
-                isConfirmedReady = true;
-            }
-            updateBanner();
-            renderShipyard();
-            renderBoards();
-        });
+            });
+        }
 
         const chatBox = document.getElementById("chatMessages");
         const chatInput = document.getElementById("chatInput");
@@ -737,7 +903,7 @@
 
         function sendMsg() {
             const text = chatInput.value.trim();
-            if (!text) return;
+            if (!text || !roomRef) return;
             roomRef.child("chat").push({ sender: myUser, text, time: Date.now() });
             chatInput.value = "";
         }
@@ -745,23 +911,30 @@
         sendChatBtn.addEventListener("click", sendMsg);
         chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMsg(); });
 
-        roomRef.child("chat").limitToLast(40).on("value", (snap) => {
-            chatBox.innerHTML = "";
-            const msgs = snapshotVal(snap);
-            if (!msgs) return;
-            Object.values(msgs).forEach((m) => {
-                if (!m || !m.sender || !m.text) return;
-                const div = document.createElement("div");
-                div.className = "msg-user";
-                div.innerHTML = `<strong>${m.sender}:</strong> ${m.text}`;
-                chatBox.appendChild(div);
+        if (roomRef) {
+            roomRef.child("chat").limitToLast(40).on("value", (snap) => {
+                chatBox.innerHTML = "";
+                const msgs = snapshotVal(snap);
+                if (!msgs) return;
+                Object.values(msgs).forEach((m) => {
+                    if (!m || !m.sender || !m.text) return;
+                    const div = document.createElement("div");
+                    div.className = "msg-user";
+                    const strong = document.createElement("strong");
+                    strong.textContent = m.sender + ": ";
+                    div.appendChild(strong);
+                    div.appendChild(document.createTextNode(m.text));
+                    chatBox.appendChild(div);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
             });
-            chatBox.scrollTop = chatBox.scrollHeight;
-        });
+        }
 
         function snapshotVal(snap) {
             return snap && typeof snap.val === "function" ? snap.val() : null;
         }
+
+        flushPendingXpQueue();
 
         // MKA BOTLAR: TEK KİŞİLİK RAKİP (BOT 1)
         if (window.MKA_BOTS) {
@@ -774,6 +947,7 @@
                     window.__MKA_BOT_SETUP = setup;
                     botName = (setup.bots && setup.bots[0] && setup.bots[0].name) || "Bot 1";
                     isBotMatch = true;
+                    xpAwardedForMatch = false;
 
                     if (!role) {
                         role = "p1";
@@ -794,7 +968,8 @@
                             ...(roomData && roomData.boards ? roomData.boards : {}),
                             [enemyRole]: { ships: botShips }
                         },
-                        turn: myUser
+                        turn: myUser,
+                        winner: ""
                     };
 
                     updateBanner();
@@ -804,10 +979,5 @@
             });
         }
     </script>
-
-    <script type="module" src="firebase-config.js"></script>
-    <script src="mka-xp.js"></script>
-    <script src="mka-bots.js"></script>
-
 </body>
 </html>
