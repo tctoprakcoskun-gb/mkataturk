@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MKA Oyun Arenası • İsim Şehir Lobi</title>
+  <link rel="stylesheet" href="isim-sehir.css" />
+  <link rel="stylesheet" href="isim-sehir-lobi.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-dot"></span>
+        <span>MKA • İsim Şehir Lobi</span>
+      </a>
+      <a class="back-btn" href="oyunlar.html">Arenaya Dön</a>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>İsim Şehir Lobi</h1>
+        <p>Her oda sabit <strong>5 kişilik</strong> kurulur. Kişi sayısı seçimi yoktur; boş koltuklar otomatik botlarla tamamlanır.</p>
+      </div>
+      <div class="letter-box">
+        <span class="letter-label">Kapasite</span>
+        <span class="letter-value">5</span>
+      </div>
+    </section>
+
+    <div class="lobby-grid">
+      <section class="panel">
+        <h2>Masa Koltukları (5/5 Sabit)</h2>
+        <p class="panel-sub" id="roomStatusText">Oda hazırlanıyor...</p>
+
+        <div class="seats" id="seatsGrid"></div>
+
+        <div class="lobby-meta">
+          <span class="pill" id="roomCodePill">ODA: —</span>
+          <span class="pill" id="modePill">Sabit 5 Kişilik Masa</span>
+        </div>
+
+        <div class="lobby-actions">
+          <button type="button" class="btn-primary" id="startGameBtn">Oyuna Gir</button>
+          <button type="button" class="btn-secondary" id="fillBotsBtn">Botları Yenile</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Oda Kur veya Katıl</h2>
+        <p class="panel-sub">Arkadaşlarınla aynı oda kodunu paylaşarak 5 kişilik masada buluş.</p>
+
+        <div class="room-row">
+          <input type="text" id="roomCodeInput" maxlength="8" placeholder="ODA KODU" />
+          <button type="button" class="btn-secondary" id="joinRoomBtn">Katıl</button>
+        </div>
+
+        <div class="lobby-actions">
+          <button type="button" class="btn-secondary" id="createRoomBtn">Yeni Oda Oluştur</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="mka-xp.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var FIXED_SEATS = 5;
+      var BOT_NAMES = ["Bot Atlas", "Bot Poyraz", "Bot Defne", "Bot Kuzey", "Bot Arya"];
+      var currentRoom = "";
+
+      var els = {
+        seatsGrid: document.getElementById("seatsGrid"),
+        roomStatusText: document.getElementById("roomStatusText"),
+        roomCodePill: document.getElementById("roomCodePill"),
+        roomCodeInput: document.getElementById("roomCodeInput"),
+        createRoomBtn: document.getElementById("createRoomBtn"),
+        joinRoomBtn: document.getElementById("joinRoomBtn"),
+        fillBotsBtn: document.getElementById("fillBotsBtn"),
+        startGameBtn: document.getElementById("startGameBtn")
+      };
+
+      function getPlayerName() {
+        try {
+          if (window.MKA_XP && typeof window.MKA_XP.getCurrentUserIdentity === "function") {
+            var id = window.MKA_XP.getCurrentUserIdentity();
+            if (id && id.username) return id.username;
+          }
+        } catch (_) {}
+        return localStorage.getItem("discordUsername") || localStorage.getItem("mka_username") || "Oyuncu";
+      }
+
+      function generateCode() {
+        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var out = "MKA";
+        for (var i = 0; i < 4; i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function buildFiveSeatRoster(shuffleBots) {
+        var hostName = getPlayerName();
+        var pool = BOT_NAMES.slice();
+        if (shuffleBots) {
+          pool.sort(function () { return Math.random() - 0.5; });
+        }
+
+        var roster = [{ seat: 1, name: hostName, type: "Oyuncu (Kurucu)", filled: true }];
+        for (var i = 2; i <= FIXED_SEATS; i++) {
+          roster.push({
+            seat: i,
+            name: pool[(i - 2) % pool.length],
+            type: "Otomatik Bot",
+            filled: true
+          });
+        }
+        return roster;
+      }
+
+      function renderSeats(roster) {
+        els.seatsGrid.innerHTML = roster.map(function (s) {
+          return (
+            '<div class="seat ' + (s.filled ? "filled" : "") + '">' +
+              '<span class="seat-num">Koltuk ' + s.seat + '</span>' +
+              '<span class="seat-name">' + s.name + '</span>' +
+              '<span class="seat-tag">' + s.type + '</span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function syncRoom(code, shuffleBots) {
+        currentRoom = (code || generateCode()).toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 8) || generateCode();
+        els.roomCodeInput.value = currentRoom;
+        els.roomCodePill.textContent = "ODA: " + currentRoom;
+        els.roomStatusText.textContent = "Sabit 5 kişilik oda hazır • Kurucu: " + getPlayerName();
+
+        var roster = buildFiveSeatRoster(Boolean(shuffleBots));
+        renderSeats(roster);
+
+        try {
+          localStorage.setItem("mka_isim_sehir_room", JSON.stringify({
+            room: currentRoom,
+            capacity: FIXED_SEATS,
+            roster: roster,
+            updatedAt: Date.now()
+          }));
+        } catch (_) {}
+
+        if (window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.write === "function") {
+          try {
+            window.MKA_DB_BRIDGE.write("rooms/isim-sehir/" + currentRoom, {
+              capacity: FIXED_SEATS,
+              roster: roster,
+              updatedAt: Date.now()
+            });
+          } catch (_) {}
+        }
+      }
+
+      els.createRoomBtn.addEventListener("click", function () {
+        syncRoom(generateCode(), true);
+      });
+
+      els.joinRoomBtn.addEventListener("click", function () {
+        syncRoom(els.roomCodeInput.value, false);
+      });
+
+      els.fillBotsBtn.addEventListener("click", function () {
+        syncRoom(currentRoom, true);
+      });
+
+      els.startGameBtn.addEventListener("click", function () {
+        var target = "isim-sehir.html?room=" + encodeURIComponent(currentRoom) + "&seats=5";
+        window.location.href = target;
+      });
+
+      var saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem("mka_isim_sehir_room") || "null");
+      } catch (_) {}
+
+      syncRoom((saved && saved.room) || generateCode(), false);
+    })();
+  </script>
+</body>
+</html>
