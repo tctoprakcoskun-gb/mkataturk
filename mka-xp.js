@@ -33,16 +33,71 @@
         return Math.floor(safeXp / XP_PER_LEVEL) + 1;
     }
 
+    function normalizeKeyPart(val) {
+        return String(val || "")
+            .trim()
+            .toLocaleLowerCase("tr-TR")
+            .replace(/[^a-z0-9_-]/g, "_");
+    }
+
     function buildUserKey(username, discordId) {
+        var nameNorm = normalizeKeyPart(username);
+        if (nameNorm) {
+            return nameNorm;
+        }
         var idStr = String(discordId || "").trim();
-        var nameStr = String(username || "").trim();
         if (idStr) {
             return "id_" + idStr.replace(/[^a-zA-Z0-9_-]/g, "_");
         }
-        if (nameStr) {
-            return "user_" + encodeURIComponent(nameStr.toLocaleLowerCase("tr-TR")).replace(/%/g, "_");
-        }
         return "";
+    }
+
+    function resolveLeaderboardKey(adapter, username, discordId) {
+        var nameStr = String(username || "").trim();
+        var idStr = String(discordId || "").trim();
+        var preferredKey = buildUserKey(nameStr, idStr);
+        var idKey = idStr ? ("id_" + idStr.replace(/[^a-zA-Z0-9_-]/g, "_")) : "";
+        var targetNameNorm = nameStr.toLocaleLowerCase("tr-TR");
+
+        if (!adapter || typeof adapter.read !== "function") {
+            return Promise.resolve(preferredKey || idKey);
+        }
+
+        return adapter.read("leaderboard").then(function (all) {
+            if (!all || typeof all !== "object") {
+                return preferredKey || idKey;
+            }
+
+            if (preferredKey && Object.prototype.hasOwnProperty.call(all, preferredKey)) {
+                return preferredKey;
+            }
+
+            var matchedIdKey = "";
+            var keys = Object.keys(all);
+            for (var i = 0; i < keys.length; i++) {
+                var k = keys[i];
+                var entry = all[k];
+                if (!entry || typeof entry !== "object") continue;
+
+                var entryName = String(entry.username || "").trim().toLocaleLowerCase("tr-TR");
+                var entryDiscordId = String(entry.discordId || "").trim();
+
+                if (targetNameNorm && entryName === targetNameNorm) {
+                    if (k.indexOf("id_") !== 0) {
+                        return k;
+                    }
+                    if (!matchedIdKey) matchedIdKey = k;
+                } else if (idStr && entryDiscordId === idStr && !matchedIdKey) {
+                    matchedIdKey = k;
+                }
+            }
+
+            if (matchedIdKey) return matchedIdKey;
+            if (idKey && Object.prototype.hasOwnProperty.call(all, idKey)) return idKey;
+            return preferredKey || idKey;
+        }).catch(function () {
+            return preferredKey || idKey;
+        });
     }
 
     function getCurrentUserIdentity() {
@@ -231,34 +286,35 @@
         var discordId = (userObj && userObj.id) ? String(userObj.id).trim() : ident.id;
         if (!username) return Promise.resolve(false);
 
-        var key = buildUserKey(username, discordId);
-        if (!key) return Promise.resolve(false);
-
         return getDbAdapter(4500).then(function (adapter) {
             if (!adapter) return false;
-            var path = "leaderboard/" + key;
-            return adapter.read(path).then(function (curr) {
-                var now = Date.now();
-                var nextVal = (!curr || typeof curr !== "object")
-                    ? {
-                        username: username,
-                        discordId: discordId || "",
-                        xp: 0,
-                        level: 1,
-                        wins: 0,
-                        joinedAt: now,
-                        lastSeen: now
-                    }
-                    : {
-                        username: username,
-                        discordId: discordId || curr.discordId || "",
-                        xp: Math.max(0, Number(curr.xp) || 0),
-                        level: getLevelFromXp(Math.max(0, Number(curr.xp) || 0)),
-                        wins: Math.max(0, Number(curr.wins) || 0),
-                        joinedAt: curr.joinedAt || now,
-                        lastSeen: now
-                    };
-                return adapter.write(path, nextVal).then(function () { return true; });
+            return resolveLeaderboardKey(adapter, username, discordId).then(function (key) {
+                if (!key) return false;
+                var path = "leaderboard/" + key;
+                return adapter.read(path).then(function (curr) {
+                    var now = Date.now();
+                    var prevXp = curr && typeof curr === "object" ? Math.max(0, Number(curr.xp) || 0) : 0;
+                    var nextVal = (!curr || typeof curr !== "object")
+                        ? {
+                            username: username,
+                            discordId: discordId || "",
+                            xp: 0,
+                            level: 1,
+                            wins: 0,
+                            joinedAt: now,
+                            lastSeen: now
+                        }
+                        : {
+                            username: curr.username || username,
+                            discordId: discordId || curr.discordId || "",
+                            xp: prevXp,
+                            level: getLevelFromXp(prevXp),
+                            wins: Math.max(0, Number(curr.wins) || 0),
+                            joinedAt: curr.joinedAt || now,
+                            lastSeen: now
+                        };
+                    return adapter.write(path, nextVal).then(function () { return true; });
+                });
             }).catch(function () {
                 return false;
             });
@@ -281,7 +337,6 @@
         var targetId = (targetUserObj && targetUserObj.id)
             ? String(targetUserObj.id).trim()
             : ident.id;
-        var key = buildUserKey(targetName, targetId);
 
         var amount = typeof customAmount === "number"
             ? customAmount
@@ -291,7 +346,7 @@
             return Promise.resolve({ ok: false, addedXp: 0 });
         }
 
-        if (!targetName || !key) {
+        if (!targetName && !targetId) {
             return Promise.resolve({ ok: false, addedXp: amount, reason: "no_user" });
         }
 
@@ -304,38 +359,49 @@
                 return { ok: false, addedXp: amount, reason: "no_db" };
             }
 
-            var path = "leaderboard/" + key;
-            return adapter.read(path).then(function (curr) {
-                var now = Date.now();
-                var prevXp = curr && typeof curr === "object" ? Math.max(0, Number(curr.xp) || 0) : 0;
-                var prevWins = curr && typeof curr === "object" ? Math.max(0, Number(curr.wins) || 0) : 0;
-                var totalXp = prevXp + amount;
-                var newLevel = getLevelFromXp(totalXp);
+            return resolveLeaderboardKey(adapter, targetName, targetId).then(function (key) {
+                if (!key) {
+                    return { ok: false, addedXp: amount, reason: "no_user" };
+                }
 
-                var nextVal = {
-                    username: targetName,
-                    discordId: targetId || (curr && curr.discordId) || "",
-                    xp: totalXp,
-                    level: newLevel,
-                    wins: prevWins + 1,
-                    joinedAt: (curr && curr.joinedAt) || now,
-                    lastSeen: now
-                };
+                var path = "leaderboard/" + key;
+                return adapter.read(path).then(function (curr) {
+                    var now = Date.now();
+                    var prevXp = curr && typeof curr === "object" ? Math.max(0, Number(curr.xp) || 0) : 0;
+                    var prevWins = curr && typeof curr === "object" ? Math.max(0, Number(curr.wins) || 0) : 0;
+                    var totalXp = prevXp + amount;
+                    var newLevel = getLevelFromXp(totalXp);
 
-                return adapter.write(path, nextVal).then(function () {
-                    var gameTitle = GAME_LABELS[gameKey] || "Oyun";
-                    if (!targetUserObj || targetName.toLocaleLowerCase("tr-TR") === ident.username.toLocaleLowerCase("tr-TR")) {
-                        showToastNotification(
-                            gameTitle + " galibiyeti: +" + amount + " XP (Toplam: " + totalXp + " XP • Sv. " + newLevel + ")",
-                            true
-                        );
-                    }
-                    return {
-                        ok: true,
-                        addedXp: amount,
-                        totalXp: totalXp,
-                        level: newLevel
+                    var nextVal = {
+                        username: (curr && curr.username) || targetName || key,
+                        discordId: targetId || (curr && curr.discordId) || "",
+                        xp: totalXp,
+                        level: newLevel,
+                        wins: prevWins + 1,
+                        joinedAt: (curr && curr.joinedAt) || now,
+                        lastSeen: now
                     };
+
+                    return adapter.write(path, nextVal).then(function () {
+                        var gameTitle = GAME_LABELS[gameKey] || "Oyun";
+                        if (
+                            !targetUserObj ||
+                            (targetName &&
+                                ident.username &&
+                                targetName.toLocaleLowerCase("tr-TR") === ident.username.toLocaleLowerCase("tr-TR"))
+                        ) {
+                            showToastNotification(
+                                gameTitle + " galibiyeti: +" + amount + " XP (Toplam: " + totalXp + " XP • Sv. " + newLevel + ")",
+                                true
+                            );
+                        }
+                        return {
+                            ok: true,
+                            addedXp: amount,
+                            totalXp: totalXp,
+                            level: newLevel
+                        };
+                    });
                 });
             }).catch(function () {
                 return { ok: false, addedXp: amount, reason: "error" };
@@ -400,11 +466,18 @@
     function watchAllUsersToLeaderboard() {
         getDbAdapter(4500).then(function (adapter) {
             if (!adapter || typeof adapter.watch !== "function") return;
+            var ident = getCurrentUserIdentity();
+            var myName = (ident.username || "").toLocaleLowerCase("tr-TR");
+            var myId = String(ident.id || "").trim();
+
             adapter.watch("users", function (usersObj) {
                 if (!usersObj || typeof usersObj !== "object") return;
                 Object.keys(usersObj).forEach(function (uid) {
                     var u = usersObj[uid];
-                    if (u && u.username) {
+                    if (!u || !u.username) return;
+                    var uName = String(u.username || "").trim().toLocaleLowerCase("tr-TR");
+                    var uId = String(u.discordId || uid || "").trim();
+                    if ((myName && uName === myName) || (myId && uId === myId)) {
                         ensureUserProfileInFirebase({
                             id: u.discordId || uid,
                             username: u.username
