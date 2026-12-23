@@ -905,7 +905,6 @@
             syncFinishSlotUI();
             scheduleBotTurnIfNeeded();
         }
-
                 function scheduleBotTurnIfNeeded() {
             if (botTurnTimer) {
                 clearTimeout(botTurnTimer);
@@ -927,21 +926,22 @@
                     bot3: document.getElementById("leftRack")
                 };
 
-               let targetSlotId = "discardBottomLeft";
+                let targetSlotId = "discardBottomLeft";
                 if (maxPlayers === 2) {
-                targetSlotId = "discardBottomLeft";
+                    targetSlotId = "discardBottomLeft";
                 } else if (maxPlayers === 3) {
-                if (currentTurnOwner === "bot1") targetSlotId = "discardTopRight";
-                else if (currentTurnOwner === "bot3") targetSlotId = "discardBottomLeft";
+                    if (currentTurnOwner === "bot1") targetSlotId = "discardTopRight";
+                    else if (currentTurnOwner === "bot3") targetSlotId = "discardBottomLeft";
                 } else {
-                if (currentTurnOwner === "bot1") targetSlotId = "discardTopRight";
-                else if (currentTurnOwner === "bot2") targetSlotId = "discardTopLeft";
-                else targetSlotId = "discardBottomLeft";
-                }
-                placeThrownTileInZone(botTile, sourceMap[currentTurnOwner], targetSlotId);
-                advanceTurn();
+                    if (currentTurnOwner === "bot1") targetSlotId = "discardTopRight";
+                    else if (currentTurnOwner === "bot2") targetSlotId = "discardTopLeft";
+                    else targetSlotId = "discardBottomLeft";
                 }
 
+                placeThrownTileInZone(botTile, sourceMap[currentTurnOwner], targetSlotId);
+                advanceTurn();
+            }, delay);
+        }
         function renderRack() {
             const topRow = document.getElementById("rackRowTop");
             const bottomRow = document.getElementById("rackRowBottom");
