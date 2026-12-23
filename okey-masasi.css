@@ -297,8 +297,8 @@ body {
 .discard-diagonal-zone {
     position: absolute;
     left: 50%;
-    bottom: 196px;
-    transform: translateX(268px);
+    bottom: 245px;
+    transform: translateX(255px);
     width: 78px;
     height: 82px;
     z-index: 20;
@@ -310,7 +310,7 @@ body {
 }
 
 .discard-diagonal-zone.drag-over {
-    transform: translateX(268px) scale(1.06);
+    transform: translateX(255px) scale(1.06);
     background: rgba(201, 30, 30, 0.5);
     border-style: solid;
 }
