@@ -1,23 +1,100 @@
 /* =========================================================
    MKA ORTAK BOT SİSTEMİ (Okey, Amiral Battı, Satranç)
    - Kullanıcının seviyesine göre zorluk otomatik ayarlanır:
-     * Sv. 1 - 74   -> Kolay
-     * Sv. 75 - 149 -> Orta
-     * Sv. 150+     -> Zor
+     * sv1 (Sv. 1 - 50)    -> Kolay
+     * sv2 (Sv. 51 - 100)  -> Orta
+     * sv3 (Sv. 101 - 150) -> Zor
+     * sv4 (Sv. 151 - 200) -> Çok Zor
+     * sv5 (Sv. 201+)      -> Profesyonel
    ========================================================= */
 
 (function () {
     "use strict";
 
+    var BOT_TIERS = [
+        {
+            tier: "sv1",
+            minLevel: 1,
+            maxLevel: 50,
+            key: "easy",
+            label: "Kolay",
+            botCount: 3,
+            smartChance: 0.2,
+            delayMs: 1150,
+            poolSize: 5
+        },
+        {
+            tier: "sv2",
+            minLevel: 51,
+            maxLevel: 100,
+            key: "medium",
+            label: "Orta",
+            botCount: 3,
+            smartChance: 0.45,
+            delayMs: 950,
+            poolSize: 3
+        },
+        {
+            tier: "sv3",
+            minLevel: 101,
+            maxLevel: 150,
+            key: "hard",
+            label: "Zor",
+            botCount: 3,
+            smartChance: 0.7,
+            delayMs: 780,
+            poolSize: 2
+        },
+        {
+            tier: "sv4",
+            minLevel: 151,
+            maxLevel: 200,
+            key: "very_hard",
+            label: "Çok Zor",
+            botCount: 3,
+            smartChance: 0.88,
+            delayMs: 620,
+            poolSize: 1
+        },
+        {
+            tier: "sv5",
+            minLevel: 201,
+            maxLevel: Infinity,
+            key: "professional",
+            label: "Profesyonel",
+            botCount: 3,
+            smartChance: 0.98,
+            delayMs: 480,
+            poolSize: 1
+        }
+    ];
+
     function resolveDifficultyByLevel(level) {
         var lv = Math.max(1, Number(level) || 1);
-        if (lv >= 150) {
-            return { key: "hard", label: "Zor", botCount: 3, smartChance: 0.9, delayMs: 650 };
+        for (var i = 0; i < BOT_TIERS.length; i++) {
+            var t = BOT_TIERS[i];
+            if (lv >= t.minLevel && lv <= t.maxLevel) {
+                return {
+                    tier: t.tier,
+                    key: t.key,
+                    label: t.label,
+                    botCount: t.botCount,
+                    smartChance: t.smartChance,
+                    delayMs: t.delayMs,
+                    poolSize: t.poolSize
+                };
+            }
         }
-        if (lv >= 75) {
-            return { key: "medium", label: "Orta", botCount: 3, smartChance: 0.55, delayMs: 850 };
-        }
-        return { key: "easy", label: "Kolay", botCount: 3, smartChance: 0.2, delayMs: 1100 };
+        var fallback = BOT_TIERS[0];
+        return {
+            tier: fallback.tier,
+            key: fallback.key,
+            label: fallback.label,
+            botCount: fallback.botCount,
+            smartChance: fallback.smartChance,
+            delayMs: fallback.delayMs,
+            poolSize: fallback.poolSize
+        };
     }
 
     function getPlayerLevelAsync() {
@@ -54,6 +131,7 @@
                 id: "bot_" + i,
                 name: "Bot " + i,
                 isBot: true,
+                tier: diff.tier,
                 difficulty: diff.key,
                 difficultyLabel: diff.label,
                 level: level
@@ -61,6 +139,7 @@
         }
         return {
             level: level,
+            tier: diff.tier,
             difficulty: diff,
             bots: bots
         };
@@ -71,6 +150,7 @@
         var size = boardState.length;
         var candidates = [];
         var huntTargets = [];
+        var smartChance = diff && typeof diff.smartChance === "number" ? diff.smartChance : 0.2;
 
         for (var r = 0; r < size; r++) {
             for (var c = 0; c < size; c++) {
@@ -90,7 +170,7 @@
         }
 
         if (!candidates.length) return null;
-        if (huntTargets.length && Math.random() < diff.smartChance) {
+        if (huntTargets.length && Math.random() < smartChance) {
             return huntTargets[Math.floor(Math.random() * huntTargets.length)];
         }
         return candidates[Math.floor(Math.random() * candidates.length)];
@@ -99,20 +179,22 @@
     // Satranç: hamle seçici
     function pickChessMove(moves, diff, scoreMoveFn) {
         if (!moves || !moves.length) return null;
-        if (typeof scoreMoveFn !== "function" || Math.random() > diff.smartChance) {
+        var smartChance = diff && typeof diff.smartChance === "number" ? diff.smartChance : 0.2;
+        if (typeof scoreMoveFn !== "function" || Math.random() > smartChance) {
             return moves[Math.floor(Math.random() * moves.length)];
         }
         var sorted = moves.slice().sort(function (a, b) {
             return scoreMoveFn(b) - scoreMoveFn(a);
         });
-        var poolSize = diff.key === "hard" ? 1 : Math.min(3, sorted.length);
-        return sorted[Math.floor(Math.random() * poolSize)];
+        var poolSize = diff && diff.poolSize ? diff.poolSize : Math.min(3, sorted.length);
+        return sorted[Math.floor(Math.random() * Math.min(poolSize, sorted.length))];
     }
 
     // Okey: atılacak taşı seçici
     function pickOkeyDiscard(tiles, diff, scoreTileFn) {
         if (!tiles || !tiles.length) return null;
-        if (typeof scoreTileFn !== "function" || Math.random() > diff.smartChance) {
+        var smartChance = diff && typeof diff.smartChance === "number" ? diff.smartChance : 0.2;
+        if (typeof scoreTileFn !== "function" || Math.random() > smartChance) {
             return tiles[Math.floor(Math.random() * tiles.length)];
         }
         var sorted = tiles.slice().sort(function (a, b) {
@@ -160,6 +242,7 @@
     }
 
     window.MKA_BOTS = {
+        BOT_TIERS: BOT_TIERS,
         resolveDifficultyByLevel: resolveDifficultyByLevel,
         getPlayerLevelAsync: getPlayerLevelAsync,
         createBotSeats: createBotSeats,
