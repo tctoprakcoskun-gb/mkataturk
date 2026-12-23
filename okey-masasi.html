@@ -877,17 +877,19 @@
         }
 
         function placeThrownTileInZone(tile, sourceEl, targetSlotId = "discardDropZone") {
-            animateTileThrow(sourceEl, tile, targetSlotId);
-            const targetEl = document.getElementById(targetSlotId);
-            if (!targetEl) return;
-            setTimeout(() => {
-                targetEl.innerHTML = "";
-                targetEl.appendChild(createTileElement(tile));
-                if (targetSlotId === "discardBottomLeft") {
-                    leftDiscardTile = tile;
-                }
-            }, 650);
-        }
+        animateTileThrow(sourceEl, tile, targetSlotId);
+        const targetEl = document.getElementById(targetSlotId);
+        if (!targetEl) return;
+
+        if (targetSlotId === "discardBottomLeft") {
+        leftDiscardTile = tile;
+    }
+
+    setTimeout(() => {
+        targetEl.innerHTML = "";
+        targetEl.appendChild(createTileElement(tile));
+    }, 650);
+}
 
         function getActiveBotKeys() {
             if (maxPlayers === 2) return ["bot2"];
@@ -904,7 +906,7 @@
             scheduleBotTurnIfNeeded();
         }
 
-        function scheduleBotTurnIfNeeded() {
+                function scheduleBotTurnIfNeeded() {
             if (botTurnTimer) {
                 clearTimeout(botTurnTimer);
                 botTurnTimer = null;
@@ -919,7 +921,7 @@
                     : { color: colors[randomInt(colors.length)], number: 1 + randomInt(13), isFake: false };
                 updateDeckCounts();
 
-                    const sourceMap = {
+                const sourceMap = {
                     bot1: document.getElementById("rightRack"),
                     bot2: document.getElementById("topRack"),
                     bot3: document.getElementById("leftRack")
@@ -938,11 +940,6 @@
                 }
 
                 placeThrownTileInZone(botTile, sourceMap[currentTurnOwner], targetSlotId);
-                if (targetSlotId === "discardBottomLeft") {
-                    setTimeout(() => {
-                        leftDiscardTile = botTile;
-                    }, 660);
-                }
                 advanceTurn();
             }, delay);
         }
