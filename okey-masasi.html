@@ -163,8 +163,7 @@
             </button>
         </div>
     </div>
-
-    <script src="mka-xp.js"></script>
+        <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -216,6 +215,13 @@
             const trimmed = val.trim();
             if (!trimmed || trimmed.toLowerCase() === "boş koltuk") return "";
             return trimmed;
+        }
+
+        function normalizeLeaderboardKey(name) {
+            return String(name || "")
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9_-]/g, "_");
         }
 
         function normalizePlayerCount(val) {
@@ -423,14 +429,23 @@
                 const rel = getSeatOrderRelativeToMe();
                 let targetSlotId = null;
                 if (maxPlayers === 2) {
-                    if (fromSeat === rel[1]) targetSlotId = "discardTopLeft";
+                    if (fromSeat === rel[1]) {
+                        targetSlotId = "discardBottomLeft";
+                        leftDiscardTile = tile;
+                    }
                 } else if (maxPlayers === 3) {
                     if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
-                    else if (fromSeat === rel[2]) targetSlotId = "discardBottomLeft";
+                    else if (fromSeat === rel[2]) {
+                        targetSlotId = "discardBottomLeft";
+                        leftDiscardTile = tile;
+                    }
                 } else {
                     if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
                     else if (fromSeat === rel[2]) targetSlotId = "discardTopLeft";
-                    else if (fromSeat === rel[3]) targetSlotId = "discardBottomLeft";
+                    else if (fromSeat === rel[3]) {
+                        targetSlotId = "discardBottomLeft";
+                        leftDiscardTile = tile;
+                    }
                 }
 
                 if (targetSlotId) {
@@ -877,22 +892,22 @@
         }
 
         function placeThrownTileInZone(tile, sourceEl, targetSlotId = "discardDropZone") {
-        animateTileThrow(sourceEl, tile, targetSlotId);
-        const targetEl = document.getElementById(targetSlotId);
-        if (!targetEl) return;
+            animateTileThrow(sourceEl, tile, targetSlotId);
+            const targetEl = document.getElementById(targetSlotId);
+            if (!targetEl) return;
 
-        if (targetSlotId === "discardBottomLeft") {
-        leftDiscardTile = tile;
-    }
+            if (targetSlotId === "discardBottomLeft") {
+                leftDiscardTile = tile;
+            }
 
-    setTimeout(() => {
-        targetEl.innerHTML = "";
-        targetEl.appendChild(createTileElement(tile));
-    }, 650);
-}
+            setTimeout(() => {
+                targetEl.innerHTML = "";
+                targetEl.appendChild(createTileElement(tile));
+            }, 650);
+        }
 
         function getActiveBotKeys() {
-            if (maxPlayers === 2) return ["bot2"];
+            if (maxPlayers === 2) return ["bot1"];
             if (maxPlayers === 3) return ["bot1", "bot3"];
             return ["bot1", "bot2", "bot3"];
         }
@@ -905,7 +920,8 @@
             syncFinishSlotUI();
             scheduleBotTurnIfNeeded();
         }
-                function scheduleBotTurnIfNeeded() {
+
+        function scheduleBotTurnIfNeeded() {
             if (botTurnTimer) {
                 clearTimeout(botTurnTimer);
                 botTurnTimer = null;
@@ -942,6 +958,7 @@
                 advanceTurn();
             }, delay);
         }
+
         function renderRack() {
             const topRow = document.getElementById("rackRowTop");
             const bottomRow = document.getElementById("rackRowBottom");
@@ -1132,6 +1149,24 @@
             tick();
         }
 
+        async function findExistingLeaderboardKey(playerName) {
+            const targetNorm = normalizeLeaderboardKey(playerName);
+            const fallbackKey = targetNorm || "player";
+            if (!window.MKA_DB_BRIDGE || typeof window.MKA_DB_BRIDGE.read !== "function") {
+                return fallbackKey;
+            }
+            try {
+                const all = (await window.MKA_DB_BRIDGE.read("leaderboard")) || {};
+                for (const [key, entry] of Object.entries(all)) {
+                    const entryName = (entry && entry.username) || key;
+                    if (normalizeLeaderboardKey(entryName) === targetNorm) {
+                        return key;
+                    }
+                }
+            } catch (_) {}
+            return fallbackKey;
+        }
+
         async function awardOkeyWinXp(winnerName, xpAmount) {
             if (okeyXpAwardedForHand) return;
             okeyXpAwardedForHand = true;
@@ -1160,18 +1195,18 @@
 
             try {
                 if (window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.read === "function") {
-                    const safeKey = encodeURIComponent(playerName).replace(/\./g, "_");
-                    const current = (await window.MKA_DB_BRIDGE.read("leaderboard/" + safeKey)) || {};
-                    await window.MKA_DB_BRIDGE.write("leaderboard/" + safeKey, {
+                    const existingKey = await findExistingLeaderboardKey(playerName);
+                    const current = (await window.MKA_DB_BRIDGE.read("leaderboard/" + existingKey)) || {};
+                    await window.MKA_DB_BRIDGE.write("leaderboard/" + existingKey, {
                         ...current,
-                        username: playerName,
+                        username: current.username || playerName,
                         xp: Number(current.xp || 0) + amount,
                         wins: Number(current.wins || 0) + 1,
                         lastGame: "okey",
                         lastBotMatch: isBotMatch,
                         updatedAt: Date.now()
                     });
-                    console.log("Leaderboard XP yazıldı:", playerName, "+" + amount);
+                    console.log("Leaderboard XP yazıldı:", existingKey, "+" + amount);
                     return;
                 }
             } catch (_) {}
@@ -1181,7 +1216,7 @@
                 const queue = JSON.parse(localStorage.getItem(pendingKey) || "[]");
                 queue.push({ game: "okey", xp: amount, winner: playerName, isBotMatch, matchId, time: Date.now() });
                 localStorage.setItem(pendingKey, JSON.stringify(queue));
-                const userKey = "mka_xp_" + playerName;
+                const userKey = "mka_xp_" + normalizeLeaderboardKey(playerName);
                 localStorage.setItem(userKey, String(Number(localStorage.getItem(userKey) || "0") + amount));
             } catch (_) {}
         }
@@ -1207,11 +1242,11 @@
 
                 if (!flushed && window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.read === "function") {
                     try {
-                        const safeKey = encodeURIComponent(item.winner).replace(/\./g, "_");
-                        const current = (await window.MKA_DB_BRIDGE.read("leaderboard/" + safeKey)) || {};
-                        await window.MKA_DB_BRIDGE.write("leaderboard/" + safeKey, {
+                        const existingKey = await findExistingLeaderboardKey(item.winner);
+                        const current = (await window.MKA_DB_BRIDGE.read("leaderboard/" + existingKey)) || {};
+                        await window.MKA_DB_BRIDGE.write("leaderboard/" + existingKey, {
                             ...current,
-                            username: item.winner,
+                            username: current.username || item.winner,
                             xp: Number(current.xp || 0) + Number(item.xp || 10),
                             wins: Number(current.wins || 0) + 1,
                             updatedAt: Date.now()
