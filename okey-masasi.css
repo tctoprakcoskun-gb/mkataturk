@@ -194,13 +194,17 @@ body {
     border-bottom: 3px solid #b5a68c;
 }
 
+/* 2, 3 ve 4 kişilik masalarda orta alanı her zaman tam ortala */
 .middle-row {
     flex: 1;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(122px, 140px) minmax(0, 1fr) minmax(122px, 140px);
     align-items: center;
-    justify-content: space-between;
+    justify-items: center;
+    gap: 12px;
     padding: 0 10px;
     min-height: 0;
+    width: 100%;
 }
 
 .side-player-area {
@@ -237,9 +241,10 @@ body {
 
 .table-center {
     position: relative;
-    width: 490px;
-    max-width: 100%;
+    width: 100%;
+    max-width: 540px;
     height: 260px;
+    margin: 0 auto;
     background: transparent;
     border: none;
     box-shadow: none;
@@ -289,9 +294,12 @@ body {
     background: rgba(245, 197, 66, 0.26);
 }
 
+/* Çapraz taş atma alanı artık .table-center içinde sağ alt slot olarak durur */
 .discard-diagonal-zone {
-    right: 118px;
-    bottom: 162px;
+    top: auto;
+    left: auto;
+    right: 10px;
+    bottom: 10px;
     width: 78px;
     height: 82px;
     z-index: 20;
@@ -312,7 +320,9 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 10px;
+    z-index: 5;
 }
 
 .indicator-box {
@@ -618,51 +628,6 @@ body {
 
 .chat-input-area button:hover {
     background: #e02424;
-}
-
-/* SON TAŞ BİTİRME SLOTU & UYARI ROZETİ */
-.finish-drop-slot {
-    width: 68px;
-    height: 76px;
-    border: 2px dashed #facc15;
-    border-radius: 10px;
-    background: rgba(250, 204, 21, 0.14);
-    color: #fef08a;
-    font-size: 10px;
-    font-weight: 800;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    cursor: pointer;
-    box-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
-    transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.finish-drop-slot.is-ready {
-    display: flex;
-}
-
-.finish-drop-slot:hover,
-.finish-drop-slot.drag-over {
-    transform: scale(1.06);
-    background: rgba(250, 204, 21, 0.32);
-    border-style: solid;
-}
-
-.finish-status-hint {
-    font-size: 11px;
-    font-weight: 700;
-    color: #fde68a;
-    background: rgba(15, 23, 42, 0.78);
-    border: 1px solid rgba(250, 204, 21, 0.45);
-    padding: 4px 10px;
-    border-radius: 999px;
-    display: none;
-}
-
-.finish-status-hint.visible {
-    display: inline-flex;
 }
 
 /* OKEY KAZANAN EKRANI (SARI TEMA + KONFETİ) */
