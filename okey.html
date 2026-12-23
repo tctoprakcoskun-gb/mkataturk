@@ -30,10 +30,16 @@
             <!-- YENİ ODA KURMA KUTUSU -->
             <div class="create-room-card">
                 <h2>Yeni Okey Masası Kur</h2>
-                <p class="sub-text">Oda adını yaz ve masayı aç; oda kodunu dilediğin arkadaşlarınla paylaş.</p>
+                <p class="sub-text">Oda adını ve kişi sayısını seç; oda kodunu dilediğin arkadaşlarınla paylaş.</p>
 
                 <div class="create-form">
                     <input type="text" id="roomNameInput" placeholder="Örn: Gece Okeyi, Atatürk Masası..." maxlength="25">
+                    <select id="roomPlayerCount" aria-label="Masa Kişi Sayısı"
+                        style="background:#170606; color:#ffdede; border:1px solid #6e1414; border-radius:8px; padding:10px 12px; font-size:14px; outline:none; cursor:pointer;">
+                        <option value="2">2 Kişilik</option>
+                        <option value="3">3 Kişilik</option>
+                        <option value="4" selected>4 Kişilik</option>
+                    </select>
                     <button id="createRoomBtn">Oda Kur</button>
                 </div>
                 <p id="roomErrorMsg" style="color:#ff5252; font-size:13px; margin-top:8px; display:none;"></p>
@@ -117,6 +123,20 @@
             return "";
         }
 
+        function normalizeMaxPlayers(val) {
+            const n = Number(val);
+            return [2, 3, 4].includes(n) ? n : 4;
+        }
+
+        function escapeAttr(val) {
+            return String(val || "")
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
         const currentUser = resolveDiscordUsername();
         const userBadge = document.getElementById("discordUsernameDisplay");
 
@@ -148,6 +168,7 @@
         const db = window.db;
         const createRoomBtn = document.getElementById("createRoomBtn");
         const roomNameInput = document.getElementById("roomNameInput");
+        const roomPlayerCountSelect = document.getElementById("roomPlayerCount");
         const roomErrorMsg = document.getElementById("roomErrorMsg");
 
         createRoomBtn.addEventListener("click", function () {
@@ -164,6 +185,8 @@
                 return;
             }
 
+            const maxPlayers = normalizeMaxPlayers(roomPlayerCountSelect ? roomPlayerCountSelect.value : 4);
+
             roomErrorMsg.style.display = "none";
             createRoomBtn.disabled = true;
             createRoomBtn.textContent = "Kuruluyor...";
@@ -176,17 +199,23 @@
                 name: roomName,
                 code: roomCode,
                 host: currentUser,
+                maxPlayers: maxPlayers,
                 createdAt: Date.now(),
                 seats: {
                     seat1: currentUser,
                     seat2: "",
                     seat3: "",
                     seat4: ""
+                },
+                gameState: {
+                    turnSeat: "seat1",
+                    lastDiscard: null,
+                    updatedAt: Date.now()
                 }
             }).then(() => {
                 localStorage.setItem("activeOkeyRoom", roomName);
                 localStorage.setItem("activeRoomId", roomId);
-                window.location.href = `okey-masasi.html?roomId=${roomId}`;
+                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(roomId)}&players=${maxPlayers}`;
             }).catch((err) => {
                 alert("Oda kurulurken hata oluştu: " + err.message);
                 createRoomBtn.disabled = false;
@@ -229,20 +258,26 @@
         const joinCodeInput = document.getElementById("joinCodeInput");
         const joinCodeError = document.getElementById("joinCodeError");
 
-        window.openJoinCodeModal = function (roomId, roomName, expectedCode, hostName) {
+        window.openJoinCodeModal = function (roomId, roomName, expectedCode, hostName, maxPlayers = 4) {
             if (!currentUser) {
                 alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
                 return;
             }
+            const players = normalizeMaxPlayers(maxPlayers);
             if (hostName === currentUser || isSiteAdmin(currentUser)) {
                 localStorage.setItem("activeOkeyRoom", roomName);
                 localStorage.setItem("activeRoomId", roomId);
-                window.location.href = `okey-masasi.html?roomId=${roomId}`;
+                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(roomId)}&players=${players}`;
                 return;
             }
 
-            pendingRoom = { roomId, roomName, expectedCode: (expectedCode || "").trim().toUpperCase() };
-            modalRoomLabel.textContent = `"${roomName}" masasına girmek için 6 haneli oda kodunu yazın.`;
+            pendingRoom = {
+                roomId,
+                roomName,
+                maxPlayers: players,
+                expectedCode: (expectedCode || "").trim().toUpperCase()
+            };
+            modalRoomLabel.textContent = `"${roomName}" (${players} kişilik) masasına girmek için 6 haneli oda kodunu yazın.`;
             joinCodeInput.value = "";
             joinCodeError.style.display = "none";
             codeModal.style.display = "flex";
@@ -261,7 +296,7 @@
             if (entered === pendingRoom.expectedCode) {
                 localStorage.setItem("activeOkeyRoom", pendingRoom.roomName);
                 localStorage.setItem("activeRoomId", pendingRoom.roomId);
-                window.location.href = `okey-masasi.html?roomId=${pendingRoom.roomId}`;
+                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(pendingRoom.roomId)}&players=${pendingRoom.maxPlayers}`;
             } else {
                 joinCodeError.textContent = "Oda kodu hatalı! Lütfen kurucudan doğru 6 haneli kodu alın.";
                 joinCodeError.style.display = "block";
@@ -286,43 +321,54 @@
             Object.values(rooms).forEach((room) => {
                 if (!room || !room.name || !room.host) return;
 
+                const maxPlayers = normalizeMaxPlayers(room.maxPlayers);
                 const seats = room.seats || {};
-                const filledCount = [seats.seat1, seats.seat2, seats.seat3, seats.seat4]
+                const seatKeys = ["seat1", "seat2", "seat3", "seat4"].slice(0, maxPlayers);
+                const filledCount = seatKeys
+                    .map((k) => seats[k])
                     .filter((s) => s && String(s).trim() && String(s).trim().toLowerCase() !== "boş koltuk")
                     .length;
+                const isFull = filledCount >= maxPlayers;
                 const canDelete = canManageRoom(room);
 
                 const card = document.createElement("div");
                 card.className = "room-card";
                 card.style.cssText = "display:flex; justify-content:space-between; align-items:center; background:#2b0b0b; border:1px solid #6e1414; padding:12px 15px; border-radius:10px; margin-bottom:10px; gap:10px;";
 
-                const safeName = String(room.name).replace(/'/g, "\\'");
-                const safeCode = String(room.code || "").replace(/'/g, "\\'");
-                const safeHost = String(room.host).replace(/'/g, "\\'");
+                const infoDiv = document.createElement("div");
+                const titleStrong = document.createElement("strong");
+                titleStrong.style.cssText = "color:#ffdede; font-size:15px;";
+                titleStrong.textContent = room.name;
 
-                const deleteBtnHtml = canDelete
-                    ? `<button onclick="deleteLiveRoom('${room.id}', '${safeHost}', '${safeName}')"
-                        style="background:#4a0e0e; color:#ff9999; border:1px solid #9e1919; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer;">
-                        Odayı Sil
-                    </button>`
-                    : "";
+                const metaDiv = document.createElement("div");
+                metaDiv.style.cssText = "color:#b87a7a; font-size:12px; margin-top:4px;";
+                metaDiv.innerHTML = `Kurucu: <b style="color:#fff;">${escapeAttr(room.host)}</b> • ${maxPlayers} Kişilik • Oyuncular: ${filledCount}/${maxPlayers}`;
 
-                card.innerHTML = `
-                    <div>
-                        <strong style="color:#ffdede; font-size:15px;">${room.name}</strong>
-                        <div style="color:#b87a7a; font-size:12px; margin-top:4px;">
-                            Kurucu: <b style="color:#fff;">${room.host}</b> • Oyuncular: ${filledCount}/4
-                        </div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        ${deleteBtnHtml}
-                        <button onclick="openJoinCodeModal('${room.id}', '${safeName}', '${safeCode}', '${safeHost}')"
-                            ${filledCount >= 4 ? "disabled" : ""}
-                            style="background:${filledCount >= 4 ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">
-                            ${filledCount >= 4 ? "Masa Dolu" : "Odaya Katıl"}
-                        </button>
-                    </div>
-                `;
+                infoDiv.appendChild(titleStrong);
+                infoDiv.appendChild(metaDiv);
+
+                const actionsDiv = document.createElement("div");
+                actionsDiv.style.cssText = "display:flex; align-items:center; gap:8px;";
+
+                if (canDelete) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.textContent = "Odayı Sil";
+                    delBtn.style.cssText = "background:#4a0e0e; color:#ff9999; border:1px solid #9e1919; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer;";
+                    delBtn.onclick = () => window.deleteLiveRoom(room.id, room.host, room.name);
+                    actionsDiv.appendChild(delBtn);
+                }
+
+                const joinBtn = document.createElement("button");
+                joinBtn.type = "button";
+                joinBtn.disabled = isFull;
+                joinBtn.textContent = isFull ? "Masa Dolu" : "Odaya Katıl";
+                joinBtn.style.cssText = `background:${isFull ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;`;
+                joinBtn.onclick = () => window.openJoinCodeModal(room.id, room.name, room.code, room.host, maxPlayers);
+                actionsDiv.appendChild(joinBtn);
+
+                card.appendChild(infoDiv);
+                card.appendChild(actionsDiv);
                 roomsListContainer.appendChild(card);
             });
         });
@@ -362,7 +408,17 @@
                 if (!m || !m.sender || !m.text) return;
                 const div = document.createElement("div");
                 div.style.cssText = "background:#1a0606; padding:7px 10px; border-radius:6px; margin-bottom:6px; font-size:12px; border:1px solid #3d1212;";
-                div.innerHTML = `<strong style="color:#ff6b6b;">${m.sender}:</strong> <span style="color:#fff;">${m.text}</span>`;
+
+                const strong = document.createElement("strong");
+                strong.style.cssText = "color:#ff6b6b;";
+                strong.textContent = m.sender + ": ";
+
+                const span = document.createElement("span");
+                span.style.cssText = "color:#fff;";
+                span.textContent = m.text;
+
+                div.appendChild(strong);
+                div.appendChild(span);
                 lobbyChatBox.appendChild(div);
             });
             lobbyChatBox.scrollTop = lobbyChatBox.scrollHeight;
