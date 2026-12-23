@@ -920,17 +920,24 @@
                 updateDeckCounts();
 
                 const sourceMap = {
-                    bot1: document.getElementById("rightRack"),
-                    bot2: document.getElementById("topRack"),
-                    bot3: document.getElementById("leftRack")
-                };
-                const targetMap = {
-                    bot1: "discardTopRight",
-                    bot2: "discardTopLeft",
-                    bot3: "discardBottomLeft"
-                };
+                                   let targetSlotId = "discardBottomLeft";
+                if (maxPlayers === 2) {
+                    targetSlotId = currentTurnOwner === "bot2" ? "discardBottomLeft" : "discardTopRight";
+                } else if (maxPlayers === 3) {
+                    if (currentTurnOwner === "bot1") targetSlotId = "discardTopRight";
+                    else if (currentTurnOwner === "bot3") targetSlotId = "discardBottomLeft";
+                } else {
+                    if (currentTurnOwner === "bot1") targetSlotId = "discardTopRight";
+                    else if (currentTurnOwner === "bot2") targetSlotId = "discardTopLeft";
+                    else targetSlotId = "discardBottomLeft";
+                }
 
-                placeThrownTileInZone(botTile, sourceMap[currentTurnOwner], targetMap[currentTurnOwner]);
+                placeThrownTileInZone(botTile, sourceMap[currentTurnOwner], targetSlotId);
+                if (targetSlotId === "discardBottomLeft") {
+                    setTimeout(() => {
+                        leftDiscardTile = botTile;
+                    }, 660);
+                }
                 advanceTurn();
             }, delay);
         }
