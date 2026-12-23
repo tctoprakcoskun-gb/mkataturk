@@ -345,6 +345,22 @@
                 pickRandomWord();
             });
         })();
+        async function startNewRound() {
+    const selectedCategory = document.getElementById("categorySelect")?.value || "Tümü";
+    const { word, category } = await window.MKA_HANGMAN_WORDS.pickNextWord({
+        category: selectedCategory
+    });
+
+    secretWord = word;
+    activeCategory = category;
+
+    const catEl = document.getElementById("categoryBadge");
+    if (catEl) catEl.textContent = category;
+    guessedLetters = [];
+    wrongCount = 0;
+    if (typeof renderWordSlots === "function") renderWordSlots();
+    if (typeof renderKeyboard === "function") renderKeyboard();
+}
     </script>
     <script type="module" src="firebase-config.js"></script>
     <script src="mka-xp.js"></script>
