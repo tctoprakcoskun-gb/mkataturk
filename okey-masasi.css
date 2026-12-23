@@ -197,11 +197,10 @@ body {
 /* 2, 3 ve 4 kişilik masalarda orta alanı her zaman tam ortala */
 .middle-row {
     flex: 1;
-    display: grid;
-    grid-template-columns: minmax(122px, 140px) minmax(0, 1fr) minmax(122px, 140px);
+    display: flex;
     align-items: center;
-    justify-items: center;
-    gap: 12px;
+    justify-content: center;
+    gap: 16px;
     padding: 0 10px;
     min-height: 0;
     width: 100%;
@@ -241,10 +240,10 @@ body {
 
 .table-center {
     position: relative;
-    width: 100%;
-    max-width: 540px;
+    flex: 0 0 490px;
+    width: 490px;
+    max-width: calc(100% - 280px);
     height: 260px;
-    margin: 0 auto;
     background: transparent;
     border: none;
     box-shadow: none;
@@ -296,10 +295,9 @@ body {
 
 /* Çapraz taş atma alanı artık .table-center içinde sağ alt slot olarak durur */
 .discard-diagonal-zone {
-    top: auto;
-    left: auto;
-    right: 10px;
-    bottom: 10px;
+    position: absolute;
+    right: 118px;
+    bottom: 162px;
     width: 78px;
     height: 82px;
     z-index: 20;
