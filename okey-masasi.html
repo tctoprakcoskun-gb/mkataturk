@@ -163,7 +163,10 @@
             </button>
         </div>
     </div>
-        <script src="mka-xp.js"></script>
+        <button id="okeyWinCloseBtn" type="button" class="okey-win-btn">
+        Lobiye Dön
+        </button>
+    <script src="mka-xp.js"></script>
     <script src="mka-bots.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -195,7 +198,10 @@
 
         const db = window.db || null;
         const roomRef = db && typeof db.ref === "function" ? db.ref("rooms/" + roomId) : null;
-        const SEAT_ORDER = ["seat1", "seat2", "seat3", "seat4"];
+        const ALL_SEATS = ["seat1", "seat2", "seat3", "seat4"];
+
+        let maxPlayers = Math.min(4, Math.max(2, Number(urlParams.get("players")) || 4));
+        let seatOrder = ALL_SEATS.slice(0, maxPlayers);
         let mySeatKey = null;
         let roomHostName = "";
         let activeBotSetup = null;
@@ -212,6 +218,35 @@
             const trimmed = val.trim();
             if (!trimmed || trimmed.toLowerCase() === "boş koltuk") return "";
             return trimmed;
+        }
+
+        function normalizePlayerCount(val) {
+            const n = Number(val);
+            if (n === 2 || n === 3 || n === 4) return n;
+            return 4;
+        }
+
+        function setRoomPlayerCount(count) {
+            maxPlayers = normalizePlayerCount(count);
+            seatOrder = ALL_SEATS.slice(0, maxPlayers);
+            if (!seatOrder.includes(currentTurnSeat)) {
+                currentTurnSeat = "seat1";
+            }
+        }
+
+        function returnToLobby() {
+            if (botTurnTimer) {
+                clearTimeout(botTurnTimer);
+                botTurnTimer = null;
+            }
+            try {
+                if (roomRef && mySeatKey) {
+                    roomRef.child("seats/" + mySeatKey).set("");
+                }
+            } catch (_) {}
+            localStorage.removeItem("activeRoomId");
+            localStorage.removeItem("activeOkeyRoom");
+            window.location.href = "okey.html";
         }
 
         function getTurnLabel() {
@@ -232,7 +267,7 @@
             const leftTag = document.getElementById("leftPlayerTag");
             const rightTag = document.getElementById("rightPlayerTag");
 
-            if (banner) banner.textContent = `Sıra: ${label}`;
+            if (banner) banner.textContent = `Sıra: ${label} • ${maxPlayers} Kişilik`;
             if (statusText) {
                 if (currentTurnOwner === "waiting") {
                     statusText.textContent = "• Sıra senkronlanıyor...";
@@ -251,12 +286,12 @@
 
         function applySeatNames(seats) {
             const safeSeats = seats || {};
-            const allSeats = ["seat1", "seat2", "seat3", "seat4"];
             const otherSeats = mySeatKey
-                ? allSeats.filter((k) => k !== mySeatKey)
-                : ["seat2", "seat3", "seat4"];
+                ? seatOrder.filter((k) => k !== mySeatKey)
+                : seatOrder.filter((k) => k !== "seat1");
 
             const getSeatLabel = (seatKey, fallbackBotName) => {
+                if (!seatKey) return "Kapalı Koltuk";
                 const realUser = cleanName(safeSeats[seatKey]);
                 if (realUser) return realUser;
                 const botName = cleanName(botSeats[seatKey]) || fallbackBotName;
@@ -266,41 +301,67 @@
                 return "Boş Koltuk";
             };
 
-            const rightUser = getSeatLabel(otherSeats[0], "Bot 1");
-            const topUser = getSeatLabel(otherSeats[1], "Bot 2");
-            const leftUser = getSeatLabel(otherSeats[2], "Bot 3");
+            let rightSeat = null;
+            let topSeat = null;
+            let leftSeat = null;
 
-            document.getElementById("rightPlayerName").textContent = rightUser;
-            document.getElementById("topPlayerName").textContent = topUser;
-            document.getElementById("leftPlayerName").textContent = leftUser;
+            if (maxPlayers === 2) {
+                topSeat = otherSeats[0] || null;
+            } else if (maxPlayers === 3) {
+                rightSeat = otherSeats[0] || null;
+                leftSeat = otherSeats[1] || null;
+            } else {
+                rightSeat = otherSeats[0] || null;
+                topSeat = otherSeats[1] || null;
+                leftSeat = otherSeats[2] || null;
+            }
+
+            const rightUser = rightSeat ? getSeatLabel(rightSeat, "Bot 1") : "";
+            const topUser = topSeat ? getSeatLabel(topSeat, "Bot 2") : "";
+            const leftUser = leftSeat ? getSeatLabel(leftSeat, "Bot 3") : "";
+
+            const rightEl = document.getElementById("rightPlayerName");
+            const topEl = document.getElementById("topPlayerName");
+            const leftEl = document.getElementById("leftPlayerName");
+
+            if (rightEl) {
+                rightEl.textContent = rightUser;
+                const area = rightEl.closest(".side-player-area");
+                if (area) area.style.display = rightSeat ? "" : "none";
+            }
+            if (topEl) {
+                topEl.textContent = topUser;
+                const area = topEl.closest(".top-player-area");
+                if (area) area.style.display = topSeat ? "" : "none";
+            }
+            if (leftEl) {
+                leftEl.textContent = leftUser;
+                const area = leftEl.closest(".side-player-area");
+                if (area) area.style.display = leftSeat ? "" : "none";
+            }
 
             renderOpponentRacks(
-                topUser !== "Boş Koltuk",
-                leftUser !== "Boş Koltuk",
-                rightUser !== "Boş Koltuk"
+                Boolean(topSeat && topUser !== "Boş Koltuk"),
+                Boolean(leftSeat && leftUser !== "Boş Koltuk"),
+                Boolean(rightSeat && rightUser !== "Boş Koltuk")
             );
             updateTurnUI();
         }
 
         function getSeatOrderRelativeToMe() {
-            const myIdx = SEAT_ORDER.indexOf(mySeatKey);
-            if (myIdx === -1) return SEAT_ORDER;
-            return [
-                SEAT_ORDER[myIdx],
-                SEAT_ORDER[(myIdx + 1) % 4],
-                SEAT_ORDER[(myIdx + 2) % 4],
-                SEAT_ORDER[(myIdx + 3) % 4]
-            ];
+            const myIdx = seatOrder.indexOf(mySeatKey);
+            if (myIdx === -1) return seatOrder;
+            return seatOrder.map((_, offset) => seatOrder[(myIdx + offset) % seatOrder.length]);
         }
 
         function getNextSeat(seatKey) {
-            const idx = SEAT_ORDER.indexOf(seatKey);
+            const idx = seatOrder.indexOf(seatKey);
             if (idx === -1) return "seat1";
-            return SEAT_ORDER[(idx + 1) % 4];
+            return seatOrder[(idx + 1) % seatOrder.length];
         }
 
         function applySeatTurnOwner(seatKey) {
-            currentTurnSeat = SEAT_ORDER.includes(seatKey) ? seatKey : "seat1";
+            currentTurnSeat = seatOrder.includes(seatKey) ? seatKey : "seat1";
             if (!mySeatKey) {
                 currentTurnOwner = "waiting";
                 updateTurnUI();
@@ -309,9 +370,10 @@
             }
             const rel = getSeatOrderRelativeToMe();
             if (currentTurnSeat === mySeatKey) currentTurnOwner = "human";
-            else if (currentTurnSeat === rel[1]) currentTurnOwner = "bot1";
-            else if (currentTurnSeat === rel[2]) currentTurnOwner = "bot2";
-            else if (currentTurnSeat === rel[3]) currentTurnOwner = "bot3";
+            else if (rel[1] && currentTurnSeat === rel[1]) currentTurnOwner = "bot1";
+            else if (rel[2] && currentTurnSeat === rel[2]) currentTurnOwner = "bot2";
+            else if (rel[3] && currentTurnSeat === rel[3]) currentTurnOwner = "bot3";
+            else currentTurnOwner = "waiting";
             updateTurnUI();
             syncFinishSlotUI();
         }
@@ -362,9 +424,16 @@
 
                 const rel = getSeatOrderRelativeToMe();
                 let targetSlotId = null;
-                if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
-                else if (fromSeat === rel[2]) targetSlotId = "discardTopLeft";
-                else if (fromSeat === rel[3]) targetSlotId = "discardBottomLeft";
+                if (maxPlayers === 2) {
+                    if (fromSeat === rel[1]) targetSlotId = "discardTopLeft";
+                } else if (maxPlayers === 3) {
+                    if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
+                    else if (fromSeat === rel[2]) targetSlotId = "discardBottomLeft";
+                } else {
+                    if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
+                    else if (fromSeat === rel[2]) targetSlotId = "discardTopLeft";
+                    else if (fromSeat === rel[3]) targetSlotId = "discardBottomLeft";
+                }
 
                 if (targetSlotId) {
                     const slotEl = document.getElementById(targetSlotId);
@@ -406,10 +475,11 @@
                     const room = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
                     if (!room) {
                         alert("Bu oda kapanmış veya bulunamadı!");
-                        window.location.href = "okey.html";
+                        returnToLobby();
                         return;
                     }
 
+                    setRoomPlayerCount(room.maxPlayers);
                     roomHostName = cleanName(room.host);
                     const isHost = roomHostName === myDiscordUser;
                     const roomCodeText = room.code || "#MKA000";
@@ -423,10 +493,10 @@
                     if (isHost) {
                         codeBadge.textContent = `Oda Kodu: ${roomCodeText}`;
                         codeBadge.style.display = "inline-flex";
-                        chatSub.textContent = `Oda Kodu: ${roomCodeText} • 4 Kişilik Masa`;
+                        chatSub.textContent = `Oda Kodu: ${roomCodeText} • ${maxPlayers} Kişilik Masa`;
                     } else {
                         codeBadge.style.display = "none";
-                        chatSub.textContent = `${roomTitle} • 4 Kişilik Masa`;
+                        chatSub.textContent = `${roomTitle} • ${maxPlayers} Kişilik Masa`;
                     }
 
                     const rawSeats = room.seats || {};
@@ -437,7 +507,7 @@
                         seat4: cleanName(rawSeats.seat4)
                     };
 
-                    for (const key of SEAT_ORDER) {
+                    for (const key of seatOrder) {
                         if (seats[key] === myDiscordUser) {
                             mySeatKey = key;
                             break;
@@ -445,7 +515,7 @@
                     }
 
                     if (!mySeatKey) {
-                        for (const key of SEAT_ORDER) {
+                        for (const key of seatOrder) {
                             if (!seats[key]) {
                                 mySeatKey = key;
                                 seats[key] = myDiscordUser;
@@ -455,7 +525,13 @@
                         }
                     }
 
-                    if (mySeatKey && roomRef.child("seats/" + mySeatKey).onDisconnect) {
+                    if (!mySeatKey) {
+                        alert(`Bu ${maxPlayers} kişilik oda dolu!`);
+                        returnToLobby();
+                        return;
+                    }
+
+                    if (roomRef.child("seats/" + mySeatKey).onDisconnect) {
                         roomRef.child("seats/" + mySeatKey).onDisconnect().set("");
                     }
 
@@ -468,13 +544,14 @@
                     const room = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
                     if (!room) {
                         alert("Bu oda kurucu tarafından kapatıldı.");
-                        window.location.href = "okey.html";
+                        returnToLobby();
                         return;
                     }
 
+                    setRoomPlayerCount(room.maxPlayers);
                     const rawSeats = room.seats || {};
                     if (!mySeatKey) {
-                        for (const key of SEAT_ORDER) {
+                        for (const key of seatOrder) {
                             if (cleanName(rawSeats[key]) === myDiscordUser) {
                                 mySeatKey = key;
                                 break;
@@ -550,10 +627,8 @@
 
         function isValidGroup(group) {
             if (!Array.isArray(group) || group.length < 3) return false;
-
             const okeys = group.filter((t) => isRealOkey(t)).length;
             const normals = group.filter((t) => !isRealOkey(t));
-
             if (normals.some((t) => t.isFake)) return false;
 
             if (group.length <= 4) {
@@ -596,7 +671,6 @@
         function canPartitionIntoGroups(tiles) {
             if (tiles.length === 0) return true;
             if (tiles.length < 3) return false;
-
             const first = tiles[0];
             const rest = tiles.slice(1);
 
@@ -615,17 +689,14 @@
             for (let groupSize = 3; groupSize <= Math.min(7, tiles.length); groupSize++) {
                 const combos = [];
                 pickSubsets(rest, groupSize - 1, 0, [], combos);
-
                 for (const combo of combos) {
                     const candidate = [first, ...combo];
                     if (!isValidGroup(candidate)) continue;
-
                     const remaining = tiles.slice();
                     for (const used of candidate) {
                         const idx = remaining.indexOf(used);
                         if (idx !== -1) remaining.splice(idx, 1);
                     }
-
                     if (canPartitionIntoGroups(remaining)) return true;
                 }
             }
@@ -636,13 +707,11 @@
             if (tiles.length !== 14) return false;
             const okeys = tiles.filter((t) => isRealOkey(t)).length;
             const normals = tiles.filter((t) => !isRealOkey(t));
-
             const counts = new Map();
             for (const t of normals) {
                 const k = tileKey(t);
                 counts.set(k, (counts.get(k) || 0) + 1);
             }
-
             let unpaired = 0;
             for (const c of counts.values()) {
                 if (c % 2 === 1) unpaired += 1;
@@ -676,29 +745,18 @@
             if (!indicatorTile || !realOkeyTile) {
                 return { ok: false, reason: "Gösterge ve okey taşı henüz hazır değil.", discardIndex: -1 };
             }
-
             const hand = getHandTiles();
             if (hand.length !== 15) {
-                return {
-                    ok: false,
-                    reason: `Eli bitirmek için elinde 15 taş olmalı (şu an ${hand.length} taş var).`,
-                    discardIndex: -1
-                };
+                return { ok: false, reason: `Eli bitirmek için elinde 15 taş olmalı (şu an ${hand.length} taş var).`, discardIndex: -1 };
             }
-
             if (chosenSlotIndex !== null && rackSlots[chosenSlotIndex]) {
                 const thrown = rackSlots[chosenSlotIndex];
                 const remaining14 = hand.filter((t) => t !== thrown);
                 if (remaining14.length === 14 && isValidFinishHand(remaining14)) {
                     return { ok: true, reason: "", discardIndex: chosenSlotIndex };
                 }
-                return {
-                    ok: false,
-                    reason: "Bu taşı atınca kalan 14 taş per/seri veya çift kuralını sağlamıyor!",
-                    discardIndex: -1
-                };
+                return { ok: false, reason: "Bu taşı atınca kalan 14 taş per/seri veya çift kuralını sağlamıyor!", discardIndex: -1 };
             }
-
             for (let i = 0; i < rackSlots.length; i++) {
                 if (!rackSlots[i]) continue;
                 const remaining14 = hand.filter((t) => t !== rackSlots[i]);
@@ -706,19 +764,13 @@
                     return { ok: true, reason: "", discardIndex: i };
                 }
             }
-
-            return {
-                ok: false,
-                reason: "El koşulları sağlanmadı: 14 taş geçerli per/seri veya 7 çift olmalı.",
-                discardIndex: -1
-            };
+            return { ok: false, reason: "El koşulları sağlanmadı: 14 taş geçerli per/seri veya 7 çift olmalı.", discardIndex: -1 };
         }
 
         function syncFinishSlotUI() {
             const slot = document.getElementById("finishDropSlot");
             const hint = document.getElementById("finishStatusHint");
             if (!slot) return;
-
             const hand = getHandTiles();
             let ready = false;
             if (currentTurnOwner === "human" && hand.length === 15) {
@@ -731,7 +783,6 @@
                     }
                 }
             }
-
             slot.classList.toggle("is-ready", ready);
             if (hint && !hint.classList.contains("is-error")) {
                 hint.classList.toggle("visible", ready);
@@ -765,7 +816,6 @@
             }
             newDeck.push({ color: "fake", number: 0, isFake: true });
             newDeck.push({ color: "fake", number: 0, isFake: true });
-
             for (let pass = 0; pass < 3; pass++) {
                 for (let i = newDeck.length - 1; i > 0; i--) {
                     const j = randomInt(i + 1);
@@ -783,7 +833,6 @@
         function createTileElement(tile, slotIndex = null) {
             const div = document.createElement("div");
             div.className = "tile";
-
             if (tile.isFake) {
                 div.classList.add("fake-okey");
                 div.innerHTML = `<span class="fake-top">SAHTE</span><span class="fake-bottom">TAŞ</span>`;
@@ -800,7 +849,6 @@
                     div.innerHTML = `<span class="tile-num">${tile.number}</span><span class="tile-dot"></span>`;
                 }
             }
-
             if (slotIndex !== null) {
                 div.draggable = true;
                 div.addEventListener("dragstart", () => { draggedSlotIndex = slotIndex; });
@@ -811,32 +859,22 @@
         function animateTileThrow(sourceEl, tile, targetSlotId = "discardDropZone") {
             const targetEl = document.getElementById(targetSlotId);
             if (!targetEl) return;
-
             const targetRect = targetEl.getBoundingClientRect();
             const sourceRect = sourceEl
                 ? sourceEl.getBoundingClientRect()
-                : {
-                    left: window.innerWidth * 0.5,
-                    top: window.innerHeight * 0.25,
-                    width: 48,
-                    height: 66
-                };
-
+                : { left: window.innerWidth * 0.5, top: window.innerHeight * 0.25, width: 48, height: 66 };
             const ghost = createTileElement(tile);
             ghost.classList.add("flying-tile-anim");
             ghost.style.left = `${sourceRect.left}px`;
             ghost.style.top = `${sourceRect.top}px`;
             ghost.style.transform = "translate(0px, 0px) scale(1)";
             document.body.appendChild(ghost);
-
             const dx = (targetRect.left + targetRect.width / 2) - (sourceRect.left + sourceRect.width / 2);
             const dy = (targetRect.top + targetRect.height / 2) - (sourceRect.top + sourceRect.height / 2);
-
             requestAnimationFrame(() => {
                 ghost.style.transform = `translate(${dx}px, ${dy}px) rotate(10deg) scale(1.06)`;
                 ghost.style.opacity = "0.95";
             });
-
             setTimeout(() => ghost.remove(), 900);
         }
 
@@ -853,8 +891,14 @@
             }, 650);
         }
 
+        function getActiveBotKeys() {
+            if (maxPlayers === 2) return ["bot2"];
+            if (maxPlayers === 3) return ["bot1", "bot3"];
+            return ["bot1", "bot2", "bot3"];
+        }
+
         function advanceTurn() {
-            const order = ["human", "bot1", "bot2", "bot3"];
+            const order = ["human", ...getActiveBotKeys()];
             const nextIdx = (order.indexOf(currentTurnOwner) + 1) % order.length;
             currentTurnOwner = order[nextIdx];
             updateTurnUI();
@@ -872,14 +916,9 @@
             const delay = Math.max(1600, (activeBotSetup.difficulty && activeBotSetup.difficulty.delayMs) || 1600);
             botTurnTimer = setTimeout(() => {
                 if (currentTurnOwner === "human" || currentTurnOwner === "waiting") return;
-
                 const botTile = deck.length > 0
                     ? deck.pop()
-                    : {
-                        color: colors[randomInt(colors.length)],
-                        number: 1 + randomInt(13),
-                        isFake: false
-                    };
+                    : { color: colors[randomInt(colors.length)], number: 1 + randomInt(13), isFake: false };
                 updateDeckCounts();
 
                 const sourceMap = {
@@ -903,11 +942,9 @@
             const bottomRow = document.getElementById("rackRowBottom");
             topRow.innerHTML = "";
             bottomRow.innerHTML = "";
-
             for (let i = 0; i < 28; i++) {
                 const slot = document.createElement("div");
                 slot.className = "rack-slot";
-
                 slot.addEventListener("dragover", (e) => { e.preventDefault(); slot.classList.add("drag-hover"); });
                 slot.addEventListener("dragleave", () => slot.classList.remove("drag-hover"));
                 slot.addEventListener("drop", (e) => {
@@ -921,7 +958,6 @@
                         renderRack();
                     }
                 });
-
                 if (rackSlots[i]) slot.appendChild(createTileElement(rackSlots[i], i));
                 if (i < 14) topRow.appendChild(slot);
                 else bottomRow.appendChild(slot);
@@ -1000,17 +1036,11 @@
             const nextSeat = getNextSeat(fromSeat);
             const nextState = {
                 turnSeat: nextSeat,
-                lastDiscard: {
-                    fromSeat,
-                    toSeat: nextSeat,
-                    tile: thrownTile,
-                    time: Date.now()
-                },
+                lastDiscard: { fromSeat, toSeat: nextSeat, tile: thrownTile, time: Date.now() },
                 updatedAt: Date.now()
             };
 
             applySeatTurnOwner(nextSeat);
-
             Promise.resolve(updateRoomGameState(nextState)).catch((err) => {
                 console.warn("gameState yazılamadı:", err);
             });
@@ -1022,20 +1052,15 @@
 
         const finishSlot = document.getElementById("finishDropSlot");
         function handleFinishAttempt(fromDrop = false) {
-            const slotToCheck = fromDrop && draggedSlotIndex !== null && rackSlots[draggedSlotIndex]
-                ? draggedSlotIndex
-                : null;
+            const slotToCheck = fromDrop && draggedSlotIndex !== null && rackSlots[draggedSlotIndex] ? draggedSlotIndex : null;
             const result = evaluateFinishAttempt(slotToCheck);
-
             if (!result.ok) {
                 draggedSlotIndex = null;
                 showFinishError(result.reason);
                 return;
             }
-
             const hint = document.getElementById("finishStatusHint");
             if (hint) hint.classList.remove("is-error");
-
             const idx = result.discardIndex;
             const lastTile = rackSlots[idx];
             const rackEl = document.querySelector(".my-rack");
@@ -1043,9 +1068,7 @@
             draggedSlotIndex = null;
             renderRack();
             placeThrownTileInZone(lastTile, rackEl, "finishDropSlot");
-            setTimeout(() => {
-                showOkeyWinScreen(myDiscordUser, 10);
-            }, 350);
+            setTimeout(() => showOkeyWinScreen(myDiscordUser, 10), 350);
         }
 
         finishSlot.addEventListener("dragover", (e) => { e.preventDefault(); finishSlot.classList.add("drag-over"); });
@@ -1071,20 +1094,18 @@
             const ctx = canvas.getContext("2d");
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-
-            const colors = ["#ffffff", "#fef08a", "#ef4444", "#3b82f6", "#22c55e", "#f97316", "#a855f7"];
+            const palette = ["#ffffff", "#fef08a", "#ef4444", "#3b82f6", "#22c55e", "#f97316", "#a855f7"];
             const pieces = Array.from({ length: 150 }, () => ({
                 x: Math.random() * canvas.width,
                 y: Math.random() * -canvas.height,
                 w: 8 + Math.random() * 8,
                 h: 6 + Math.random() * 6,
-                color: colors[Math.floor(Math.random() * colors.length)],
+                color: palette[Math.floor(Math.random() * palette.length)],
                 vx: -2 + Math.random() * 4,
                 vy: 3 + Math.random() * 5,
                 rot: Math.random() * Math.PI * 2,
                 vrot: -0.1 + Math.random() * 0.2
             }));
-
             let frame = 0;
             function tick() {
                 frame++;
@@ -1100,11 +1121,8 @@
                     ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
                     ctx.restore();
                 });
-                if (frame < 260) {
-                    requestAnimationFrame(tick);
-                } else {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                }
+                if (frame < 260) requestAnimationFrame(tick);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
             }
             tick();
         }
@@ -1112,7 +1130,6 @@
         async function awardOkeyWinXp(winnerName, xpAmount) {
             if (okeyXpAwardedForHand) return;
             okeyXpAwardedForHand = true;
-
             const amount = typeof xpAmount === "number" && xpAmount > 0 ? xpAmount : 10;
             const playerName = cleanName(winnerName) || myDiscordUser || "Oyuncu";
             const matchId = `${roomId || "okey"}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -1126,39 +1143,25 @@
                     if (typeof window.MKA_XP.resetMatchLock === "function") {
                         window.MKA_XP.resetMatchLock("okey");
                     }
-
                     const result = await window.MKA_XP.awardGameXp({
-                        game: "okey",
-                        result: "win",
-                        xp: amount,
-                        amount: amount,
-                        winner: playerName,
-                        user: playerName,
-                        username: playerName,
-                        isBotMatch: isBotMatch,
-                        matchId: matchId
+                        game: "okey", result: "win", xp: amount, amount,
+                        winner: playerName, user: playerName, username: playerName,
+                        isBotMatch, matchId
                     });
-
                     console.log("Okey XP sonucu:", result);
-                    if (result && (result.ok === true || result.success === true || result.awarded === true)) {
-                        return;
-                    }
+                    if (result && (result.ok === true || result.success === true || result.awarded === true)) return;
                 }
-            } catch (err) {
-                console.warn("awardGameXp hatası, doğrudan köprüye geçiliyor:", err);
-            }
+            } catch (_) {}
 
             try {
                 if (window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.read === "function") {
                     const safeKey = encodeURIComponent(playerName).replace(/\./g, "_");
                     const current = (await window.MKA_DB_BRIDGE.read("leaderboard/" + safeKey)) || {};
-                    const prevXp = Number(current.xp || 0);
-                    const prevWins = Number(current.wins || 0);
                     await window.MKA_DB_BRIDGE.write("leaderboard/" + safeKey, {
                         ...current,
                         username: playerName,
-                        xp: prevXp + amount,
-                        wins: prevWins + 1,
+                        xp: Number(current.xp || 0) + amount,
+                        wins: Number(current.wins || 0) + 1,
                         lastGame: "okey",
                         lastBotMatch: isBotMatch,
                         updatedAt: Date.now()
@@ -1166,37 +1169,22 @@
                     console.log("Leaderboard XP yazıldı:", playerName, "+" + amount);
                     return;
                 }
-            } catch (err) {
-                console.warn("MKA_DB_BRIDGE XP yazma hatası:", err);
-            }
+            } catch (_) {}
 
             try {
                 const pendingKey = "mka_pending_xp_queue";
                 const queue = JSON.parse(localStorage.getItem(pendingKey) || "[]");
-                queue.push({
-                    game: "okey",
-                    xp: amount,
-                    winner: playerName,
-                    isBotMatch: isBotMatch,
-                    matchId,
-                    time: Date.now()
-                });
+                queue.push({ game: "okey", xp: amount, winner: playerName, isBotMatch, matchId, time: Date.now() });
                 localStorage.setItem(pendingKey, JSON.stringify(queue));
-
                 const userKey = "mka_xp_" + playerName;
                 localStorage.setItem(userKey, String(Number(localStorage.getItem(userKey) || "0") + amount));
-                console.warn("XP yerel kuyruğa alındı:", playerName, "+" + amount);
             } catch (_) {}
         }
 
         async function flushPendingXpQueue() {
             const pendingKey = "mka_pending_xp_queue";
             let queue = [];
-            try {
-                queue = JSON.parse(localStorage.getItem(pendingKey) || "[]");
-            } catch (_) {
-                return;
-            }
+            try { queue = JSON.parse(localStorage.getItem(pendingKey) || "[]"); } catch (_) { return; }
             if (!Array.isArray(queue) || queue.length === 0) return;
 
             const remaining = [];
@@ -1204,23 +1192,11 @@
                 let flushed = false;
                 try {
                     if (window.MKA_XP && typeof window.MKA_XP.awardGameXp === "function") {
-                        if (typeof window.MKA_XP.ensureUserProfileInFirebase === "function") {
-                            await window.MKA_XP.ensureUserProfileInFirebase(item.winner);
-                        }
-                        if (typeof window.MKA_XP.resetMatchLock === "function") {
-                            window.MKA_XP.resetMatchLock(item.game || "okey");
-                        }
                         const res = await window.MKA_XP.awardGameXp({
-                            game: item.game || "okey",
-                            result: "win",
-                            xp: item.xp || 10,
-                            winner: item.winner,
-                            user: item.winner,
-                            matchId: item.matchId
+                            game: item.game || "okey", result: "win", xp: item.xp || 10,
+                            winner: item.winner, user: item.winner, matchId: item.matchId
                         });
-                        if (res && (res.ok === true || res.success === true || res.awarded === true)) {
-                            flushed = true;
-                        }
+                        if (res && (res.ok === true || res.success === true || res.awarded === true)) flushed = true;
                     }
                 } catch (_) {}
 
@@ -1238,7 +1214,6 @@
                         flushed = true;
                     } catch (_) {}
                 }
-
                 if (!flushed) remaining.push(item);
             }
             localStorage.setItem(pendingKey, JSON.stringify(remaining));
@@ -1264,10 +1239,8 @@
             awardOkeyWinXp(finalName, xpAmount);
 
             if (closeBtn) {
-                closeBtn.onclick = () => {
-                    if (overlay) overlay.style.display = "none";
-                    initGame();
-                };
+                closeBtn.textContent = "Lobiye Dön";
+                closeBtn.onclick = returnToLobby;
             }
         }
 
@@ -1311,14 +1284,19 @@
         document.getElementById("btnSortPairs").addEventListener("click", () => sortTiles("pairs"));
         document.getElementById("btnInitGame").addEventListener("click", initGame);
 
+        const winCloseBtnInit = document.getElementById("okeyWinCloseBtn");
+        if (winCloseBtnInit) {
+            winCloseBtnInit.textContent = "Lobiye Dön";
+            winCloseBtnInit.addEventListener("click", returnToLobby);
+        }
+
         const chatBox = document.getElementById("chatMessages");
         const chatInput = document.getElementById("chatInput");
         const sendChatBtn = document.getElementById("sendChatBtn");
 
         function sendRoomChat() {
             const text = chatInput.value.trim();
-            if (!text) return;
-            if (!roomRef || typeof roomRef.child !== "function") return;
+            if (!text || !roomRef || typeof roomRef.child !== "function") return;
             roomRef.child("chat").push({ sender: myDiscordUser, text, time: Date.now() });
             chatInput.value = "";
         }
@@ -1360,10 +1338,9 @@
                     activeBotSetup = setup;
                     window.__MKA_BOT_SETUP = setup;
 
-                    const allSeats = ["seat1", "seat2", "seat3", "seat4"];
                     const otherSeats = mySeatKey
-                        ? allSeats.filter((k) => k !== mySeatKey)
-                        : ["seat2", "seat3", "seat4"];
+                        ? seatOrder.filter((k) => k !== mySeatKey)
+                        : seatOrder.filter((k) => k !== "seat1");
 
                     const nextBotSeats = {};
                     otherSeats.forEach((seatKey, idx) => {
