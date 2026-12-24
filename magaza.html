@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mağaza — MKA Oyun Arenası</title>
+    <link rel="icon" type="image/png" href="atam.png">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -65,6 +66,7 @@
                     desc: "Düşük parıltılı bordo çerçeve ve yumuşak iç gölge.",
                     price: 150,
                     tagText: "",
+                    tagTone: "",
                     styleClass: "",
                     plateClass: "plate-ruby-mist",
                     swatchLabel: "MKA"
@@ -76,6 +78,7 @@
                     desc: "Koyu şarap tonunda gradyan ve ince yakut çizgi.",
                     price: 300,
                     tagText: "",
+                    tagTone: "",
                     styleClass: "",
                     plateClass: "plate-velvet-crest",
                     swatchLabel: "MKA"
@@ -87,6 +90,7 @@
                     desc: "Derin siyah zemin üzerinde dengeli yakut kenarlık.",
                     price: 500,
                     tagText: "",
+                    tagTone: "",
                     styleClass: "",
                     plateClass: "plate-obsidian-rose",
                     swatchLabel: "MKA"
@@ -98,6 +102,7 @@
                     desc: "Kullanıcı adına göz yormayan sıcak yakut hale ekler.",
                     price: 200,
                     tagText: "",
+                    tagTone: "",
                     styleClass: "mka-name-glow-ruby",
                     plateClass: "",
                     swatchLabel: "A+"
@@ -109,6 +114,7 @@
                     desc: "Sıralama liderleri için yumuşak kehribar ışıltı.",
                     price: 450,
                     tagText: "",
+                    tagTone: "",
                     styleClass: "mka-name-glow-gold",
                     plateClass: "",
                     swatchLabel: "★"
@@ -120,6 +126,7 @@
                     desc: "Yavaş ritimde nefes alan koyu yakut ışık efekti.",
                     price: 650,
                     tagText: "",
+                    tagTone: "",
                     styleClass: "mka-name-glow-neon",
                     plateClass: "",
                     swatchLabel: "◈"
@@ -131,6 +138,7 @@
                     desc: "Kullanıcı adının yanında sabit MKA topluluk etiketi.",
                     price: 120,
                     tagText: "MKA",
+                    tagTone: "",
                     styleClass: "",
                     plateClass: "",
                     swatchLabel: "MKA"
@@ -142,6 +150,7 @@
                     desc: "Masa oyunlarında öne çıkan sade ARENA rozeti.",
                     price: 280,
                     tagText: "ARENA",
+                    tagTone: "",
                     styleClass: "",
                     plateClass: "",
                     swatchLabel: "ARENA"
@@ -153,12 +162,62 @@
                     desc: "Tecrübeli oyuncular için mat yakut USTA rozeti.",
                     price: 550,
                     tagText: "USTA",
+                    tagTone: "",
                     styleClass: "",
                     plateClass: "",
                     swatchLabel: "USTA"
+                },
+                {
+                    id: "tag-vip",
+                    type: "tag",
+                    name: "VIP Etiketi",
+                    desc: "Özel üyelere ayrılan altın-yakut dengeli VIP rozeti.",
+                    price: 800,
+                    tagText: "VIP",
+                    tagTone: "tag-vip",
+                    styleClass: "",
+                    plateClass: "",
+                    swatchLabel: "VIP"
+                },
+                {
+                    id: "tag-ozel-uye",
+                    type: "tag",
+                    name: "ÖZEL ÜYE Etiketi",
+                    desc: "Sıcak turuncu tonunda ÖZEL ÜYE rozeti.",
+                    price: 650,
+                    tagText: "ÖZEL ÜYE",
+                    tagTone: "tag-special",
+                    styleClass: "",
+                    plateClass: "",
+                    swatchLabel: "ÖZEL ÜYE"
+                },
+                {
+                    id: "tag-admin",
+                    type: "tag",
+                    name: "ADMİN Etiketi",
+                    desc: "Yönetim kadrosu için net kırmızı ADMİN rozeti.",
+                    price: 1200,
+                    tagText: "ADMİN",
+                    tagTone: "tag-admin",
+                    styleClass: "",
+                    plateClass: "",
+                    swatchLabel: "ADMİN"
+                },
+                {
+                    id: "tag-kurucu",
+                    type: "tag",
+                    name: "KURUCU Etiketi",
+                    desc: "Sarı zemin ve etrafında okunabilirliği koruyan yumuşak sarı alevler.",
+                    price: 2000,
+                    tagText: "KURUCU",
+                    tagTone: "tag-founder",
+                    styleClass: "",
+                    plateClass: "",
+                    swatchLabel: "KURUCU"
                 }
             ];
 
+            const TONE_CLASSES = ["tag-vip", "tag-special", "tag-admin", "tag-founder"];
             const ALL_PLATES = ITEMS.filter((i) => i.plateClass).map((i) => i.plateClass);
             const ALL_GLOWS = ITEMS.filter((i) => i.styleClass).map((i) => i.styleClass);
 
@@ -228,6 +287,7 @@
                 const activePlate = localStorage.getItem("mka_active_plate") || "";
                 const activeStyle = localStorage.getItem("mka_active_style") || "";
                 const activeTag = localStorage.getItem("mka_active_tag") || "";
+                const activeTone = localStorage.getItem("mka_active_tag_tone") || "";
 
                 document.getElementById("headerXpPill").textContent = `${xp} XP`;
                 document.getElementById("previewAvatar").src = user.avatarSrc;
@@ -246,9 +306,11 @@
                 }
 
                 const tagEl = document.getElementById("previewTag");
+                TONE_CLASSES.forEach((c) => tagEl.classList.remove(c));
                 if (activeTag) {
                     tagEl.hidden = false;
                     tagEl.textContent = activeTag;
+                    if (TONE_CLASSES.includes(activeTone)) tagEl.classList.add(activeTone);
                 } else {
                     tagEl.hidden = true;
                 }
@@ -263,7 +325,9 @@
                     localStorage.setItem("mka_active_style", cur === item.styleClass ? "" : item.styleClass);
                 } else if (item.type === "tag") {
                     const cur = localStorage.getItem("mka_active_tag");
-                    localStorage.setItem("mka_active_tag", cur === item.tagText ? "" : item.tagText);
+                    const next = cur === item.tagText ? "" : item.tagText;
+                    localStorage.setItem("mka_active_tag", next);
+                    localStorage.setItem("mka_active_tag_tone", next ? (item.tagTone || "") : "");
                 }
                 if (typeof window.mkaRefreshUserCosmetics === "function") {
                     window.mkaRefreshUserCosmetics();
@@ -276,7 +340,11 @@
             function isEquipped(item) {
                 if (item.type === "plate") return (localStorage.getItem("mka_active_plate") || "") === item.plateClass;
                 if (item.type === "glow") return (localStorage.getItem("mka_active_style") || "") === item.styleClass;
-                if (item.type === "tag") return (localStorage.getItem("mka_active_tag") || "") === item.tagText;
+                if (item.type === "tag") {
+                    const sameTag = (localStorage.getItem("mka_active_tag") || "") === item.tagText;
+                    const sameTone = (localStorage.getItem("mka_active_tag_tone") || "") === (item.tagTone || "");
+                    return sameTag && sameTone;
+                }
                 return false;
             }
 
@@ -304,7 +372,7 @@
                             <span class="item-price">${item.price} XP</span>
                         </div>
                         <div class="item-swatch ${item.styleClass || ""}">
-                            <span>${item.swatchLabel}</span>
+                            <span class="swatch-badge ${item.tagTone || ""}">${item.swatchLabel}</span>
                         </div>
                         <h3 class="item-title">${item.name}</h3>
                         <p class="item-desc">${item.desc}</p>
@@ -356,6 +424,7 @@
                 localStorage.removeItem("mka_active_plate");
                 localStorage.removeItem("mka_active_style");
                 localStorage.removeItem("mka_active_tag");
+                localStorage.removeItem("mka_active_tag_tone");
                 if (typeof window.mkaRefreshUserCosmetics === "function") {
                     window.mkaRefreshUserCosmetics();
                 }
