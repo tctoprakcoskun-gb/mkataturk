@@ -131,6 +131,76 @@
             gap: 12px;
             flex-shrink: 0;
         }
+        /* Hover açılır profil menüsü */
+        .mka-user-dropdown {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .mka-user-dropdown::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            height: 12px;
+        }
+        .mka-user-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 205px;
+            background: #140608;
+            border: 1px solid rgba(224, 36, 36, 0.55);
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.72), 0 0 16px rgba(224, 36, 36, 0.18);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+            z-index: 10050;
+        }
+        .mka-user-dropdown:hover .mka-user-dropdown-menu,
+        .mka-user-dropdown:focus-within .mka-user-dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .mka-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: #f9fafb;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .mka-dropdown-item:hover {
+            background: rgba(224, 36, 36, 0.22);
+            color: #ffffff;
+        }
+        .mka-dropdown-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.09);
+            margin: 6px 0;
+        }
+        .mka-dropdown-logout {
+            color: #fda4af;
+        }
+        .mka-dropdown-logout:hover {
+            background: rgba(225, 29, 46, 0.26);
+            color: #ffe4e6;
+        }
         #discordUserBox {
             display: inline-flex;
             align-items: center;
@@ -143,7 +213,13 @@
             background: transparent !important;
             border: none !important;
             box-shadow: none !important;
-            padding: 0 !important;
+            padding: 4px 6px !important;
+            border-radius: 8px !important;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .mka-user-dropdown:hover #discordUserBox {
+            background: rgba(224, 36, 36, 0.14) !important;
         }
         #discordUserBox .nav-user-dot {
             display: none;
