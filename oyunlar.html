@@ -192,9 +192,7 @@
             <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
         </div>
     </footer>
-    <script src="auth.js"></script>
-    <script src="asistan.js"></script>
-    <script>
+        <script>
         (function () {
             function readStoredDiscordUser() {
                 if (typeof window.getDiscordUsername === "function") {
@@ -218,12 +216,6 @@
                 return "";
             }
 
-            function readStoredAvatarMeta() {
-                const id = localStorage.getItem("discordId") || sessionStorage.getItem("discordId") || "";
-                const avatar = localStorage.getItem("discordAvatar") || sessionStorage.getItem("discordAvatar") || "";
-                return { id, avatar };
-            }
-
             function applyBadgeState(username) {
                 const box = document.getElementById("discordUserBox");
                 const nameEl = document.getElementById("discordUsernameDisplay");
@@ -233,11 +225,6 @@
                     nameEl.textContent = username;
                     box.classList.remove("unauthenticated");
                     box.style.display = "inline-flex";
-
-                    const meta = readStoredAvatarMeta();
-                    if (window.MKA_DISCORD_AVATAR && typeof window.MKA_DISCORD_AVATAR.applyToBadge === "function") {
-                        window.MKA_DISCORD_AVATAR.applyToBadge(box, username, meta);
-                    }
                 } else {
                     nameEl.textContent = "";
                     box.classList.add("unauthenticated");
@@ -275,10 +262,6 @@
             if (user.id) {
                 localStorage.setItem("discordId", String(user.id));
                 sessionStorage.setItem("discordId", String(user.id));
-            }
-            if (user.avatar) {
-                localStorage.setItem("discordAvatar", String(user.avatar));
-                sessionStorage.setItem("discordAvatar", String(user.avatar));
             }
             window.mkaApplyDiscordBadge(user.username);
             syncUserToDatabase(user);
@@ -328,12 +311,11 @@
 
             const savedUser = window.mkaReadDiscordUser();
             const savedId = localStorage.getItem("discordId") || sessionStorage.getItem("discordId") || "";
-            const savedAvatar = localStorage.getItem("discordAvatar") || sessionStorage.getItem("discordAvatar") || "";
 
             if (savedUser) {
                 window.mkaApplyDiscordBadge(savedUser);
                 if (savedId) {
-                    syncUserToDatabase({ id: savedId, username: savedUser, avatar: savedAvatar });
+                    syncUserToDatabase({ id: savedId, username: savedUser });
                 }
             } else {
                 window.mkaApplyDiscordBadge("");
@@ -382,7 +364,6 @@
                 }).join("");
             });
         }
-
     </script>
     <script src="mka-discord-avatar.js?v=3">
 </body>
