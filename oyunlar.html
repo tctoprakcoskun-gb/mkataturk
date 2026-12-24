@@ -20,104 +20,248 @@
         })();
     </script>
     <style>
-    .mka-lobby-xp-wrap {
-        margin-top: 32px;
-    }
-    .leaderboard-box {
-        background: rgba(28, 6, 12, 0.92);
-        border: 1px solid rgba(190, 18, 60, 0.55);
-        border-radius: 14px;
-        padding: 20px;
-        color: #fff;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-    }
-    .leaderboard-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
-    }
-    .leaderboard-header h3 {
-        margin: 0;
-        font-size: 18px;
-        font-family: 'Montserrat', sans-serif;
-    }
-    .leaderboard-header span {
-        font-size: 12px;
-        opacity: 0.8;
-    }
-    #leaderboardList {
-        max-height: 320px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-    .leaderboard-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 14px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        font-size: 13px;
-        gap: 12px;
-    }
-    .leaderboard-row .lb-score {
-        font-weight: 700;
-        color: #fda4af;
-        white-space: nowrap;
-    }
-    #discordUserBox {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin-left: 12px;
-        flex-shrink: 0;
-    }
-    #discordUserBox .mka-discord-avatar {
-        width: 22px;
-        height: 22px;
-        border-radius: 999px;
-        object-fit: cover;
-        flex-shrink: 0;
-    }
-</style>
+        /* Üst menü düzeltmeleri (oyunlar.css çakışmalarını ezer) */
+        header.navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(14, 4, 7, 0.96);
+            border-bottom: 1px solid rgba(190, 18, 60, 0.4);
+            backdrop-filter: blur(10px);
+        }
+        header.navbar .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .nav-ataturk-bar-img {
+            display: inline-flex !important;
+            align-items: center;
+            flex-shrink: 0;
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            padding: 0 !important;
+        }
+        .nav-ataturk-bar-img img {
+            width: 60px;
+            height: 38px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: none !important;
+            box-shadow: none !important;
+            display: block;
+        }
+        .logo-fancy {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            flex-shrink: 0;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(159, 18, 57, 0.22);
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            box-shadow: none !important;
+        }
+        .logo-flag-box img {
+            width: 24px;
+            height: 16px;
+            object-fit: cover;
+            border-radius: 3px;
+            display: block;
+        }
+        .logo-text-group {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.05;
+            color: #fff;
+        }
+        .logo-main {
+            font-family: 'Cinzel', serif;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+        }
+        .logo-sub {
+            font-size: 8px;
+            opacity: 0.8;
+            letter-spacing: 0.04em;
+        }
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.86);
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+            transition: color 0.15s ease;
+        }
+        .nav-links a:hover {
+            color: #fda4af;
+        }
+        .nav-right-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        #discordUserBox {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-left: 0;
+            flex-shrink: 0;
+            color: #fff;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+        #discordUserBox .mka-discord-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .nav-current-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(34, 10, 16, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            font-size: 12px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-join-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 14px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #be123c, #881337);
+            border: 1px solid rgba(253, 164, 175, 0.35);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: filter 0.15s ease, transform 0.15s ease;
+        }
+        .nav-join-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        /* Mevcut Seviye Sıralaması CSS'in */
+        .mka-lobby-xp-wrap {
+            margin-top: 32px;
+        }
+        .leaderboard-box {
+            background: rgba(28, 6, 12, 0.92);
+            border: 1px solid rgba(190, 18, 60, 0.55);
+            border-radius: 14px;
+            padding: 20px;
+            color: #fff;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+        .leaderboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .leaderboard-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .leaderboard-header span {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        #leaderboardList {
+            max-height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 13px;
+            gap: 12px;
+        }
+        .leaderboard-row .lb-score {
+            font-weight: 700;
+            color: #fda4af;
+            white-space: nowrap;
+        }
+        @media (max-width: 1100px) {
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
 
     <header class="navbar">
         <div class="container nav-container">
-            <div class="nav-ataturk-bar-img" style="display:block !important;">
-                <img src="atam.png" alt="Mustafa Kemal Atatürk">
+            <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <div class="nav-ataturk-bar-img">
+                    <img src="atam.png" alt="Mustafa Kemal Atatürk">
+                </div>
+                <a href="index.html" class="logo-fancy">
+                    <div class="logo-flag-box">
+                        <img src="türkbayragi.png" alt="Türk Bayrağı">
+                    </div>
+                    <div class="logo-text-group">
+                        <span class="logo-main">MKA</span>
+                        <span class="logo-sub">DİSCORD SUNUCUSU</span>
+                    </div>
+                </a>
             </div>
-            <a href="index.html" class="logo-fancy">
-                <div class="logo-flag-box">
-                    <img src="türkbayragi.png" alt="Türk Bayrağı">
-                </div>
-                <div class="logo-text-group">
-                    <span class="logo-main">MKA</span>
-                    <span class="logo-sub">DİSCORD SUNUCUSU</span>
-                </div>
-            </a>
+
             <nav class="nav-links">
                 <a href="index.html">Ana Sayfa</a>
                 <a href="ataturk-kosesi.html">Atatürk Köşesi</a>
-                <a href="kanallar.html">Kanallar & Oyunlar</a>
-                <a href="kurallar.html">Kurallar & Bilgi</a>
+                <a href="kanallar.html">Kanallar &amp; Oyunlar</a>
+                <a href="kurallar.html">Kurallar &amp; Bilgi</a>
                 <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
                 <a href="destek.html">Destek</a>
             </nav>
-            <div class="nav-user-box unauthenticated" id="discordUserBox">
-                <span class="nav-user-dot"></span>
-                <span id="discordUsernameDisplay"></span>
+
+            <div class="nav-right-group">
+                <div class="nav-user-box unauthenticated" id="discordUserBox">
+                    <span class="nav-user-dot"></span>
+                    <span id="discordUsernameDisplay"></span>
+                </div>
+                <a href="oyunlar.html" class="nav-current-pill">Oyunlar ve Eğlence</a>
+                <a href="https://discord.gg/mkataturk" target="_blank" rel="noopener noreferrer" class="nav-join-btn">Sunucuya Katıl</a>
             </div>
         </div>
     </header>
-
     <section class="page-header">
         <div class="container">
             <div class="badge"><i class="fa-solid fa-gamepad"></i> MKA OYUN ARENASI</div>
