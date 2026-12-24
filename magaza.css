@@ -191,17 +191,6 @@ body {
     font-size: 15px;
 }
 
-.preview-tag {
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    background: rgba(185, 28, 44, 0.25);
-    border: 1px solid rgba(225, 29, 72, 0.55);
-    color: #fecdd3;
-}
-
 /* İsim plakası çeşitleri (göz yormayan yakut tonları) */
 .plate-ruby-mist {
     border-color: rgba(225, 29, 72, 0.55) !important;
@@ -238,6 +227,77 @@ body {
 @keyframes mkaShopPulse {
     from { text-shadow: 0 0 6px rgba(225, 29, 72, 0.6); }
     to { text-shadow: 0 0 14px rgba(251, 113, 133, 0.85); }
+}
+
+/* Etiketler ve alev efektleri */
+.preview-tag,
+.swatch-badge {
+    position: relative;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    background: rgba(185, 28, 44, 0.25);
+    border: 1px solid rgba(225, 29, 72, 0.55);
+    color: #fecdd3;
+}
+
+.preview-tag.tag-vip,
+.swatch-badge.tag-vip {
+    background: rgba(202, 138, 4, 0.22);
+    border-color: rgba(250, 204, 21, 0.65);
+    color: #fef08a;
+}
+
+.preview-tag.tag-special,
+.swatch-badge.tag-special {
+    background: rgba(194, 65, 12, 0.28);
+    border-color: rgba(251, 146, 60, 0.72);
+    color: #fed7aa;
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.28);
+}
+
+.preview-tag.tag-admin,
+.swatch-badge.tag-admin {
+    background: rgba(153, 27, 27, 0.45);
+    border-color: rgba(239, 68, 68, 0.85);
+    color: #fee2e2;
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.35);
+}
+
+.preview-tag.tag-founder,
+.swatch-badge.tag-founder {
+    background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+    border: 1px solid #fef9c3;
+    color: #1c1303;
+    isolation: isolate;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+}
+
+.preview-tag.tag-founder::before,
+.swatch-badge.tag-founder::before {
+    content: "";
+    position: absolute;
+    inset: -5px -7px;
+    border-radius: 10px;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 65%, rgba(250, 204, 21, 0.68), rgba(245, 158, 11, 0.12) 70%, transparent 100%);
+    filter: blur(5px);
+    animation: mkaFounderFlame 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes mkaFounderFlame {
+    0% {
+        transform: translateY(0) scale(0.98);
+        opacity: 0.72;
+    }
+    100% {
+        transform: translateY(-2px) scale(1.05);
+        opacity: 1;
+    }
 }
 
 .shop-toolbar {
