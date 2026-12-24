@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mağaza — MKA Oyun Arenası</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="magaza.css" />
+</head>
+<body>
+    <header class="mka-header">
+        <div class="mka-header-inner">
+            <a href="oyunlar.html" class="brand-link">
+                <span class="brand-badge">MKA</span>
+                <span>Mağaza</span>
+            </a>
+            <div class="header-actions">
+                <span class="xp-pill" id="headerXpPill">0 XP</span>
+                <a href="profil.html" class="btn">Profilim</a>
+                <a href="oyunlar.html" class="btn btn-ruby">← Oyunlar</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="shop-shell">
+        <section class="card preview-banner">
+            <div class="preview-left">
+                <span class="eyebrow">Canlı Önizleme</span>
+                <h2>Kullanıcı Adı &amp; Plaka Görünümü</h2>
+                <p class="muted">Satın aldığın veya kuşandığın etiket ve ışık stili üst menüde de böyle görünür.</p>
+            </div>
+            <div class="preview-stage" id="previewStage">
+                <img id="previewAvatar" class="preview-avatar" src="" alt="Avatar" />
+                <span id="previewName" class="preview-name">huso_0502</span>
+                <span id="previewTag" class="preview-tag" hidden>MKA</span>
+            </div>
+        </section>
+
+        <section class="shop-toolbar">
+            <div class="filter-tabs" role="tablist">
+                <button type="button" class="tab-btn active" data-filter="all">Tümü</button>
+                <button type="button" class="tab-btn" data-filter="plate">İsim Plakaları</button>
+                <button type="button" class="tab-btn" data-filter="glow">Işık Stilleri</button>
+                <button type="button" class="tab-btn" data-filter="tag">Etiketler</button>
+            </div>
+            <button type="button" class="btn btn-ghost" id="clearCosmeticsBtn">Varsayılana Dön</button>
+        </section>
+
+        <section class="shop-grid" id="shopGrid"></section>
+    </main>
+
+    <div class="toast" id="shopToast"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const ITEMS = [
+                {
+                    id: "plate-ruby-mist",
+                    type: "plate",
+                    name: "Yakut Sisi Plakası",
+                    desc: "Düşük parıltılı bordo çerçeve ve yumuşak iç gölge.",
+                    price: 150,
+                    tagText: "",
+                    styleClass: "",
+                    plateClass: "plate-ruby-mist",
+                    swatchLabel: "MKA"
+                },
+                {
+                    id: "plate-velvet-crest",
+                    type: "plate",
+                    name: "Kadife Arma Plakası",
+                    desc: "Koyu şarap tonunda gradyan ve ince yakut çizgi.",
+                    price: 300,
+                    tagText: "",
+                    styleClass: "",
+                    plateClass: "plate-velvet-crest",
+                    swatchLabel: "MKA"
+                },
+                {
+                    id: "plate-obsidian-rose",
+                    type: "plate",
+                    name: "Obsidyen Gül Plakası",
+                    desc: "Derin siyah zemin üzerinde dengeli yakut kenarlık.",
+                    price: 500,
+                    tagText: "",
+                    styleClass: "",
+                    plateClass: "plate-obsidian-rose",
+                    swatchLabel: "MKA"
+                },
+                {
+                    id: "glow-ruby",
+                    type: "glow",
+                    name: "Yakut Işığı",
+                    desc: "Kullanıcı adına göz yormayan sıcak yakut hale ekler.",
+                    price: 200,
+                    tagText: "",
+                    styleClass: "mka-name-glow-ruby",
+                    plateClass: "",
+                    swatchLabel: "A+"
+                },
+                {
+                    id: "glow-gold",
+                    type: "glow",
+                    name: "Altın Parıltı",
+                    desc: "Sıralama liderleri için yumuşak kehribar ışıltı.",
+                    price: 450,
+                    tagText: "",
+                    styleClass: "mka-name-glow-gold",
+                    plateClass: "",
+                    swatchLabel: "★"
+                },
+                {
+                    id: "glow-neon",
+                    type: "glow",
+                    name: "Nabız Yakut",
+                    desc: "Yavaş ritimde nefes alan koyu yakut ışık efekti.",
+                    price: 650,
+                    tagText: "",
+                    styleClass: "mka-name-glow-neon",
+                    plateClass: "",
+                    swatchLabel: "◈"
+                },
+                {
+                    id: "tag-mka",
+                    type: "tag",
+                    name: "MKA Rozeti",
+                    desc: "Kullanıcı adının yanında sabit MKA topluluk etiketi.",
+                    price: 120,
+                    tagText: "MKA",
+                    styleClass: "",
+                    plateClass: "",
+                    swatchLabel: "MKA"
+                },
+                {
+                    id: "tag-arena",
+                    type: "tag",
+                    name: "ARENA Etiketi",
+                    desc: "Masa oyunlarında öne çıkan sade ARENA rozeti.",
+                    price: 280,
+                    tagText: "ARENA",
+                    styleClass: "",
+                    plateClass: "",
+                    swatchLabel: "ARENA"
+                },
+                {
+                    id: "tag-usta",
+                    type: "tag",
+                    name: "USTA Etiketi",
+                    desc: "Tecrübeli oyuncular için mat yakut USTA rozeti.",
+                    price: 550,
+                    tagText: "USTA",
+                    styleClass: "",
+                    plateClass: "",
+                    swatchLabel: "USTA"
+                }
+            ];
+
+            const ALL_PLATES = ITEMS.filter((i) => i.plateClass).map((i) => i.plateClass);
+            const ALL_GLOWS = ITEMS.filter((i) => i.styleClass).map((i) => i.styleClass);
+
+            function parseJson(raw, fallback) {
+                try {
+                    const v = JSON.parse(raw);
+                    return v ?? fallback;
+                } catch (_) {
+                    return fallback;
+                }
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById("shopToast");
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(() => el.classList.remove("show"), 2100);
+            }
+
+            function readUser() {
+                const obj = parseJson(localStorage.getItem("mka_discord_user") || "null", null) || {};
+                const id = String(localStorage.getItem("discordId") || obj.id || "").trim();
+                const username = String(
+                    localStorage.getItem("discordUsername") ||
+                    obj.username ||
+                    obj.name ||
+                    "Misafir"
+                ).trim();
+                const rawAvatar = String(localStorage.getItem("discordAvatar") || obj.avatar || "").trim();
+
+                let avatarSrc = "";
+                if (/^(https?:\/\/|data:)/i.test(rawAvatar)) {
+                    avatarSrc = rawAvatar;
+                } else if (id && rawAvatar) {
+                    avatarSrc = `https://mka-sistem.tctoprakcoskun.workers.dev/avatar?id=${encodeURIComponent(id)}&hash=${encodeURIComponent(rawAvatar)}`;
+                } else {
+                    avatarSrc = "data:image/svg+xml;utf8," + encodeURIComponent(
+                        '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" fill="#26090e"/><circle cx="48" cy="36" r="16" fill="#9f1239"/><path d="M18 86c5-17 18-26 30-26s25 9 30 26" fill="#9f1239"/></svg>'
+                    );
+                }
+                return { id, username, avatarSrc };
+            }
+
+            function getXp() {
+                return Math.max(0, Number(localStorage.getItem("mka_xp") || 0));
+            }
+
+            function setXp(val) {
+                localStorage.setItem("mka_xp", String(Math.max(0, Math.floor(val))));
+            }
+
+            function getOwned() {
+                const arr = parseJson(localStorage.getItem("mka_owned_items") || "[]", []);
+                return new Set(Array.isArray(arr) ? arr : []);
+            }
+
+            function saveOwned(set) {
+                localStorage.setItem("mka_owned_items", JSON.stringify(Array.from(set)));
+            }
+
+            let activeFilter = "all";
+
+            function syncPreview() {
+                const user = readUser();
+                const xp = getXp();
+                const activePlate = localStorage.getItem("mka_active_plate") || "";
+                const activeStyle = localStorage.getItem("mka_active_style") || "";
+                const activeTag = localStorage.getItem("mka_active_tag") || "";
+
+                document.getElementById("headerXpPill").textContent = `${xp} XP`;
+                document.getElementById("previewAvatar").src = user.avatarSrc;
+
+                const nameEl = document.getElementById("previewName");
+                nameEl.textContent = user.username;
+                ALL_GLOWS.forEach((cls) => nameEl.classList.remove(cls));
+                if (activeStyle && ALL_GLOWS.includes(activeStyle)) {
+                    nameEl.classList.add(activeStyle);
+                }
+
+                const stageEl = document.getElementById("previewStage");
+                ALL_PLATES.forEach((cls) => stageEl.classList.remove(cls));
+                if (activePlate && ALL_PLATES.includes(activePlate)) {
+                    stageEl.classList.add(activePlate);
+                }
+
+                const tagEl = document.getElementById("previewTag");
+                if (activeTag) {
+                    tagEl.hidden = false;
+                    tagEl.textContent = activeTag;
+                } else {
+                    tagEl.hidden = true;
+                }
+            }
+
+            function equipItem(item) {
+                if (item.type === "plate") {
+                    const cur = localStorage.getItem("mka_active_plate");
+                    localStorage.setItem("mka_active_plate", cur === item.plateClass ? "" : item.plateClass);
+                } else if (item.type === "glow") {
+                    const cur = localStorage.getItem("mka_active_style");
+                    localStorage.setItem("mka_active_style", cur === item.styleClass ? "" : item.styleClass);
+                } else if (item.type === "tag") {
+                    const cur = localStorage.getItem("mka_active_tag");
+                    localStorage.setItem("mka_active_tag", cur === item.tagText ? "" : item.tagText);
+                }
+                if (typeof window.mkaRefreshUserCosmetics === "function") {
+                    window.mkaRefreshUserCosmetics();
+                }
+                syncPreview();
+                renderShop();
+                showToast("Görünüm güncellendi");
+            }
+
+            function isEquipped(item) {
+                if (item.type === "plate") return (localStorage.getItem("mka_active_plate") || "") === item.plateClass;
+                if (item.type === "glow") return (localStorage.getItem("mka_active_style") || "") === item.styleClass;
+                if (item.type === "tag") return (localStorage.getItem("mka_active_tag") || "") === item.tagText;
+                return false;
+            }
+
+            function renderShop() {
+                const grid = document.getElementById("shopGrid");
+                const owned = getOwned();
+                const xp = getXp();
+
+                const visible = ITEMS.filter((i) => activeFilter === "all" || i.type === activeFilter);
+                grid.innerHTML = "";
+
+                visible.forEach((item) => {
+                    const hasItem = owned.has(item.id);
+                    const equipped = hasItem && isEquipped(item);
+                    const canAfford = xp >= item.price;
+
+                    const card = document.createElement("article");
+                    card.className = `card item-card ${item.plateClass || ""} ${equipped ? "is-equipped" : ""}`;
+
+                    const typeLabel = item.type === "plate" ? "İsim Plakası" : item.type === "glow" ? "Işık Stili" : "Etiket";
+
+                    card.innerHTML = `
+                        <div class="item-top">
+                            <span class="item-type">${typeLabel}</span>
+                            <span class="item-price">${item.price} XP</span>
+                        </div>
+                        <div class="item-swatch ${item.styleClass || ""}">
+                            <span>${item.swatchLabel}</span>
+                        </div>
+                        <h3 class="item-title">${item.name}</h3>
+                        <p class="item-desc">${item.desc}</p>
+                        <div class="item-actions"></div>
+                    `;
+
+                    const actions = card.querySelector(".item-actions");
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+
+                    if (!hasItem) {
+                        btn.className = `btn ${canAfford ? "btn-ruby" : "btn-disabled"}`;
+                        btn.disabled = !canAfford;
+                        btn.textContent = canAfford ? "XP ile Satın Al" : "Yetersiz XP";
+                        btn.addEventListener("click", () => {
+                            const currentXp = getXp();
+                            if (currentXp < item.price) {
+                                showToast("Yeterli XP yok");
+                                return;
+                            }
+                            setXp(currentXp - item.price);
+                            const nextOwned = getOwned();
+                            nextOwned.add(item.id);
+                            saveOwned(nextOwned);
+                            equipItem(item);
+                            showToast(`${item.name} satın alındı`);
+                        });
+                    } else {
+                        btn.className = `btn ${equipped ? "btn-equipped" : "btn-outline-ruby"}`;
+                        btn.textContent = equipped ? "Kuşanıldı (Kaldır)" : "Kuşan";
+                        btn.addEventListener("click", () => equipItem(item));
+                    }
+
+                    actions.appendChild(btn);
+                    grid.appendChild(card);
+                });
+            }
+
+            document.querySelectorAll(".tab-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    activeFilter = btn.dataset.filter;
+                    renderShop();
+                });
+            });
+
+            document.getElementById("clearCosmeticsBtn").addEventListener("click", () => {
+                localStorage.removeItem("mka_active_plate");
+                localStorage.removeItem("mka_active_style");
+                localStorage.removeItem("mka_active_tag");
+                if (typeof window.mkaRefreshUserCosmetics === "function") {
+                    window.mkaRefreshUserCosmetics();
+                }
+                syncPreview();
+                renderShop();
+                showToast("Varsayılan görünüme dönüldü");
+            });
+
+            syncPreview();
+            renderShop();
+        })();
+    </script>
+</body>
+</html>
