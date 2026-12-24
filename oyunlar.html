@@ -50,10 +50,13 @@
             width: 58px;
             height: 36px;
             object-fit: cover;
-            border-radius: 5px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: none;
+            border-radius: 7px;
+            padding: 2px;
+            background: rgba(159, 18, 57, 0.28);
+            border: 1.5px solid rgba(255, 36, 66, 0.95) !important;
+            box-shadow: 0 0 14px rgba(224, 36, 36, 0.78), inset 0 0 6px rgba(255, 59, 92, 0.35) !important;
             display: block;
+            flex-shrink: 0;
         }
         .mka-brand-box {
             display: inline-flex;
@@ -67,20 +70,22 @@
             flex-shrink: 0;
         }
         .mka-flag-wrap {
-            width: 28px;
-            height: 20px;
-            border-radius: 4px;
+            width: 34px;
+            height: 24px;
+            border-radius: 5px;
             overflow: hidden;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: #c8102e;
+            background: #b91c1c;
             flex-shrink: 0;
         }
         .mka-flag-wrap img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: center;
+            transform: scale(1.12);
             display: block;
         }
         .mka-brand-labels {
