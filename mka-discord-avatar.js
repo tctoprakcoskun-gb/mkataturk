@@ -17,31 +17,58 @@
         return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    function resolveAvatarUrl(user, meta) {
+    function readDiscordIdAndHash(user, meta) {
         var u = user || {};
         var m = meta || {};
+        var id = String(
+            m.id || u.id || u.discordId ||
+            localStorage.getItem("discordId") ||
+            sessionStorage.getItem("discordId") || ""
+        ).trim();
+        var hash = String(
+            m.avatar || u.avatar || u.discordAvatar ||
+            localStorage.getItem("discordAvatar") ||
+            sessionStorage.getItem("discordAvatar") || ""
+        ).trim();
 
-        // Sadece açıkça verilmiş yerel/özel URL varsa kullan; cdn.discordapp.com'a istek atma
-        var direct =
-            m.avatarUrl || u.avatarUrl || u.avatar_url ||
-            localStorage.getItem("discordAvatarUrl") ||
-            sessionStorage.getItem("discordAvatarUrl") || "";
-        direct = String(direct || "").trim();
-
-        if (!direct) {
+        if (!id || !hash) {
             try {
                 var raw = localStorage.getItem("mka_discord_user");
                 if (raw) {
                     var parsed = JSON.parse(raw);
-                    if (parsed && parsed.avatarUrl) direct = String(parsed.avatarUrl).trim();
+                    if (parsed) {
+                        if (!id && parsed.id) id = String(parsed.id).trim();
+                        if (!hash && parsed.avatar) hash = String(parsed.avatar).trim();
+                    }
                 }
             } catch (_) {}
         }
+        return { id: id, hash: hash };
+    }
 
-        if (direct && direct.indexOf("cdn.discordapp.com") === -1) {
-            return direct;
+    function buildCandidateUrls(user, meta) {
+        var u = user || {};
+        var m = meta || {};
+        var list = [];
+
+        var direct = String(
+            m.avatarUrl || u.avatarUrl || u.avatar_url ||
+            localStorage.getItem("discordAvatarUrl") ||
+            sessionStorage.getItem("discordAvatarUrl") || ""
+        ).trim();
+        if (direct) list.push(direct);
+
+        var info = readDiscordIdAndHash(user, meta);
+        if (info.id && info.hash) {
+            var ext = info.hash.indexOf("a_") === 0 ? "gif" : "png";
+            var cdnUrl = "https://cdn.discordapp.com/avatars/" +
+                encodeURIComponent(info.id) + "/" + encodeURIComponent(info.hash) + "." + ext + "?size=64";
+            // 1) Proxy üzerinden dene (reklam engelleyici CDN'i keserse)
+            list.push("https://images.weserv.nl/?url=" + encodeURIComponent(cdnUrl.replace(/^https?:\/\//, "")) + "&w=64&h=64&fit=cover");
+            // 2) Doğrudan CDN dene
+            list.push(cdnUrl);
         }
-        return "";
+        return list;
     }
 
     function applyToBadge(targetEl, username, meta) {
@@ -53,7 +80,7 @@
 
         var label = String(username || (ident && ident.username) || targetEl.textContent || "Oyuncu").trim();
         var fallbackSrc = makeMonogramDataUrl(label);
-        var src = resolveAvatarUrl(ident, meta) || fallbackSrc;
+        var candidates = buildCandidateUrls(ident, meta);
 
         var img = targetEl.querySelector("img.mka-discord-avatar");
         if (!img) {
@@ -65,18 +92,35 @@
             targetEl.prepend(img);
         }
 
+        var idx = 0;
         img.alt = label;
+
+        function tryNext() {
+            clearTimeout(img._mkaAvatarTimer);
+            if (idx >= candidates.length) {
+                img.src = fallbackSrc;
+                return;
+            }
+            var nextUrl = candidates[idx++];
+            img._mkaAvatarTimer = setTimeout(function () {
+                if (!img.complete || img.naturalWidth === 0) tryNext();
+            }, 1500);
+            img.src = nextUrl;
+        }
+
         img.onerror = function () {
-            if (img.src !== fallbackSrc) img.src = fallbackSrc;
+            tryNext();
         };
         img.onload = function () {
+            clearTimeout(img._mkaAvatarTimer);
             img.style.display = "inline-block";
         };
-        img.src = src;
+
+        tryNext();
     }
 
     window.MKA_DISCORD_AVATAR = {
-        resolveUrl: resolveAvatarUrl,
+        resolveUrl: function (user, meta) { return buildCandidateUrls(user, meta)[0] || ""; },
         applyToBadge: applyToBadge,
         makeMonogramDataUrl: makeMonogramDataUrl
     };
