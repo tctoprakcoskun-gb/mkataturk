@@ -3,341 +3,704 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MKA | Mustafa Kemal Atatürk Discord Sunucusu</title>
+    <title>Oyunlar ve Eğlence | 1881 - 193∞ MKA</title>
     <link rel="icon" type="image/png" href="atam.png?v=2">
-    <!-- Google Fonts: Cinzel ve Montserrat -->
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome İkon Kütüphanesi -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Bağlı CSS Dosyası -->
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="oyunlar.css">
+    <script>
+        (function () {
+            var fa = document.createElement("link");
+            fa.rel = "stylesheet";
+            fa.href = ["https://", "cdnjs", ".cloudflare.com", "/ajax/libs/font-awesome/6.4.0/css/all.min.css"].join("");
+            document.head.appendChild(fa);
+
+            var gf = document.createElement("link");
+            gf.rel = "stylesheet";
+            gf.href = ["https://", "fonts", ".googleapis.com", "/css2?family=Cinzel:wght@700;800;900&family=Montserrat:wght@400;500;600;700;800&display=swap"].join("");
+            document.head.appendChild(gf);
+        })();
+    </script>
+    <style>
+        header.mka-header {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1000 !important;
+            width: 100% !important;
+            background: #0a0204 !important;
+            border-bottom: 1px solid rgba(224, 36, 36, 0.35) !important;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55) !important;
+            padding: 0 !important;
+        }
+        .mka-header-inner {
+            max-width: 1440px;
+            height: 64px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 20px;
+        }
+        .mka-header-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .mka-atam-thumb {
+            width: 60px;
+            height: 38px;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 7px;
+            border: 1.5px solid #ff2442 !important;
+            box-shadow: 0 0 14px rgba(224, 36, 36, 0.85), inset 0 0 6px rgba(255, 59, 92, 0.35) !important;
+            display: block;
+            flex-shrink: 0;
+        }
+        .mka-brand-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 14px 5px 7px;
+            border-radius: 9px;
+            text-decoration: none;
+            background: linear-gradient(90deg, rgba(160, 14, 24, 0.88) 0%, rgba(36, 6, 10, 0.96) 100%) !important;
+            border: 1.5px solid rgba(255, 45, 70, 0.85) !important;
+            box-shadow: 0 0 12px rgba(224, 36, 36, 0.45) !important;
+            flex-shrink: 0;
+        }
+        .mka-flag-wrap {
+            width: 44px;
+            height: 28px;
+            border-radius: 5px;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #d90429;
+            flex-shrink: 0;
+        }
+        .mka-flag-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+        .mka-brand-labels {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.08;
+        }
+        .mka-brand-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+        .mka-brand-sub {
+            font-size: 7.5px;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            color: rgba(255, 228, 232, 0.85);
+        }
+        .mka-header-nav {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 22px;
+            min-width: 0;
+        }
+        .mka-header-nav a {
+            color: rgba(255, 255, 255, 0.88);
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: color 0.15s ease;
+        }
+        .mka-header-nav a:hover,
+        .mka-header-nav a.active {
+            color: #ffffff;
+        }
+        .mka-header-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        #discordUserBox {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #f9fafb;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        #discordUserBox .nav-user-dot {
+            display: none;
+        }
+        #discordUserBox .mka-discord-avatar {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .mka-page-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: #1a0508 !important;
+            border: 1.5px solid #ff2442 !important;
+            box-shadow: 0 0 12px rgba(224, 36, 36, 0.55) !important;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .mka-lobby-xp-wrap {
+            margin-top: 32px;
+        }
+        .leaderboard-box {
+            background: rgba(28, 6, 12, 0.92);
+            border: 1px solid rgba(190, 18, 60, 0.55);
+            border-radius: 14px;
+            padding: 20px;
+            color: #fff;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+        .leaderboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .leaderboard-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .leaderboard-header span {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        #leaderboardList {
+            max-height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 13px;
+            gap: 12px;
+        }
+        .leaderboard-row .lb-score {
+            font-weight: 700;
+            color: #fda4af;
+            white-space: nowrap;
+        }
+        @media (max-width: 1120px) {
+            .mka-header-nav {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
 
-    <!-- Üst Menü (Navbar) -->
-    <header class="navbar">
-        <div class="container nav-container">
-            <a href="index.html" class="logo-fancy">
-                <div class="logo-flag-box">
-                    <img src="türkbayragi.png" alt="Türk Bayrağı">
-                </div>
-                <div class="logo-text-group">
-                    <span class="logo-main">MKA</span>
-                    <span class="logo-sub">DİSCORD SUNUCUSU</span>
-                </div>
-            </a>
-            <nav class="nav-links">
-                <a href="index.html" class="active">Ana Sayfa</a>
+    <header class="mka-header">
+        <div class="mka-header-inner">
+            <div class="mka-header-left">
+                <img src="atam.png" alt="Mustafa Kemal Atatürk" class="mka-atam-thumb">
+                <a href="index.html" class="mka-brand-box">
+                    <span class="mka-flag-wrap">
+                        <img src="türkbayragi.png" alt="Türk Bayrağı">
+                    </span>
+                    <span class="mka-brand-labels">
+                        <span class="mka-brand-title">MKA</span>
+                        <span class="mka-brand-sub">DİSCORD SUNUCUSU</span>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="mka-header-nav" aria-label="Ana Menü">
+                <a href="index.html">Ana Sayfa</a>
                 <a href="ataturk-kosesi.html">Atatürk Köşesi</a>
-                <a href="kanallar.html">Kanallar & Oyunlar</a>
-                <a href="kurallar.html">Kurallar & Bilgi</a>
+                <a href="kanallar.html">Kanallar &amp; Oyunlar</a>
+                <a href="kurallar.html">Kurallar &amp; Bilgi</a>
                 <a href="yetkili-basvuru.html">Yetkili Başvuru</a>
                 <a href="destek.html">Destek</a>
             </nav>
-            <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-nav">
-                <i class="fa-brands fa-discord"></i> Sunucuya Katıl
-            </a>
-            <!-- Sağ Tarafa Eklenen Atatürk Görseli -->
-            <div class="nav-ataturk-bar-img">
-                <img src="atam.png" alt="Mustafa Kemal Atatürk">
+
+            <div class="mka-header-right">
+                <div class="nav-user-box unauthenticated" id="discordUserBox">
+                    <span class="nav-user-dot"></span>
+                    <span id="discordUsernameDisplay"></span>
+                </div>
+                <a href="oyunlar.html" class="mka-page-pill active">
+                    <i class="fa-solid fa-gamepad"></i> Oyunlar ve Eğlence
+                </a>
             </div>
         </div>
     </header>
 
-    <!-- Karşılama Alanı (Hero Section) -->
-    <section class="hero">
-        <div class="container hero-grid">
-            <!-- Sol Taraf: Yazılar ve Butonlar -->
-            <div class="hero-content">
-                <div class="badge">
-                    <span class="badge-dot"></span> RESMİ ATATÜRK DİSCORD SUNUCUSU
-                </div>
-                <h1>Fikirler Ölmez, <span>İzindeyiz!</span></h1>
-                <p class="hero-quote">"Benim naçiz vücudum elbet bir gün toprak olacaktır, ancak Türkiye Cumhuriyeti ilelebet payidar kalacaktır."</p>
-                <p class="hero-desc">
-                    Saygı, sevgi ve Cumhuriyet değerleri çerçevesinde buluştuğumuz; sohbet, tarih, kültür ve oyun dolu Discord topluluğumuza davetlisiniz.
-                </p>
-                <div class="hero-buttons">
-                    <a href="https://discord.gg/mkataturk" target="_blank" class="btn-primary">
-                        <i class="fa-brands fa-discord"></i> discord.gg/mkataturk
-                    </a>
-                    <a href="ataturk-kosesi.html" class="btn-secondary">
-                        <i class="fa-solid fa-book-open"></i> Atatürk Köşesini İncele
-                    </a>
-                </div>
-
-                <!-- Hızlı Bilgi Şeridi -->
-                <div class="hero-stats">
-                    <div class="stat-item">
-                        <span class="stat-num">1881 - 193∞</span>
-                        <span class="stat-label">Ebedi İzinde</span>
-                    </div>
-                    <div class="stat-divider"></div>
-                    <div class="stat-item">
-                        <span class="stat-num">7/24 Aktif</span>
-                        <span class="stat-label">Sohbet & Ses Odaları</span>
-                    </div>
-                    <div class="stat-divider"></div>
-                    <div class="stat-item">
-                        <span class="stat-num">14+ Oyun</span>
-                        <span class="stat-label">Özel Takım & Oda Sistemi</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Sağ Taraf: Orijinal Atatürk Bölümü + Hover ile Sağa Açılan Biyografi Paneli -->
-            <div class="hero-right">
-                <div class="hero-image">
-                    <img src="atatürk3.png" alt="Mustafa Kemal Atatürk">
-                    <div class="hover-cue">
-                        <i class="fa-solid fa-circle-info"></i> Tanımak için üzerine gelin
-                    </div>
-                </div>
-                <div class="ornate-nameplate">
-                    <span class="corner c-tl"></span>
-                    <span class="corner c-tr"></span>
-                    <span class="corner c-bl"></span>
-                    <span class="corner c-br"></span>
-                    <div class="nameplate-inner">
-                        <span class="wing">★ ━━</span>
-                        <span class="name-text">MUSTAFA KEMAL ATATÜRK</span>
-                        <span class="wing">━━ ★</span>
-                    </div>
-                </div>
-                <div class="ornate-dateplate">
-                    <span class="date-wings">❖</span>
-                    <span class="date-text">1881 - 193<span class="infinity-eight">∞</span></span>
-                    <span class="date-wings">❖</span>
-                </div>
-
-                <!-- Mouse İmleci Üzerine Geldiğinde Sağ Boşluğa Açılan Zarif Kart -->
-                <div class="ataturk-bio-drawer">
-                    <div class="bio-header">
-                        <span class="bio-badge"><i class="fa-solid fa-star"></i> KURUCU LİDER</span>
-                        <h3>Gazi Mustafa Kemal Atatürk</h3>
-                    </div>
-                    <div class="bio-body">
-                        <p>
-                            <strong>1881'de Selanik'te doğan</strong> Mustafa Kemal Atatürk, Osmanlı İmparatorluğu'nun en zorlu döneminde Çanakkale'den Sakarya'ya destansı zaferlerle <strong>Türk Kurtuluş Savaşı'nı</strong> zafere ulaştırdı.
-                        </p>
-                        <p>
-                            <strong>29 Ekim 1923'te Türkiye Cumhuriyeti'ni</strong> kurarak egemenliği kayıtsız şartsız millete teslim etti; eğitimden hukuka, bilimden kadın haklarına yaptığı devrimlerle çağdaş bir ülke inşa etti.
-                        </p>
-                        <div class="bio-highlight">
-                            <i class="fa-solid fa-heart"></i> Türk milleti için o, yalnızca bağımsızlığın mimarı değil; aklın, bilimin ve özgürlüğün ebedi yol göstericisidir.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Sunucu Kategorileri Vitrini -->
-    <section class="categories">
+    <section class="page-header">
         <div class="container">
-            <div class="section-title">
-                <span class="section-tag">TOPLULUK REHBERİ</span>
-                <h2>Sunucumuzda Neler Var?</h2>
-                <p>Zengin kanal yapımızla hem öğreniyor hem eğleniyoruz.</p>
-            </div>
-
-            <div class="bento-grid">
-                <div class="bento-card">
-                    <div class="card-top">
-                        <div class="card-icon"><i class="fa-solid fa-landmark"></i></div>
-                        <span class="card-tag">MİLLİ DEĞERLER</span>
-                    </div>
-                    <h3>Atatürk Köşesi</h3>
-                    <p>1881-193∞, Atatürk İlkeleri, Gençliğe Hitabe, İstiklal Marşı, 10. Yıl Nutku, Andımız ve Aziz Şehitlerimiz kanalları.</p>
-                    <a href="ataturk-kosesi.html" class="card-link">Sayfaya Git <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-
-                <div class="bento-card">
-                    <div class="card-top">
-                        <div class="card-icon"><i class="fa-solid fa-comments"></i></div>
-                        <span class="card-tag">AKTİF TOPLULUK</span>
-                    </div>
-                    <h3>Aktif Sohbet & Özel Ses Odaları</h3>
-                    <p>Sohbet, kendi ses kanalını oluşturma sistemi, şarkı öneri, geceye bir söz bırak, çekilişler ve seviye sistemi.</p>
-                    <a href="kanallar.html" class="card-link">Kanalları Gör <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-
-                <div class="bento-card">
-                    <div class="card-top">
-                        <div class="card-icon"><i class="fa-solid fa-dice"></i></div>
-                        <span class="card-tag">EĞLENCE</span>
-                    </div>
-                    <h3>Eğlence & Bot Oyunları</h3>
-                    <p>OwO, Kelime Oyunu, Sayı Sayma, Sayı Tahmin ve Boom kanallarıyla sunucu içi rekabet ve eğlence.</p>
-                    <a href="kanallar.html#eglence" class="card-link">Oyunları İncele <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-
-                <div class="bento-card">
-                    <div class="card-top">
-                        <div class="card-icon"><i class="fa-solid fa-gamepad"></i></div>
-                        <span class="card-tag">OYUN ARKADAŞI</span>
-                    </div>
-                    <h3>Oyuncu Bul (14+ Oyun)</h3>
-                    <p>Valorant, CS2, LoL, PUBG Mobile, Minecraft, FiveM GTA V, Goose Goose Duck, Roblox ve daha fazlası için takım arkadaşı bul.</p>
-                    <a href="kanallar.html#oyuncu-bul" class="card-link">Oyun Listesi <i class="fa-solid fa-arrow-right"></i></a>
-                </div>
-            </div>
+            <div class="badge"><i class="fa-solid fa-gamepad"></i> MKA OYUN ARENASI</div>
+            <h1>Oyunlar ve Eğlence</h1>
+            <p class="page-subtitle">Topluluk üyelerimize özel 4 Kişilik Okey masası, 2 Kişilik Amiral Battı, Satranç ve Adam Asmaca.</p>
         </div>
     </section>
 
-    <!-- Alt Bilgi (Footer) -->
-    <footer class="footer">
-        <div class="container footer-content">
-            <div class="footer-brand">
-                <h3>1881 - 193∞ MKA</h3>
-                <p>Mustafa Kemal Atatürk'ün izinde, saygı ve kardeşlik temelli Discord topluluğu.</p>
-            </div>
-            <div class="footer-links">
-                <h4>Hızlı Bağlantılar</h4>
-                <ul>
-                    <li><a href="index.html">Ana Sayfa</a></li>
-                    <li><a href="ataturk-kosesi.html">Atatürk Köşesi</a></li>
-                    <li><a href="kanallar.html">Kanallar & Oyunlar</a></li>
-                    <li><a href="kurallar.html">Kurallar & Kayıt</a></li>
-                    <li><a href="yetkili-basvuru.html">Yetkili Başvuru</a></li>
-                    <li><a href="destek.html">Destek</a></li>
-                </ul>
-            </div>
-            <div class="footer-invite">
-                <h4>Aramıza Katıl</h4>
-                <p>Hemen sunucuya gel, rolünü seç ve sohbete başla!</p>
-                <a href="https://discord.gg/mkataturk" target="_blank" class="btn-discord-footer">
-                    <i class="fa-brands fa-discord"></i> discord.gg/mkataturk
+    <section class="games-arena">
+        <div class="container">
+            <h2 class="lobby-title">Oyunlar</h2>
+            <div class="game-cards-grid">
+                <a href="okey.html" id="enterOkeyLobbyBtn" class="game-square-card">
+                    <div class="game-square-icon">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                        </svg>
+                    </div>
+                    <h3>Okey</h3>
+                    <span class="game-player-badge">4 Kişilik Masa</span>
+                    <span class="game-play-cta">Masaya Otur</span>
+                </a>
+
+                <a href="amiral-batti.html" id="enterBattleshipLobbyBtn" class="game-square-card">
+                    <div class="game-square-icon">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 20c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"></path>
+                            <path d="M4 16l2-6h12l2 6"></path>
+                            <path d="M12 10V4"></path>
+                            <path d="M12 4l4 2-4 2"></path>
+                        </svg>
+                    </div>
+                    <h3>Amiral Battı</h3>
+                    <span class="game-player-badge">2 Kişilik Savaş</span>
+                    <span class="game-play-cta">Limana Gir</span>
+                </a>
+
+                <a href="satranc.html" id="enterChessLobbyBtn" class="game-square-card">
+                    <div class="game-square-icon">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 21h8"></path>
+                            <path d="M12 3l2 4h-4l2-4z"></path>
+                            <path d="M9 7h6l1 6H8l1-6z"></path>
+                            <path d="M7 13h10l1 8H6l1-8z"></path>
+                        </svg>
+                    </div>
+                    <h3>Satranç</h3>
+                    <span class="game-player-badge">2 Kişilik Strateji</span>
+                    <span class="game-play-cta">Masaya Gir</span>
+                </a>
+
+                <a href="adam-asmaca.html" id="enterHangmanGameBtn" class="game-square-card">
+                    <div class="game-square-icon">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 20h14"></path>
+                            <path d="M9 20V4h8v3"></path>
+                            <circle cx="17" cy="10" r="2.2"></circle>
+                            <path d="M17 12.2v4.3"></path>
+                            <path d="M15 14h4"></path>
+                        </svg>
+                    </div>
+                    <h3>Adam Asmaca</h3>
+                    <span class="game-player-badge">Hızlı Kelime Oyunu</span>
+                    <span class="game-play-cta">Hemen Başla</span>
                 </a>
             </div>
+
+            <div class="mka-lobby-xp-wrap">
+                <aside class="leaderboard-box">
+                    <div class="leaderboard-header">
+                        <h3><i class="fa-solid fa-trophy" style="color:#ff6b6b;margin-right:6px;"></i>Seviye Sıralaması</h3>
+                        <span>Her 100 XP = +1 Seviye</span>
+                    </div>
+                    <div id="leaderboardList">
+                        <div style="opacity:0.7;font-size:13px;">Sıralama yükleniyor...</div>
+                    </div>
+                </aside>
+            </div>
         </div>
-        <div class="footer-bottom">
+    </section>
+
+    <footer class="footer">
+        <div class="container">
             <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
         </div>
     </footer>
-    <div class="mka-ai-widget">
-        <button id="mkaAiToggle" class="mka-ai-btn" title="MKA Asistan">
-            <i class="fa-solid fa-robot"></i>
-        </button>
 
-        <div id="mkaAiBox" class="mka-ai-box">
-            <div class="mka-ai-header">
-                <div class="mka-ai-title">
-                    <i class="fa-solid fa-star"></i>
-                    <div>
-                        <h4>MKA Asistan</h4>
-                        <span>Çevrimiçi • Topluluk & Tarih Botu</span>
-                    </div>
-                </div>
-                <button id="mkaAiClose" class="mka-ai-close"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <div id="mkaAiMessages" class="mka-ai-messages">
-                <div class="ai-msg bot">
-                    Merhaba! Ben <strong>MKA Asistan</strong>. Sunucumuz, kayıt işlemleri, yetkili alımı, oyun kanalları veya Atatürk hakkında merak ettiklerini bana sorabilirsin.
-                </div>
-            </div>
-
-            <div class="mka-ai-quick">
-                <button onclick="askQuick('Nasıl kayıt olurum?')">Nasıl kayıt olurum?</button>
-                <button onclick="askQuick('Yetkili alımı var mı?')">Yetkili alımı var mı?</button>
-                <button onclick="askQuick('Discord linki ne?')">Discord linki ne?</button>
-                <button onclick="askQuick('Atatürk\'ün doğum tarihi')">Atatürk'ün doğum tarihi</button>
-                <button onclick="askQuick('Sunucuda hangi oyun kanalları var')">Sunucuda hangi oyun kanalları var</button>
-            </div>
-
-            <div class="mka-ai-input">
-                <input type="text" id="mkaAiInput" placeholder="Bir soru yazın..." onkeypress="if(event.key==='Enter') sendMkaMsg()">
-                <button onclick="sendMkaMsg()"><i class="fa-solid fa-paper-plane"></i></button>
-            </div>
-        </div>
-    </div>
+    <script src="mka-discord-avatar.js?v=3"></script>
     <script>
-    document.addEventListener("DOMContentLoaded", function() {
-        const aiToggle = document.querySelector(".mka-ai-btn");
-        const aiBox = document.querySelector(".mka-ai-box");
-        const aiClose = document.querySelector(".mka-ai-close");
+        (function () {
+            "use strict";
 
-        if (aiToggle && aiBox) {
-            aiToggle.addEventListener("click", function() {
-                aiBox.classList.toggle("open");
-            });
-        }
-        if (aiClose && aiBox) {
-            aiClose.addEventListener("click", function() {
-                aiBox.classList.remove("open");
-            });
-        }
+            function safeParseJson(raw) {
+                if (!raw || typeof raw !== "string") return null;
+                try {
+                    return JSON.parse(raw);
+                } catch (_) {
+                    return null;
+                }
+            }
 
-        // OYUNLAR VE EĞLENCE TEK SEFERLİK DISCORD YETKİLENDİRME KONTROLÜ
-        const DISCORD_AUTH_URL = "https://discord.com/oauth2/authorize?client_id=1581301184604405842&response_type=token&redirect_uri=https%3A%2F%2Ftctoprakcoskun-gb.github.io%2Fmkataturk%2Foyunlar.html&scope=identify";
-        const gamesBtn = document.getElementById("gamesNavBtn");
+            function readStoredDiscordSession() {
+                const keys = ["mka_discord_user", "discordUser", "user"];
+                let parsedObj = null;
 
-        if (gamesBtn) {
-            gamesBtn.addEventListener("click", function (e) {
-                e.preventDefault();
-                const savedDiscordUser = localStorage.getItem("discordUsername");
+                for (const key of keys) {
+                    const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
+                    const parsed = safeParseJson(raw);
+                    if (parsed && typeof parsed === "object") {
+                        parsedObj = parsed;
+                        break;
+                    }
+                }
 
-                if (savedDiscordUser) {
-                    window.location.href = "oyunlar.html";
+                let username = "";
+                if (typeof window.getDiscordUsername === "function") {
+                    const fnUser = window.getDiscordUsername();
+                    if (fnUser && String(fnUser).trim()) {
+                        username = String(fnUser).trim();
+                    }
+                }
+
+                if (!username) {
+                    username = String(
+                        localStorage.getItem("discordUsername") ||
+                        sessionStorage.getItem("discordUsername") ||
+                        (parsedObj && (parsedObj.username || parsedObj.name || parsedObj.global_name)) ||
+                        ""
+                    ).trim();
+                }
+
+                const id = String(
+                    localStorage.getItem("discordId") ||
+                    sessionStorage.getItem("discordId") ||
+                    (parsedObj && (parsedObj.id || parsedObj.discordId)) ||
+                    ""
+                ).trim();
+
+                const rawAvatar = String(
+                    localStorage.getItem("discordAvatar") ||
+                    sessionStorage.getItem("discordAvatar") ||
+                    (parsedObj && (parsedObj.avatar || parsedObj.avatarUrl || parsedObj.avatar_url)) ||
+                    ""
+                ).trim();
+
+                let avatarHash = "";
+                let avatarUrl = "";
+
+                if (rawAvatar.indexOf("http://") === 0 || rawAvatar.indexOf("https://") === 0 || rawAvatar.indexOf("data:") === 0) {
+                    avatarUrl = rawAvatar;
+                    const match = rawAvatar.match(/\/avatars\/\d+\/([a-zA-Z0-9_-]+)\.(png|jpg|jpeg|webp|gif)/i);
+                    if (match && match[1]) avatarHash = match[1];
                 } else {
-                    window.location.href = DISCORD_AUTH_URL;
+                    avatarHash = rawAvatar;
+                }
+
+                return {
+                    id: id,
+                    username: username,
+                    avatar: avatarHash,
+                    avatarUrl: avatarUrl
+                };
+            }
+
+            function readStoredDiscordUser() {
+                return readStoredDiscordSession().username;
+            }
+
+            function applyBadgeState(username, metaOverride) {
+                const box = document.getElementById("discordUserBox");
+                const nameEl = document.getElementById("discordUsernameDisplay");
+                if (!box || !nameEl) return;
+
+                const session = readStoredDiscordSession();
+                const finalUsername = String(username || session.username || "").trim();
+
+                if (!finalUsername) {
+                    nameEl.textContent = "";
+                    box.classList.add("unauthenticated");
+                    box.style.display = "none";
+                    return;
+                }
+
+                nameEl.textContent = finalUsername;
+                box.classList.remove("unauthenticated");
+                box.style.display = "inline-flex";
+                box.style.alignItems = "center";
+                box.style.gap = "8px";
+
+                const meta = Object.assign(
+                    {
+                        id: session.id,
+                        avatar: session.avatar,
+                        avatarUrl: session.avatarUrl
+                    },
+                    metaOverride || {}
+                );
+
+                if (window.MKA_DISCORD_AVATAR && typeof window.MKA_DISCORD_AVATAR.applyToBadge === "function") {
+                    window.MKA_DISCORD_AVATAR.applyToBadge(box, finalUsername, meta);
+                }
+            }
+
+            window.mkaApplyDiscordBadge = applyBadgeState;
+            window.mkaReadDiscordUser = readStoredDiscordUser;
+            window.mkaReadDiscordSession = readStoredDiscordSession;
+
+            applyBadgeState(readStoredDiscordUser());
+
+            window.addEventListener("storage", function (e) {
+                if (!e || !e.key) return;
+                if (
+                    e.key === "discordUsername" ||
+                    e.key === "discordId" ||
+                    e.key === "discordAvatar" ||
+                    e.key === "discordAvatarUrl" ||
+                    e.key === "mka_discord_user"
+                ) {
+                    applyBadgeState(readStoredDiscordUser());
                 }
             });
+        })();
+    </script>
+
+    <script type="module" src="./firebase-config.js"></script>
+    <script type="module">
+        function buildAvatarUrl(user) {
+            if (!user) return "";
+            if (user.avatar_url && typeof user.avatar_url === "string") return user.avatar_url;
+            if (user.avatarUrl && typeof user.avatarUrl === "string") return user.avatarUrl;
+            if (user.avatar && typeof user.avatar === "string") {
+                if (user.avatar.indexOf("http") === 0) return user.avatar;
+                if (user.id) {
+                    const ext = user.avatar.indexOf("a_") === 0 ? "gif" : "png";
+                    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=128`;
+                }
+            }
+            return "";
         }
-    });
 
-    function askQuick(text) {
-        const aiInput = document.getElementById("mkaAiInput");
-        if (aiInput) {
-            aiInput.value = text;
-            sendMkaMsg();
+        function syncUserToDatabase(user) {
+            if (!user || !user.id || !user.username) return;
+            const avatarUrl = buildAvatarUrl(user);
+            const payload = {
+                discordId: String(user.id),
+                username: String(user.username),
+                avatar: user.avatar || "",
+                avatarUrl: avatarUrl,
+                lastSeen: Date.now(),
+                page: "oyunlar.html"
+            };
+
+            try {
+                localStorage.setItem("mka_discord_user", JSON.stringify({
+                    id: String(user.id),
+                    name: String(user.username),
+                    username: String(user.username),
+                    avatar: avatarUrl || user.avatar || "",
+                    avatarUrl: avatarUrl
+                }));
+            } catch (_) {}
+
+            if (window.db && typeof window.db.ref === "function") {
+                window.db.ref("users/" + user.id).set(payload).catch(() => {});
+            }
         }
-    }
 
-    async function sendMkaMsg() {
-        const aiInput = document.getElementById("mkaAiInput");
-        const aiMessages = document.getElementById("mkaAiMessages");
-        if (!aiInput || !aiMessages) return;
+        function handleAuthenticatedUser(user) {
+            if (!user || !user.username) return;
+            const avatarUrl = buildAvatarUrl(user);
 
-        const text = aiInput.value.trim();
-        if (!text) return;
+            try {
+                localStorage.setItem("discordUsername", String(user.username));
+                sessionStorage.setItem("discordUsername", String(user.username));
 
-        appendMsg(text, "user");
-        aiInput.value = "";
+                if (user.id) {
+                    localStorage.setItem("discordId", String(user.id));
+                    sessionStorage.setItem("discordId", String(user.id));
+                }
+                if (user.avatar) {
+                    localStorage.setItem("discordAvatar", String(user.avatar));
+                    sessionStorage.setItem("discordAvatar", String(user.avatar));
+                }
+                if (avatarUrl) {
+                    localStorage.setItem("discordAvatarUrl", avatarUrl);
+                    sessionStorage.setItem("discordAvatarUrl", avatarUrl);
+                }
+            } catch (_) {}
 
-        const loadingId = "loading-" + Date.now();
-        appendMsg("MKA Asistan düşünüyor...", "bot", loadingId);
+            if (typeof window.mkaApplyDiscordBadge === "function") {
+                window.mkaApplyDiscordBadge(user.username, {
+                    id: user.id || "",
+                    avatar: user.avatar || "",
+                    avatarUrl: avatarUrl
+                });
+            }
 
-        const workerUrl = "https://" + "mka-sistem.tctoprakcoskun.workers.dev";
+            syncUserToDatabase(user);
+        }
 
-        try {
-            const response = await fetch(workerUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ message: text })
+        function bindAuthGuards() {
+            const buttonIds = [
+                "enterOkeyLobbyBtn",
+                "enterBattleshipLobbyBtn",
+                "enterChessLobbyBtn",
+                "enterHangmanGameBtn"
+            ];
+
+            for (const btnId of buttonIds) {
+                const btn = document.getElementById(btnId);
+                if (!btn || btn.dataset.mkaAuthBound === "1") continue;
+                btn.dataset.mkaAuthBound = "1";
+                btn.addEventListener("click", function (e) {
+                    const activeUser = typeof window.mkaReadDiscordUser === "function"
+                        ? window.mkaReadDiscordUser()
+                        : "";
+                    if (!activeUser) {
+                        e.preventDefault();
+                        alert("Oyuna girmek için önce Discord ile yetkilendirme yapmalısınız.");
+                    }
+                });
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            bindAuthGuards();
+
+            const hashStr = window.location.hash ? window.location.hash.slice(1) : "";
+            const fragment = new URLSearchParams(hashStr);
+            const accessToken = fragment.get("access_token");
+            const tokenType = fragment.get("token_type") || "Bearer";
+
+            if (accessToken) {
+                fetch("https://discord.com/api/users/@me", {
+                    headers: { authorization: `${tokenType} ${accessToken}` }
+                })
+                    .then((res) => (res.ok ? res.json() : null))
+                    .then((user) => {
+                        window.history.replaceState({}, document.title, "oyunlar.html");
+                        if (user && user.username) {
+                            handleAuthenticatedUser(user);
+                        } else if (typeof window.mkaApplyDiscordBadge === "function") {
+                            window.mkaApplyDiscordBadge("");
+                        }
+                    })
+                    .catch(() => {
+                        window.history.replaceState({}, document.title, "oyunlar.html");
+                        if (typeof window.mkaApplyDiscordBadge === "function") {
+                            window.mkaApplyDiscordBadge("");
+                        }
+                    });
+                return;
+            }
+
+            const session = typeof window.mkaReadDiscordSession === "function"
+                ? window.mkaReadDiscordSession()
+                : { id: "", username: "", avatar: "", avatarUrl: "" };
+
+            if (session.username) {
+                if (typeof window.mkaApplyDiscordBadge === "function") {
+                    window.mkaApplyDiscordBadge(session.username, session);
+                }
+                if (session.id) {
+                    syncUserToDatabase(session);
+                }
+            } else if (typeof window.mkaApplyDiscordBadge === "function") {
+                window.mkaApplyDiscordBadge("");
+            }
+
+            setTimeout(function () {
+                const latest = typeof window.mkaReadDiscordSession === "function"
+                    ? window.mkaReadDiscordSession()
+                    : null;
+                if (latest && latest.username && typeof window.mkaApplyDiscordBadge === "function") {
+                    window.mkaApplyDiscordBadge(latest.username, latest);
+                }
+            }, 450);
+        });
+    </script>
+
+    <script src="mka-xp.js"></script>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+        const app = getApps()[0] || initializeApp({
+            databaseURL: "https://ataturk-okey-default-rtdb.firebaseio.com"
+        });
+        const db = getDatabase(app);
+        const listEl = document.getElementById("leaderboardList");
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        if (listEl) {
+            onValue(ref(db, "leaderboard"), (snap) => {
+                const val = snap.exists() ? snap.val() : null;
+                if (!val) {
+                    listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
+                    return;
+                }
+
+                const rows = Object.values(val)
+                    .filter((u) => u && u.username)
+                    .sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
+
+                if (!rows.length) {
+                    listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = rows.map((u, idx) => {
+                    const xp = Number(u.xp) || 0;
+                    const level = Number(u.level) || (Math.floor(xp / 100) + 1);
+                    const wins = Number(u.wins) || 0;
+                    return `
+                        <div class="leaderboard-row">
+                            <div><strong>#${idx + 1}</strong> ${escapeHtml(u.username)} <span style="opacity:0.7;">(Galibiyet: ${wins})</span></div>
+                            <div class="lb-score">Sv. ${level} • ${xp} XP</div>
+                        </div>
+                    `;
+                }).join("");
             });
-            const data = await response.json();
-            const loadingEl = document.getElementById(loadingId);
-            if (loadingEl) loadingEl.innerHTML = data.reply;
-        } catch (err) {
-            const loadingEl = document.getElementById(loadingId);
-            if (loadingEl) loadingEl.innerHTML = 'Şu an bağlantı kurulamadı, lütfen sunucumuzdaki <strong>#destek</strong> kanalından bize ulaşın.';
         }
-    }
-
-    function appendMsg(text, sender, id) {
-        const aiMessages = document.getElementById("mkaAiMessages");
-        const div = document.createElement("div");
-        div.className = "ai-msg " + sender;
-        if (id) div.id = id;
-        div.innerHTML = text;
-        aiMessages.appendChild(div);
-        aiMessages.scrollTop = aiMessages.scrollHeight;
-    }
-</script>
-
-
-<script src="auth.js"></script>    
+    </script>
 </body>
 </html>
