@@ -3,108 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MKA • İsim Şehir</title>
+  <title>ATATÜRK SUNUCUSU • İSİM ŞEHİR LOBİSİ</title>
   <link rel="icon" type="image/png" href="atam.png">
   <link rel="stylesheet" href="isim-sehir.css" />
 </head>
 <body>
-  <div class="mka-shell">
-    <header class="mka-topbar">
-      <div class="mka-brand">
-        <span class="mka-brand-mark"></span>
-        <span>İsim Şehir</span>
+  <div class="okey-shell">
+    <!-- ÜST BAR (Okey Lobisi ile birebir) -->
+    <header class="okey-topbar">
+      <div class="okey-topbar-left">
+        <a href="oyunlar.html" class="okey-back-btn" id="backToGamesBtn">← Oyunlar</a>
+        <button type="button" class="okey-back-btn" id="backToLobbyBtn" style="display:none;">← Lobiye Dön</button>
+        <span class="okey-title">ATATÜRK SUNUCUSU • İSİM ŞEHİR LOBİSİ</span>
       </div>
-      <div class="mka-top-actions">
-        <span class="mka-badge" id="adminBadge" style="display:none;">Admin</span>
-        <button type="button" class="mka-btn mka-btn-ghost" id="backToLobbyBtn" style="display:none;">Lobiye Dön</button>
-        <a href="oyunlar.html" class="mka-btn mka-btn-ghost">Oyunlar</a>
+      <div class="okey-topbar-right">
+        <div class="okey-user-pill">
+          <span class="okey-status-dot"></span>
+          <span id="currentUserName">Oyuncu</span>
+        </div>
       </div>
     </header>
 
     <!-- LOBİ EKRANI -->
-    <section id="lobbyView" class="mka-lobby">
-      <div class="mka-lobby-head">
-        <div>
-          <h1>İsim Şehir Lobisi</h1>
-          <p>Sabit 5 kişilik oda kur veya açık odalara katıl.</p>
-        </div>
-        <div class="mka-lobby-controls">
-          <input type="text" id="roomSearchInput" class="mka-input" placeholder="Oda ara..." />
-          <button type="button" class="mka-btn mka-btn-primary" id="openCreateRoomBtn">Oda Kur</button>
-        </div>
+    <main id="lobbyView" class="okey-lobby-layout">
+      <!-- Sol Ana Alan -->
+      <div class="okey-main-col">
+        <!-- Yeni Oda Kur -->
+        <section class="okey-card">
+          <h2>Yeni İsim Şehir Odası Kur</h2>
+          <p class="okey-sub">Oda adını yaz; her oda sabit 5 kişiliktir, oda kodunu dilediğin arkadaşlarınla paylaş.</p>
+          <form id="createRoomForm" class="okey-create-row" autocomplete="off">
+            <input type="text" id="roomNameInput" class="okey-input" maxlength="32" placeholder="Örn: Gece Yarışı, Atatürk Odası..." required />
+            <button type="submit" class="okey-btn-primary">Oda Kur</button>
+          </form>
+        </section>
+
+        <!-- Mevcut Odalar -->
+        <section class="okey-card okey-rooms-panel">
+          <div class="okey-panel-head">
+            <h2>Mevcut İsim Şehir Odaları</h2>
+            <span class="okey-live-badge">● CANLI</span>
+          </div>
+          <div id="roomsList" class="okey-rooms-list"></div>
+        </section>
       </div>
 
-      <div id="roomsGrid" class="mka-rooms-grid"></div>
-    </section>
-
-    <!-- ODA KURMA MODALI -->
-    <div id="createRoomModal" class="mka-modal" aria-hidden="true">
-      <div class="mka-modal-card">
-        <div class="mka-modal-head">
-          <h2>Yeni Oda Kur</h2>
-          <button type="button" class="mka-icon-btn" id="closeCreateRoomBtn">✕</button>
+      <!-- Sağ Lobi Sohbeti -->
+      <aside class="okey-card okey-chat-col">
+        <div class="okey-chat-head">
+          <h2>Lobi Sohbeti</h2>
+          <p class="okey-sub">Sunucudaki tüm oyuncularla konuş</p>
         </div>
-        <form id="createRoomForm" class="mka-form">
-          <label class="mka-label">
-            Oda Adı
-            <input type="text" id="roomNameInput" class="mka-input" maxlength="28" placeholder="Oda adı gir..." required />
-          </label>
-          <div class="mka-fixed-info">
-            <span>Kapasite</span>
-            <strong>5 Kişilik</strong>
-          </div>
-          <div class="mka-modal-actions">
-            <button type="button" class="mka-btn mka-btn-ghost" id="cancelCreateRoomBtn">İptal</button>
-            <button type="submit" class="mka-btn mka-btn-primary">Oluştur</button>
-          </div>
+        <div id="chatMessages" class="okey-chat-messages"></div>
+        <form id="chatForm" class="okey-chat-form" autocomplete="off">
+          <input type="text" id="chatInput" class="okey-input" maxlength="180" placeholder="Lobiye mesaj yaz..." />
+          <button type="submit" class="okey-btn-primary">Gönder</button>
         </form>
-      </div>
-    </div>
+      </aside>
+    </main>
 
     <!-- OYUN EKRANI -->
-    <section id="gameView" class="mka-game" style="display:none;">
-      <div class="mka-game-bar">
-        <div class="mka-room-meta">
+    <section id="gameView" class="okey-game-wrap" style="display:none;">
+      <div class="okey-card okey-game-bar">
+        <div class="okey-game-meta">
           <strong id="activeRoomTitle">Oda</strong>
-          <span class="mka-badge" id="activeRoomCount">1/5</span>
-          <span class="mka-badge" id="activeRoundBadge">Tur 1</span>
+          <span class="okey-chip" id="activeRoomCount">1/5</span>
+          <span class="okey-chip" id="activeRoundBadge">Tur 1</span>
         </div>
-        <div class="mka-letter-card">
-          <span>Harf</span>
+        <div class="okey-letter-box">
+          <span>HARF</span>
           <strong id="targetLetter">A</strong>
         </div>
-        <div class="mka-timer-box">
-          <span>Süre</span>
+        <div class="okey-timer-box">
+          <span>SÜRE</span>
           <strong id="timerText">60s</strong>
         </div>
       </div>
 
-      <div class="mka-progress">
-        <div class="mka-progress-fill" id="timerFill"></div>
+      <div class="okey-progress">
+        <div class="okey-progress-fill" id="timerFill"></div>
       </div>
 
-      <form id="roundForm" class="mka-board" autocomplete="off">
-        <div class="mka-fields" id="categoriesGrid"></div>
-
-        <div class="mka-board-actions">
-          <div class="mka-score-summary">
+      <form id="roundForm" class="okey-card okey-board" autocomplete="off">
+        <div class="okey-fields" id="categoriesGrid"></div>
+        <div class="okey-board-actions">
+          <div class="okey-scores">
             <span>Puan: <strong id="totalScoreText">0</strong></span>
             <span>XP: <strong id="earnedXpText">0</strong></span>
           </div>
-          <div class="mka-action-btns">
-            <button type="button" class="mka-btn mka-btn-ghost" id="rerollLetterBtn">Yeni Harf</button>
-            <button type="submit" class="mka-btn mka-btn-primary" id="submitRoundBtn">Turu Bitir</button>
-            <button type="button" class="mka-btn mka-btn-primary" id="nextRoundBtn" style="display:none;">Sonraki Tur</button>
+          <div class="okey-action-btns">
+            <button type="button" class="okey-back-btn" id="rerollLetterBtn">Yeni Harf</button>
+            <button type="submit" class="okey-btn-primary" id="submitRoundBtn">Turu Bitir</button>
+            <button type="button" class="okey-btn-primary" id="nextRoundBtn" style="display:none;">Sonraki Tur</button>
           </div>
         </div>
       </form>
 
-      <div id="roundResult" class="mka-result" style="display:none;">
-        <div class="mka-result-head">
-          <h3 id="resultTitle">Tur Sonucu</h3>
-          <span class="mka-badge" id="resultBadge">0 Puan</span>
+      <div id="roundResult" class="okey-card okey-result" style="display:none;">
+        <div class="okey-panel-head">
+          <h2 id="resultTitle">Tur Sonucu</h2>
+          <span class="okey-chip" id="resultBadge">0 Puan</span>
         </div>
-        <div id="resultList" class="mka-result-list"></div>
+        <div id="resultList" class="okey-result-list"></div>
       </div>
     </section>
   </div>
@@ -118,9 +118,9 @@
       var ROUND_SECONDS = 60;
       var XP_PER_ROUND = 5;
       var XP_SCORE_THRESHOLD = 35;
-      var ROOMS_STORAGE_KEY = "mka_isim_sehir_rooms_v3";
-      var USED_LETTERS_KEY = "mka_isim_sehir_letters_v3";
-
+      var ROOMS_STORAGE_KEY = "mka_isim_sehir_rooms_v4";
+      var CHAT_STORAGE_KEY = "mka_isim_sehir_chat_v4";
+      var USED_LETTERS_KEY = "mka_isim_sehir_letters_v4";
       var ADMIN_IDS = ["1270392781399130168"];
 
       var CATEGORIES = [
@@ -139,18 +139,17 @@
       ];
 
       var els = {
-        adminBadge: document.getElementById("adminBadge"),
+        currentUserName: document.getElementById("currentUserName"),
+        backToGamesBtn: document.getElementById("backToGamesBtn"),
+        backToLobbyBtn: document.getElementById("backToLobbyBtn"),
         lobbyView: document.getElementById("lobbyView"),
         gameView: document.getElementById("gameView"),
-        backToLobbyBtn: document.getElementById("backToLobbyBtn"),
-        roomsGrid: document.getElementById("roomsGrid"),
-        roomSearchInput: document.getElementById("roomSearchInput"),
-        openCreateRoomBtn: document.getElementById("openCreateRoomBtn"),
-        createRoomModal: document.getElementById("createRoomModal"),
-        closeCreateRoomBtn: document.getElementById("closeCreateRoomBtn"),
-        cancelCreateRoomBtn: document.getElementById("cancelCreateRoomBtn"),
         createRoomForm: document.getElementById("createRoomForm"),
         roomNameInput: document.getElementById("roomNameInput"),
+        roomsList: document.getElementById("roomsList"),
+        chatMessages: document.getElementById("chatMessages"),
+        chatForm: document.getElementById("chatForm"),
+        chatInput: document.getElementById("chatInput"),
         activeRoomTitle: document.getElementById("activeRoomTitle"),
         activeRoomCount: document.getElementById("activeRoomCount"),
         activeRoundBadge: document.getElementById("activeRoundBadge"),
@@ -172,6 +171,7 @@
 
       var state = {
         rooms: [],
+        chat: [],
         activeRoomId: null,
         round: 1,
         letter: "A",
@@ -201,6 +201,14 @@
         return Boolean(ident.id && ADMIN_IDS.indexOf(ident.id) !== -1);
       }
 
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function loadRooms() {
         try {
           var raw = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || "[]");
@@ -211,83 +219,72 @@
       }
 
       function saveRooms(rooms) {
-        try {
-          localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(rooms));
-        } catch (_) {}
+        try { localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(rooms)); } catch (_) {}
         if (window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.write === "function") {
-          try {
-            window.MKA_DB_BRIDGE.write("rooms/isim-sehir", rooms);
-          } catch (_) {}
+          try { window.MKA_DB_BRIDGE.write("rooms/isim-sehir", rooms); } catch (_) {}
         }
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+      function loadChat() {
+        try {
+          var raw = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || "[]");
+          return Array.isArray(raw) ? raw : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveChat(chat) {
+        try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chat.slice(-50))); } catch (_) {}
       }
 
       function renderRooms() {
         var admin = isAdmin();
-        els.adminBadge.style.display = admin ? "inline-flex" : "none";
-
-        var q = (els.roomSearchInput.value || "").trim().toLocaleLowerCase("tr-TR");
-        var list = state.rooms.filter(function (r) {
-          if (!q) return true;
-          return r.name.toLocaleLowerCase("tr-TR").indexOf(q) !== -1 ||
-                 r.id.toLocaleLowerCase("tr-TR").indexOf(q) !== -1;
-        });
-
-        if (!list.length) {
-          els.roomsGrid.innerHTML = '<div class="mka-empty">Henüz açık oda yok. Sağ üstten Oda Kur ile yeni oda aç.</div>';
+        if (!state.rooms.length) {
+          els.roomsList.innerHTML = "";
           return;
         }
 
-        els.roomsGrid.innerHTML = list.map(function (room) {
+        els.roomsList.innerHTML = state.rooms.map(function (room) {
           var isFull = room.players >= MAX_PLAYERS;
-          var adminControls = admin
-            ? '<button type="button" class="mka-btn mka-btn-ghost" data-reset-room="' + room.id + '">Sıfırla</button>' +
-              '<button type="button" class="mka-btn mka-btn-ghost" data-delete-room="' + room.id + '">Sil</button>'
+          var adminBtns = admin
+            ? '<button type="button" class="okey-back-btn" data-reset-room="' + room.id + '">Sıfırla</button>' +
+              '<button type="button" class="okey-back-btn okey-danger-btn" data-delete-room="' + room.id + '">Sil</button>'
             : "";
 
           return (
-            '<article class="mka-room-card">' +
-              '<div class="mka-room-top">' +
-                '<span class="mka-room-code">' + room.id + '</span>' +
-                '<span class="mka-badge">' + room.players + '/' + MAX_PLAYERS + '</span>' +
+            '<div class="okey-room-item">' +
+              '<div class="okey-room-info">' +
+                '<strong>' + escapeHtml(room.name) + '</strong>' +
+                '<span class="okey-room-meta">' + room.id + ' • ' + room.players + '/' + MAX_PLAYERS + ' Kişi</span>' +
               '</div>' +
-              '<h3 class="mka-room-name">' + escapeHtml(room.name) + '</h3>' +
-              '<div class="mka-room-foot">' +
-                '<div class="mka-room-actions">' +
-                  adminControls +
-                  '<button type="button" class="mka-btn mka-btn-primary" data-join-room="' + room.id + '" ' + (isFull ? "disabled" : "") + '>' +
-                    (isFull ? "Dolu" : "Katıl") +
-                  '</button>' +
-                '</div>' +
+              '<div class="okey-room-btns">' +
+                adminBtns +
+                '<button type="button" class="okey-btn-primary" data-join-room="' + room.id + '" ' + (isFull ? "disabled" : "") + '>' +
+                  (isFull ? "Dolu" : "Katıl") +
+                '</button>' +
               '</div>' +
-            '</article>'
+            '</div>'
           );
         }).join("");
       }
 
-      function openCreateModal() {
-        els.roomNameInput.value = "";
-        els.createRoomModal.classList.add("is-open");
-        els.createRoomModal.setAttribute("aria-hidden", "false");
-        setTimeout(function () { els.roomNameInput.focus(); }, 20);
-      }
-
-      function closeCreateModal() {
-        els.createRoomModal.classList.remove("is-open");
-        els.createRoomModal.setAttribute("aria-hidden", "true");
+      function renderChat() {
+        els.chatMessages.innerHTML = state.chat.map(function (msg) {
+          return (
+            '<div class="okey-chat-msg">' +
+              '<span class="okey-chat-user">' + escapeHtml(msg.user) + ':</span> ' +
+              '<span class="okey-chat-text">' + escapeHtml(msg.text) + '</span>' +
+            '</div>'
+          );
+        }).join("");
+        els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
       }
 
       function createRoom(name) {
         var ident = getCurrentIdentity();
         var room = {
-          id: "ODA-" + Math.floor(100 + Math.random() * 899),
+          id: "IS-" + Math.floor(100 + Math.random() * 899),
           name: (name || "Oda").trim(),
           players: 1,
           capacity: MAX_PLAYERS,
@@ -320,6 +317,7 @@
 
         els.lobbyView.style.display = "none";
         els.gameView.style.display = "block";
+        els.backToGamesBtn.style.display = "none";
         els.backToLobbyBtn.style.display = "inline-flex";
 
         startRound(pickRandomLetter(false));
@@ -329,8 +327,9 @@
         clearInterval(state.timerId);
         state.activeRoomId = null;
         els.gameView.style.display = "none";
+        els.lobbyView.style.display = "grid";
         els.backToLobbyBtn.style.display = "none";
-        els.lobbyView.style.display = "block";
+        els.backToGamesBtn.style.display = "inline-flex";
         renderRooms();
       }
 
@@ -358,10 +357,10 @@
       function buildCategoryInputs() {
         els.categoriesGrid.innerHTML = CATEGORIES.map(function (cat) {
           return (
-            '<div class="mka-field' + (cat.wide ? " is-wide" : "") + '">' +
+            '<div class="okey-field' + (cat.wide ? " is-wide" : "") + '">' +
               '<label for="input_' + cat.id + '">' + cat.label + '</label>' +
-              '<input type="text" id="input_' + cat.id + '" class="mka-input" placeholder="' + cat.placeholder + '" />' +
-              '<small class="mka-hint" id="hint_' + cat.id + '"></small>' +
+              '<input type="text" id="input_' + cat.id + '" class="okey-input" placeholder="' + cat.placeholder + '" />' +
+              '<small class="okey-hint" id="hint_' + cat.id + '"></small>' +
             '</div>'
           );
         }).join("");
@@ -383,18 +382,18 @@
         var val = trUpper(raw);
         if (!val) {
           hint.textContent = "";
-          hint.className = "mka-hint";
+          hint.className = "okey-hint";
           return;
         }
         if (val.charAt(0) !== state.letter) {
           hint.textContent = state.letter + " ile başlamalı";
-          hint.className = "mka-hint is-err";
+          hint.className = "okey-hint is-err";
         } else if (val.replace(/\s+/g, "").length < 2) {
           hint.textContent = "En az 2 harf";
-          hint.className = "mka-hint is-warn";
+          hint.className = "okey-hint is-warn";
         } else {
           hint.textContent = "Uygun";
-          hint.className = "mka-hint is-ok";
+          hint.className = "okey-hint is-ok";
         }
       }
 
@@ -435,7 +434,7 @@
           input.value = "";
           input.disabled = false;
           hint.textContent = "";
-          hint.className = "mka-hint";
+          hint.className = "okey-hint";
         });
 
         startTimer();
@@ -478,12 +477,12 @@
             status = "Geçerli";
           }
           score += pts;
-          return '<div class="mka-result-row"><span>' + it.label + '</span><span>' + (it.val || "—") + '</span><span>' + status + '</span><strong>+' + pts + '</strong></div>';
+          return '<div class="okey-result-row"><span>' + it.label + '</span><span>' + (it.val || "—") + '</span><span>' + status + '</span><strong>+' + pts + '</strong></div>';
         });
 
         if (valid === CATEGORIES.length) {
           score += 15;
-          rows.push('<div class="mka-result-row"><span>Tam İsabet Bonusu</span><span>5/5</span><span>Bonus</span><strong>+15</strong></div>');
+          rows.push('<div class="okey-result-row"><span>Tam İsabet</span><span>5/5</span><span>Bonus</span><strong>+15</strong></div>');
         }
 
         state.totalScore += score;
@@ -509,25 +508,19 @@
         els.nextRoundBtn.style.display = "inline-flex";
       }
 
-      els.roomSearchInput.addEventListener("input", renderRooms);
-      els.openCreateRoomBtn.addEventListener("click", openCreateModal);
-      els.closeCreateRoomBtn.addEventListener("click", closeCreateModal);
-      els.cancelCreateRoomBtn.addEventListener("click", closeCreateModal);
-
       els.createRoomForm.addEventListener("submit", function (e) {
         e.preventDefault();
         var name = els.roomNameInput.value;
-        closeCreateModal();
+        els.roomNameInput.value = "";
         createRoom(name);
       });
 
-      els.roomsGrid.addEventListener("click", function (e) {
+      els.roomsList.addEventListener("click", function (e) {
         var joinBtn = e.target.closest("[data-join-room]");
         if (joinBtn) {
           enterRoom(joinBtn.getAttribute("data-join-room"));
           return;
         }
-
         if (!isAdmin()) return;
 
         var resetBtn = e.target.closest("[data-reset-room]");
@@ -551,26 +544,36 @@
         }
       });
 
-      els.backToLobbyBtn.addEventListener("click", backToLobby);
+      els.chatForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var text = (els.chatInput.value || "").trim();
+        if (!text) return;
+        state.chat.push({ user: getCurrentIdentity().username, text: text, ts: Date.now() });
+        saveChat(state.chat);
+        els.chatInput.value = "";
+        renderChat();
+      });
 
+      els.backToLobbyBtn.addEventListener("click", backToLobby);
       els.rerollLetterBtn.addEventListener("click", function () {
         if (state.roundFinished) return;
         startRound(pickRandomLetter(true));
       });
-
       els.roundForm.addEventListener("submit", function (e) {
         e.preventDefault();
         finishRound(false);
       });
-
       els.nextRoundBtn.addEventListener("click", function () {
         state.round += 1;
         startRound(pickRandomLetter(true));
       });
 
+      els.currentUserName.textContent = getCurrentIdentity().username;
       buildCategoryInputs();
       state.rooms = loadRooms();
+      state.chat = loadChat();
       renderRooms();
+      renderChat();
     })();
   </script>
 </body>
