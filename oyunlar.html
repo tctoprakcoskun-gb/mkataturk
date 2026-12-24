@@ -20,58 +20,72 @@
         })();
     </script>
     <style>
-        .mka-lobby-xp-wrap {
-            margin-top: 32px;
-        }
-        .leaderboard-box {
-            background: rgba(24, 6, 6, 0.92);
-            border: 1px solid rgba(224, 36, 36, 0.45);
-            border-radius: 14px;
-            padding: 20px;
-            color: #fff;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-        }
-        .leaderboard-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-        }
-        .leaderboard-header h3 {
-            margin: 0;
-            font-size: 18px;
-            font-family: 'Montserrat', sans-serif;
-        }
-        .leaderboard-header span {
-            font-size: 12px;
-            opacity: 0.8;
-        }
-        #leaderboardList {
-            max-height: 320px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .leaderboard-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 14px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            font-size: 13px;
-            gap: 12px;
-        }
-        .leaderboard-row .lb-score {
-            font-weight: 700;
-            color: #ff6b6b;
-            white-space: nowrap;
-        }
-    </style>
+    .mka-lobby-xp-wrap {
+        margin-top: 32px;
+    }
+    .leaderboard-box {
+        background: rgba(28, 6, 12, 0.92);
+        border: 1px solid rgba(190, 18, 60, 0.55);
+        border-radius: 14px;
+        padding: 20px;
+        color: #fff;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .leaderboard-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+    }
+    .leaderboard-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-family: 'Montserrat', sans-serif;
+    }
+    .leaderboard-header span {
+        font-size: 12px;
+        opacity: 0.8;
+    }
+    #leaderboardList {
+        max-height: 320px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .leaderboard-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 13px;
+        gap: 12px;
+    }
+    .leaderboard-row .lb-score {
+        font-weight: 700;
+        color: #fda4af;
+        white-space: nowrap;
+    }
+    #discordUserBox {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 12px;
+        flex-shrink: 0;
+    }
+    #discordUserBox .mka-discord-avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+</style>
 </head>
 <body>
 
