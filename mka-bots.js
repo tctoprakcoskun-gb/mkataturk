@@ -1,11 +1,11 @@
 /* =========================================================
    MKA ORTAK BOT SİSTEMİ (Okey, Amiral Battı, Satranç)
-   - Kullanıcının seviyesine göre zorluk otomatik ayarlanır:
-     * sv1 (Sv. 1)       -> Kolay
-     * sv2 (Sv. 2 / 50+) -> Orta
-     * sv3 (Sv. 3+)      -> Zor
-     * sv4 (Sv. 4+)      -> Çok Zor
-     * sv5 (Sv. 5+)      -> Profesyonel
+   - Seviye / XP eşiğine göre bot zekası ve taş baskısı artar:
+     * sv1 (1 - 49)     -> Kolay
+     * sv2 (50 - 100)   -> Orta
+     * sv3 (101 - 150)  -> Zor
+     * sv4 (151 - 200)  -> Çok Zor
+     * sv5 (201+)       -> Profesyonel
    ========================================================= */
 
 (function () {
@@ -20,6 +20,8 @@
             label: "Kolay",
             botCount: 3,
             smartChance: 0.2,
+            drawDiscardChance: 0.15,
+            pressureBias: 0.1,
             delayMs: 1150,
             poolSize: 5
         },
@@ -30,8 +32,10 @@
             key: "medium",
             label: "Orta",
             botCount: 3,
-            smartChance: 0.45,
-            delayMs: 950,
+            smartChance: 0.48,
+            drawDiscardChance: 0.35,
+            pressureBias: 0.32,
+            delayMs: 920,
             poolSize: 3
         },
         {
@@ -41,8 +45,10 @@
             key: "hard",
             label: "Zor",
             botCount: 3,
-            smartChance: 0.7,
-            delayMs: 780,
+            smartChance: 0.72,
+            drawDiscardChance: 0.58,
+            pressureBias: 0.56,
+            delayMs: 740,
             poolSize: 2
         },
         {
@@ -52,8 +58,10 @@
             key: "very_hard",
             label: "Çok Zor",
             botCount: 3,
-            smartChance: 0.88,
-            delayMs: 620,
+            smartChance: 0.89,
+            drawDiscardChance: 0.78,
+            pressureBias: 0.78,
+            delayMs: 580,
             poolSize: 1
         },
         {
@@ -64,7 +72,9 @@
             label: "Profesyonel",
             botCount: 3,
             smartChance: 0.98,
-            delayMs: 480,
+            drawDiscardChance: 0.92,
+            pressureBias: 0.95,
+            delayMs: 440,
             poolSize: 1
         }
     ];
@@ -74,34 +84,16 @@
         for (var i = 0; i < BOT_TIERS.length; i++) {
             var t = BOT_TIERS[i];
             if (lv >= t.minLevel && lv <= t.maxLevel) {
-                return {
-                    tier: t.tier,
-                    key: t.key,
-                    label: t.label,
-                    botCount: t.botCount,
-                    smartChance: t.smartChance,
-                    delayMs: t.delayMs,
-                    poolSize: t.poolSize
-                };
+                return Object.assign({}, t);
             }
         }
-        var fallback = BOT_TIERS[0];
-        return {
-            tier: fallback.tier,
-            key: fallback.key,
-            label: fallback.label,
-            botCount: fallback.botCount,
-            smartChance: fallback.smartChance,
-            delayMs: fallback.delayMs,
-            poolSize: fallback.poolSize
-        };
+        return Object.assign({}, BOT_TIERS[0]);
     }
 
     function computeEffectiveLevel(data) {
         if (!data) return 1;
         var xp = Number(data.xp) || 0;
         var rawLv = Number(data.level) || 0;
-        // Firebase'de level alanı 1 kalsa bile XP 50+ ise Orta (sv2) eşiğine taşı
         if (xp >= 50 && rawLv <= 1) {
             return Math.max(50, xp);
         }
@@ -157,17 +149,157 @@
         };
     }
 
-    // Amiral Battı: hedef seçici
+    function tileKey(tile) {
+        if (!tile) return "";
+        if (tile.isFakeOkey) return "fake_okey";
+        return String(tile.color || "") + "_" + String(tile.value || "");
+    }
+
+    function isJokerTile(tile, okeyTile) {
+        if (!tile || !okeyTile) return false;
+        return !tile.isFakeOkey && tile.color === okeyTile.color && tile.value === okeyTile.value;
+    }
+
+    // Okey: taşları zorluğa göre dağıt (toplam taş ve okey bütünlüğü korunur)
+    function dealOkeyHandsByTier(deck, diff, opts) {
+        var options = opts || {};
+        var handSizes = Array.isArray(options.handSizes) ? options.handSizes : [15, 14, 14, 14];
+        var okeyTile = options.okeyTile || null;
+        var bias = diff && typeof diff.pressureBias === "number" ? diff.pressureBias : 0.1;
+
+        var pool = Array.isArray(deck) ? deck.slice() : [];
+        var hands = handSizes.map(function () { return []; });
+
+        function popBestForBot(handIndex) {
+            if (!pool.length) return null;
+            if (Math.random() > bias) {
+                var rIdx = Math.floor(Math.random() * pool.length);
+                return pool.splice(rIdx, 1)[0];
+            }
+
+            var currentHand = hands[handIndex];
+            var bestIdx = 0;
+            var bestScore = -999;
+
+            for (var i = 0; i < pool.length; i++) {
+                var t = pool[i];
+                var score = 0;
+                if (isJokerTile(t, okeyTile)) score += 30;
+                for (var j = 0; j < currentHand.length; j++) {
+                    var h = currentHand[j];
+                    if (h.color === t.color && Math.abs(Number(h.value) - Number(t.value)) === 1) score += 8;
+                    if (Number(h.value) === Number(t.value) && h.color !== t.color) score += 7;
+                    if (tileKey(h) === tileKey(t)) score += 10;
+                }
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestIdx = i;
+                }
+            }
+            return pool.splice(bestIdx, 1)[0];
+        }
+
+        function popHarshForPlayer(handIndex) {
+            if (!pool.length) return null;
+            if (Math.random() > bias * 0.85) {
+                var rIdx = Math.floor(Math.random() * pool.length);
+                return pool.splice(rIdx, 1)[0];
+            }
+
+            var currentHand = hands[handIndex];
+            var worstIdx = 0;
+            var worstScore = 999;
+
+            for (var i = 0; i < pool.length; i++) {
+                var t = pool[i];
+                var score = 0;
+                if (isJokerTile(t, okeyTile)) score -= 50;
+                for (var j = 0; j < currentHand.length; j++) {
+                    var h = currentHand[j];
+                    if (h.color === t.color && Math.abs(Number(h.value) - Number(t.value)) === 1) score += 6;
+                    if (Number(h.value) === Number(t.value) && h.color !== t.color) score += 5;
+                }
+                if (score < worstScore) {
+                    worstScore = score;
+                    worstIdx = i;
+                }
+            }
+            return pool.splice(worstIdx, 1)[0];
+        }
+
+        var maxLen = Math.max.apply(null, handSizes);
+        for (var round = 0; round < maxLen; round++) {
+            for (var p = 0; p < hands.length; p++) {
+                if (hands[p].length >= handSizes[p] || !pool.length) continue;
+                var picked = p === 0 ? popHarshForPlayer(p) : popBestForBot(p);
+                if (picked) hands[p].push(picked);
+            }
+        }
+
+        return {
+            hands: hands,
+            remainingDeck: pool
+        };
+    }
+
+    // Okey: yerdeki atılan taşı alma kararı
+    function shouldBotDrawDiscard(hand, discardTile, diff, okeyTile) {
+        if (!discardTile || !Array.isArray(hand)) return false;
+        var chance = diff && typeof diff.drawDiscardChance === "number" ? diff.drawDiscardChance : 0.2;
+        if (isJokerTile(discardTile, okeyTile)) return true;
+
+        var synergy = 0;
+        for (var i = 0; i < hand.length; i++) {
+            var h = hand[i];
+            if (tileKey(h) === tileKey(discardTile)) synergy += 2;
+            if (h.color === discardTile.color && Math.abs(Number(h.value) - Number(discardTile.value)) === 1) synergy += 1;
+            if (Number(h.value) === Number(discardTile.value) && h.color !== discardTile.color) synergy += 1;
+        }
+        return synergy >= 2 && Math.random() < chance;
+    }
+
+    // Okey: atılacak taşı seç (yüksek seviyede okeyi korur, kopuk taş atar)
+    function pickOkeyDiscard(tiles, diff, scoreTileFn, okeyTile) {
+        if (!tiles || !tiles.length) return null;
+        var smartChance = diff && typeof diff.smartChance === "number" ? diff.smartChance : 0.2;
+        if (Math.random() > smartChance) {
+            var safePool = tiles.filter(function (t) { return !isJokerTile(t, okeyTile); });
+            var src = safePool.length ? safePool : tiles;
+            return src[Math.floor(Math.random() * src.length)];
+        }
+
+        var scored = tiles.map(function (t, idx) {
+            var base = typeof scoreTileFn === "function" ? Number(scoreTileFn(t)) || 0 : 0;
+            var synergy = 0;
+            for (var i = 0; i < tiles.length; i++) {
+                if (i === idx) continue;
+                var o = tiles[i];
+                if (tileKey(o) === tileKey(t)) synergy += 14;
+                else if (o.color === t.color && Math.abs(Number(o.value) - Number(t.value)) === 1) synergy += 9;
+                else if (Number(o.value) === Number(t.value)) synergy += 7;
+            }
+            if (isJokerTile(t, okeyTile)) synergy += 999;
+            return { tile: t, weight: base + synergy };
+        });
+
+        scored.sort(function (a, b) { return a.weight - b.weight; });
+        var sliceLimit = diff && diff.tier === "sv5" ? 1 : Math.min(2, scored.length);
+        return scored[Math.floor(Math.random() * sliceLimit)].tile;
+    }
+
+    // Amiral Battı: vuruş sonrası komşu/hat odaklı hedef seçici
     function pickBattleshipTarget(boardState, diff) {
         var size = boardState.length;
         var candidates = [];
         var huntTargets = [];
+        var parityTargets = [];
         var smartChance = diff && typeof diff.smartChance === "number" ? diff.smartChance : 0.2;
 
         for (var r = 0; r < size; r++) {
             for (var c = 0; c < size; c++) {
                 if (boardState[r][c] === 0) {
                     candidates.push({ r: r, c: c });
+                    if ((r + c) % 2 === 0) parityTargets.push({ r: r, c: c });
                 } else if (boardState[r][c] === "hit") {
                     var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
                     for (var i = 0; i < dirs.length; i++) {
@@ -182,13 +314,16 @@
         }
 
         if (!candidates.length) return null;
-        if (huntTargets.length && Math.random() < smartChance) {
+        if (huntTargets.length && Math.random() < Math.min(0.99, smartChance + 0.1)) {
             return huntTargets[Math.floor(Math.random() * huntTargets.length)];
+        }
+        if (parityTargets.length && Math.random() < smartChance) {
+            return parityTargets[Math.floor(Math.random() * parityTargets.length)];
         }
         return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
-    // Satranç: hamle seçici
+    // Satranç: yüksek seviyede en iyi hamle havuzunu daralt
     function pickChessMove(moves, diff, scoreMoveFn) {
         if (!moves || !moves.length) return null;
         var smartChance = diff && typeof diff.smartChance === "number" ? diff.smartChance : 0.2;
@@ -200,19 +335,6 @@
         });
         var poolSize = diff && diff.poolSize ? diff.poolSize : Math.min(3, sorted.length);
         return sorted[Math.floor(Math.random() * Math.min(poolSize, sorted.length))];
-    }
-
-    // Okey: atılacak taşı seçici
-    function pickOkeyDiscard(tiles, diff, scoreTileFn) {
-        if (!tiles || !tiles.length) return null;
-        var smartChance = diff && typeof diff.smartChance === "number" ? diff.smartChance : 0.2;
-        if (typeof scoreTileFn !== "function" || Math.random() > smartChance) {
-            return tiles[Math.floor(Math.random() * tiles.length)];
-        }
-        var sorted = tiles.slice().sort(function (a, b) {
-            return scoreTileFn(a) - scoreTileFn(b);
-        });
-        return sorted[0];
     }
 
     function mountLobbyBotButton(opts) {
@@ -258,6 +380,8 @@
         resolveDifficultyByLevel: resolveDifficultyByLevel,
         getPlayerLevelAsync: getPlayerLevelAsync,
         createBotSeats: createBotSeats,
+        dealOkeyHandsByTier: dealOkeyHandsByTier,
+        shouldBotDrawDiscard: shouldBotDrawDiscard,
         pickBattleshipTarget: pickBattleshipTarget,
         pickChessMove: pickChessMove,
         pickOkeyDiscard: pickOkeyDiscard,
