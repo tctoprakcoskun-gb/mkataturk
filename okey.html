@@ -89,7 +89,8 @@
     </div>
 
     <!-- FIREBASE SDK VE AYAR DOSYASI -->
-    <script src="mka-room-admin.js"></script>
+        <script src="mka-room-admin.js"></script>
+    <script src="mka-bots.js"></script>
     <script type="module" src="firebase-config.js"></script>
     <script type="module">
         import "./firebase-config.js";
@@ -171,7 +172,35 @@
         const roomPlayerCountSelect = document.getElementById("roomPlayerCount");
         const roomErrorMsg = document.getElementById("roomErrorMsg");
 
-        createRoomBtn.addEventListener("click", function () {
+        // Lobiye MKA_BOTS seviye/zorluk rozetini ve hızlı bot ayarını bağla
+        const botHostContainer = document.querySelector(".lobby-bot-bar") || createRoomBtn?.parentElement;
+        let activeBotSetup = window.MKA_BOTS
+            ? window.MKA_BOTS.createBotSeats("okey", Number(localStorage.getItem("mka_user_level") || 1) || 1)
+            : null;
+
+        async function refreshLobbyBotSetup() {
+            if (!window.MKA_BOTS || typeof window.MKA_BOTS.getPlayerLevelAsync !== "function") return;
+            try {
+                const lv = await window.MKA_BOTS.getPlayerLevelAsync();
+                activeBotSetup = window.MKA_BOTS.createBotSeats("okey", lv);
+                localStorage.setItem("mka_okey_bot_setup", JSON.stringify(activeBotSetup));
+
+                let badge = document.getElementById("okeyBotTierBadge");
+                if (!badge && botHostContainer) {
+                    badge = document.createElement("span");
+                    badge.id = "okeyBotTierBadge";
+                    badge.style.cssText = "display:inline-flex;align-items:center;padding:6px 10px;border-radius:8px;background:#2b0b0b;border:1px solid #8a1c1c;color:#ffdede;font-size:12px;font-weight:700;white-space:nowrap;";
+                    botHostContainer.appendChild(badge);
+                }
+                if (badge) {
+                    badge.textContent = `Sv. ${activeBotSetup.level} • ${activeBotSetup.difficulty.label} Bot`;
+                }
+            } catch (_) {}
+        }
+
+        refreshLobbyBotSetup();
+
+        createRoomBtn.addEventListener("click", async function () {
             if (!currentUser) {
                 roomErrorMsg.textContent = "Oda kurmak için önce Discord ile yetkilendirme yapmalısınız!";
                 roomErrorMsg.style.display = "block";
@@ -191,8 +220,22 @@
             createRoomBtn.disabled = true;
             createRoomBtn.textContent = "Kuruluyor...";
 
+            await refreshLobbyBotSetup();
+
             const roomId = "room_" + Date.now();
             const roomCode = generateRoomCode();
+            const botSetup = activeBotSetup || {
+                level: Number(localStorage.getItem("mka_user_level") || 1) || 1,
+                tier: "sv1",
+                difficulty: { key: "easy", label: "Kolay", smartChance: 0.2, drawDiscardChance: 0.15, pressureBias: 0.1, delayMs: 1150, poolSize: 5 }
+            };
+
+            const seats = {
+                seat1: currentUser,
+                seat2: maxPlayers >= 2 ? "" : "",
+                seat3: maxPlayers >= 3 ? "" : "",
+                seat4: maxPlayers >= 4 ? "" : ""
+            };
 
             db.ref("rooms/" + roomId).set({
                 id: roomId,
@@ -201,12 +244,18 @@
                 host: currentUser,
                 maxPlayers: maxPlayers,
                 createdAt: Date.now(),
-                seats: {
-                    seat1: currentUser,
-                    seat2: "",
-                    seat3: "",
-                    seat4: ""
+                botConfig: {
+                    level: botSetup.level,
+                    tier: botSetup.tier,
+                    key: botSetup.difficulty.key,
+                    label: botSetup.difficulty.label,
+                    smartChance: botSetup.difficulty.smartChance,
+                    drawDiscardChance: botSetup.difficulty.drawDiscardChance,
+                    pressureBias: botSetup.difficulty.pressureBias,
+                    delayMs: botSetup.difficulty.delayMs,
+                    poolSize: botSetup.difficulty.poolSize
                 },
+                seats: seats,
                 gameState: {
                     turnSeat: "seat1",
                     lastDiscard: null,
@@ -215,7 +264,8 @@
             }).then(() => {
                 localStorage.setItem("activeOkeyRoom", roomName);
                 localStorage.setItem("activeRoomId", roomId);
-                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(roomId)}&players=${maxPlayers}`;
+                localStorage.setItem("mka_okey_bot_setup", JSON.stringify(botSetup));
+                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(roomId)}&players=${maxPlayers}&botTier=${encodeURIComponent(botSetup.tier)}`;
             }).catch((err) => {
                 alert("Oda kurulurken hata oluştu: " + err.message);
                 createRoomBtn.disabled = false;
@@ -258,7 +308,7 @@
         const joinCodeInput = document.getElementById("joinCodeInput");
         const joinCodeError = document.getElementById("joinCodeError");
 
-        window.openJoinCodeModal = function (roomId, roomName, expectedCode, hostName, maxPlayers = 4) {
+        window.openJoinCodeModal = function (roomId, roomName, expectedCode, hostName, maxPlayers = 4, botTier = "sv1") {
             if (!currentUser) {
                 alert("Odaya katılmak için önce Discord ile yetkilendirme yapmalısınız!");
                 return;
@@ -267,7 +317,7 @@
             if (hostName === currentUser || isSiteAdmin(currentUser)) {
                 localStorage.setItem("activeOkeyRoom", roomName);
                 localStorage.setItem("activeRoomId", roomId);
-                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(roomId)}&players=${players}`;
+                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(roomId)}&players=${players}&botTier=${encodeURIComponent(botTier || "sv1")}`;
                 return;
             }
 
@@ -275,6 +325,7 @@
                 roomId,
                 roomName,
                 maxPlayers: players,
+                botTier: botTier || "sv1",
                 expectedCode: (expectedCode || "").trim().toUpperCase()
             };
             modalRoomLabel.textContent = `"${roomName}" (${players} kişilik) masasına girmek için 6 haneli oda kodunu yazın.`;
@@ -296,7 +347,7 @@
             if (entered === pendingRoom.expectedCode) {
                 localStorage.setItem("activeOkeyRoom", pendingRoom.roomName);
                 localStorage.setItem("activeRoomId", pendingRoom.roomId);
-                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(pendingRoom.roomId)}&players=${pendingRoom.maxPlayers}`;
+                window.location.href = `okey-masasi.html?roomId=${encodeURIComponent(pendingRoom.roomId)}&players=${pendingRoom.maxPlayers}&botTier=${encodeURIComponent(pendingRoom.botTier || "sv1")}`;
             } else {
                 joinCodeError.textContent = "Oda kodu hatalı! Lütfen kurucudan doğru 6 haneli kodu alın.";
                 joinCodeError.style.display = "block";
@@ -330,6 +381,16 @@
                     .length;
                 const isFull = filledCount >= maxPlayers;
                 const canDelete = canManageRoom(room);
+                const botLabel = room.botConfig && room.botConfig.label ? room.botConfig.label : null;
+                const botTier = room.botConfig && room.botConfig.tier ? room.botConfig.tier : "sv1";
+
+                if (room.botConfig) {
+                    localStorage.setItem("mka_okey_bot_setup", JSON.stringify({
+                        level: room.botConfig.level || 1,
+                        tier: botTier,
+                        difficulty: room.botConfig
+                    }));
+                }
 
                 const card = document.createElement("div");
                 card.className = "room-card";
@@ -342,7 +403,8 @@
 
                 const metaDiv = document.createElement("div");
                 metaDiv.style.cssText = "color:#b87a7a; font-size:12px; margin-top:4px;";
-                metaDiv.innerHTML = `Kurucu: <b style="color:#fff;">${escapeAttr(room.host)}</b> • ${maxPlayers} Kişilik • Oyuncular: ${filledCount}/${maxPlayers}`;
+                metaDiv.innerHTML = `Kurucu: <b style="color:#fff;">${escapeAttr(room.host)}</b> • ${maxPlayers} Kişilik • Oyuncular: ${filledCount}/${maxPlayers}` +
+                    (botLabel ? ` • Bot: <b style="color:#ff9999;">${escapeAttr(botLabel)}</b>` : "");
 
                 infoDiv.appendChild(titleStrong);
                 infoDiv.appendChild(metaDiv);
@@ -364,7 +426,7 @@
                 joinBtn.disabled = isFull;
                 joinBtn.textContent = isFull ? "Masa Dolu" : "Odaya Katıl";
                 joinBtn.style.cssText = `background:${isFull ? "#555" : "#c91e1e"}; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;`;
-                joinBtn.onclick = () => window.openJoinCodeModal(room.id, room.name, room.code, room.host, maxPlayers);
+                joinBtn.onclick = () => window.openJoinCodeModal(room.id, room.name, room.code, room.host, maxPlayers, botTier);
                 actionsDiv.appendChild(joinBtn);
 
                 card.appendChild(infoDiv);
