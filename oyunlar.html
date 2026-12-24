@@ -192,183 +192,352 @@
             <p>&copy; 2026 MKA Discord Sunucusu | Tüm Hakları Saklıdır.</p>
         </div>
     </footer>
-    <script type="module" src="firebase-config.js"></script>
-    <script src="mka-xp.js"></script>
-    <script src="mka-bots.js"></script>
-    <script src="mka-discord-avatar.js"></script>
-        <script>
-        (function () {
-            function readStoredDiscordUser() {
-                if (typeof window.getDiscordUsername === "function") {
-                    const fnUser = window.getDiscordUsername();
-                    if (fnUser && String(fnUser).trim()) return String(fnUser).trim();
-                }
-                const direct = localStorage.getItem("discordUsername") || sessionStorage.getItem("discordUsername");
-                if (direct && direct.trim()) return direct.trim();
+       <script src="mka-discord-avatar.js?v=3"></script>
+<script>
+    (function () {
+        "use strict";
 
-                try {
-                    const rawKeys = ["mka_discord_user", "discordUser", "user"];
-                    for (const key of rawKeys) {
-                        const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
-                        if (!raw) continue;
-                        const parsed = JSON.parse(raw);
-                        if (parsed && (parsed.username || parsed.name)) {
-                            return String(parsed.username || parsed.name).trim();
-                        }
-                    }
-                } catch (_) {}
-                return "";
-            }
-
-            function applyBadgeState(username) {
-                const box = document.getElementById("discordUserBox");
-                const nameEl = document.getElementById("discordUsernameDisplay");
-                if (!box || !nameEl) return;
-
-                if (username) {
-                    nameEl.textContent = username;
-                    box.classList.remove("unauthenticated");
-                    box.style.display = "inline-flex";
-                } else {
-                    nameEl.textContent = "";
-                    box.classList.add("unauthenticated");
-                    box.style.display = "none";
-                }
-            }
-
-            window.mkaApplyDiscordBadge = applyBadgeState;
-            window.mkaReadDiscordUser = readStoredDiscordUser;
-            applyBadgeState(readStoredDiscordUser());
-        })();
-    </script>
-    <script type="module">
-        import "./firebase-config.js";
-
-        function syncUserToDatabase(user) {
-            if (!user || !user.id || !user.username) return;
-            const payload = {
-                discordId: String(user.id),
-                username: String(user.username),
-                avatar: user.avatar || "",
-                lastSeen: Date.now(),
-                page: "oyunlar.html"
-            };
-
-            if (window.db && typeof window.db.ref === "function") {
-                window.db.ref("users/" + user.id).set(payload).catch(() => {});
+        function safeParseJson(raw) {
+            if (!raw || typeof raw !== "string") return null;
+            try {
+                return JSON.parse(raw);
+            } catch (_) {
+                return null;
             }
         }
 
-        function handleAuthenticatedUser(user) {
-            if (!user || !user.username) return;
-            localStorage.setItem("discordUsername", user.username);
-            sessionStorage.setItem("discordUsername", user.username);
+        function readStoredDiscordSession() {
+            const keys = ["mka_discord_user", "discordUser", "user"];
+            let parsedObj = null;
+
+            for (const key of keys) {
+                const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
+                const parsed = safeParseJson(raw);
+                if (parsed && typeof parsed === "object") {
+                    parsedObj = parsed;
+                    break;
+                }
+            }
+
+            let username = "";
+            if (typeof window.getDiscordUsername === "function") {
+                const fnUser = window.getDiscordUsername();
+                if (fnUser && String(fnUser).trim()) {
+                    username = String(fnUser).trim();
+                }
+            }
+
+            if (!username) {
+                username = String(
+                    localStorage.getItem("discordUsername") ||
+                    sessionStorage.getItem("discordUsername") ||
+                    (parsedObj && (parsedObj.username || parsedObj.name || parsedObj.global_name)) ||
+                    ""
+                ).trim();
+            }
+
+            const id = String(
+                localStorage.getItem("discordId") ||
+                sessionStorage.getItem("discordId") ||
+                (parsedObj && (parsedObj.id || parsedObj.discordId)) ||
+                ""
+            ).trim();
+
+            const rawAvatar = String(
+                localStorage.getItem("discordAvatar") ||
+                sessionStorage.getItem("discordAvatar") ||
+                (parsedObj && (parsedObj.avatar || parsedObj.avatarUrl || parsedObj.avatar_url)) ||
+                ""
+            ).trim();
+
+            let avatarHash = "";
+            let avatarUrl = "";
+
+            if (rawAvatar.indexOf("http://") === 0 || rawAvatar.indexOf("https://") === 0 || rawAvatar.indexOf("data:") === 0) {
+                avatarUrl = rawAvatar;
+                const match = rawAvatar.match(/\/avatars\/\d+\/([a-zA-Z0-9_-]+)\.(png|jpg|jpeg|webp|gif)/i);
+                if (match && match[1]) avatarHash = match[1];
+            } else {
+                avatarHash = rawAvatar;
+            }
+
+            return {
+                id: id,
+                username: username,
+                avatar: avatarHash,
+                avatarUrl: avatarUrl
+            };
+        }
+
+        function readStoredDiscordUser() {
+            return readStoredDiscordSession().username;
+        }
+
+        function applyBadgeState(username, metaOverride) {
+            const box = document.getElementById("discordUserBox");
+            const nameEl = document.getElementById("discordUsernameDisplay");
+            if (!box || !nameEl) return;
+
+            const session = readStoredDiscordSession();
+            const finalUsername = String(username || session.username || "").trim();
+
+            if (!finalUsername) {
+                nameEl.textContent = "";
+                box.classList.add("unauthenticated");
+                box.style.display = "none";
+                return;
+            }
+
+            nameEl.textContent = finalUsername;
+            box.classList.remove("unauthenticated");
+            box.style.display = "inline-flex";
+            box.style.alignItems = "center";
+            box.style.gap = "8px";
+
+            const meta = Object.assign(
+                {
+                    id: session.id,
+                    avatar: session.avatar,
+                    avatarUrl: session.avatarUrl
+                },
+                metaOverride || {}
+            );
+
+            if (window.MKA_DISCORD_AVATAR && typeof window.MKA_DISCORD_AVATAR.applyToBadge === "function") {
+                window.MKA_DISCORD_AVATAR.applyToBadge(box, finalUsername, meta);
+            }
+        }
+
+        window.mkaApplyDiscordBadge = applyBadgeState;
+        window.mkaReadDiscordUser = readStoredDiscordUser;
+        window.mkaReadDiscordSession = readStoredDiscordSession;
+
+        applyBadgeState(readStoredDiscordUser());
+
+        window.addEventListener("storage", function (e) {
+            if (!e || !e.key) return;
+            if (
+                e.key === "discordUsername" ||
+                e.key === "discordId" ||
+                e.key === "discordAvatar" ||
+                e.key === "discordAvatarUrl" ||
+                e.key === "mka_discord_user"
+            ) {
+                applyBadgeState(readStoredDiscordUser());
+            }
+        });
+    })();
+</script>
+
+<script type="module">
+    import "./firebase-config.js";
+
+    function buildAvatarUrl(user) {
+        if (!user) return "";
+        if (user.avatar_url && typeof user.avatar_url === "string") return user.avatar_url;
+        if (user.avatarUrl && typeof user.avatarUrl === "string") return user.avatarUrl;
+        if (user.avatar && typeof user.avatar === "string") {
+            if (user.avatar.indexOf("http") === 0) return user.avatar;
+            if (user.id) {
+                const ext = user.avatar.indexOf("a_") === 0 ? "gif" : "png";
+                return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=128`;
+            }
+        }
+        return "";
+    }
+
+    function syncUserToDatabase(user) {
+        if (!user || !user.id || !user.username) return;
+        const avatarUrl = buildAvatarUrl(user);
+        const payload = {
+            discordId: String(user.id),
+            username: String(user.username),
+            avatar: user.avatar || "",
+            avatarUrl: avatarUrl,
+            lastSeen: Date.now(),
+            page: "oyunlar.html"
+        };
+
+        try {
+            localStorage.setItem("mka_discord_user", JSON.stringify({
+                id: String(user.id),
+                name: String(user.username),
+                username: String(user.username),
+                avatar: avatarUrl || user.avatar || "",
+                avatarUrl: avatarUrl
+            }));
+        } catch (_) {}
+
+        if (window.db && typeof window.db.ref === "function") {
+            window.db.ref("users/" + user.id).set(payload).catch(() => {});
+        }
+    }
+
+    function handleAuthenticatedUser(user) {
+        if (!user || !user.username) return;
+        const avatarUrl = buildAvatarUrl(user);
+
+        try {
+            localStorage.setItem("discordUsername", String(user.username));
+            sessionStorage.setItem("discordUsername", String(user.username));
+
             if (user.id) {
                 localStorage.setItem("discordId", String(user.id));
                 sessionStorage.setItem("discordId", String(user.id));
             }
-            window.mkaApplyDiscordBadge(user.username);
-            syncUserToDatabase(user);
+            if (user.avatar) {
+                localStorage.setItem("discordAvatar", String(user.avatar));
+                sessionStorage.setItem("discordAvatar", String(user.avatar));
+            }
+            if (avatarUrl) {
+                localStorage.setItem("discordAvatarUrl", avatarUrl);
+                sessionStorage.setItem("discordAvatarUrl", avatarUrl);
+            }
+        } catch (_) {}
+
+        if (typeof window.mkaApplyDiscordBadge === "function") {
+            window.mkaApplyDiscordBadge(user.username, {
+                id: user.id || "",
+                avatar: user.avatar || "",
+                avatarUrl: avatarUrl
+            });
         }
 
-        document.addEventListener("DOMContentLoaded", function () {
-            function requireAuthOnClick(btnId) {
-                const btn = document.getElementById(btnId);
-                if (!btn) return;
-                btn.addEventListener("click", function (e) {
-                    const activeUser = window.mkaReadDiscordUser();
-                    if (!activeUser) {
-                        e.preventDefault();
-                        alert("Oyuna girmek için önce Discord ile yetkilendirme yapmalısınız.");
-                    }
-                });
-            }
+        syncUserToDatabase(user);
+    }
 
-            requireAuthOnClick("enterOkeyLobbyBtn");
-            requireAuthOnClick("enterBattleshipLobbyBtn");
-            requireAuthOnClick("enterChessLobbyBtn");
-            requireAuthOnClick("enterHangmanGameBtn");
+    function bindAuthGuards() {
+        const buttonIds = [
+            "enterOkeyLobbyBtn",
+            "enterBattleshipLobbyBtn",
+            "enterChessLobbyBtn",
+            "enterHangmanGameBtn"
+        ];
 
-            const fragment = new URLSearchParams(window.location.hash.slice(1));
-            const accessToken = fragment.get("access_token");
-            const tokenType = fragment.get("token_type") || "Bearer";
+        for (const btnId of buttonIds) {
+            const btn = document.getElementById(btnId);
+            if (!btn || btn.dataset.mkaAuthBound === "1") continue;
+            btn.dataset.mkaAuthBound = "1";
+            btn.addEventListener("click", function (e) {
+                const activeUser = typeof window.mkaReadDiscordUser === "function"
+                    ? window.mkaReadDiscordUser()
+                    : "";
+                if (!activeUser) {
+                    e.preventDefault();
+                    alert("Oyuna girmek için önce Discord ile yetkilendirme yapmalısınız.");
+                }
+            });
+        }
+    }
 
-            if (accessToken) {
-                fetch("https://discord.com/api/users/@me", {
-                    headers: { authorization: `${tokenType} ${accessToken}` }
-                })
-                .then((res) => res.json())
+    document.addEventListener("DOMContentLoaded", function () {
+        bindAuthGuards();
+
+        const hashStr = window.location.hash ? window.location.hash.slice(1) : "";
+        const fragment = new URLSearchParams(hashStr);
+        const accessToken = fragment.get("access_token");
+        const tokenType = fragment.get("token_type") || "Bearer";
+
+        if (accessToken) {
+            fetch("https://discord.com/api/users/@me", {
+                headers: { authorization: `${tokenType} ${accessToken}` }
+            })
+                .then((res) => (res.ok ? res.json() : null))
                 .then((user) => {
                     window.history.replaceState({}, document.title, "oyunlar.html");
                     if (user && user.username) {
                         handleAuthenticatedUser(user);
-                    } else {
+                    } else if (typeof window.mkaApplyDiscordBadge === "function") {
                         window.mkaApplyDiscordBadge("");
                     }
                 })
                 .catch(() => {
                     window.history.replaceState({}, document.title, "oyunlar.html");
-                    window.mkaApplyDiscordBadge("");
+                    if (typeof window.mkaApplyDiscordBadge === "function") {
+                        window.mkaApplyDiscordBadge("");
+                    }
                 });
+            return;
+        }
+
+        const session = typeof window.mkaReadDiscordSession === "function"
+            ? window.mkaReadDiscordSession()
+            : { id: "", username: "", avatar: "", avatarUrl: "" };
+
+        if (session.username) {
+            if (typeof window.mkaApplyDiscordBadge === "function") {
+                window.mkaApplyDiscordBadge(session.username, session);
+            }
+            if (session.id) {
+                syncUserToDatabase(session);
+            }
+        } else if (typeof window.mkaApplyDiscordBadge === "function") {
+            window.mkaApplyDiscordBadge("");
+        }
+
+        setTimeout(function () {
+            const latest = typeof window.mkaReadDiscordSession === "function"
+                ? window.mkaReadDiscordSession()
+                : null;
+            if (latest && latest.username && typeof window.mkaApplyDiscordBadge === "function") {
+                window.mkaApplyDiscordBadge(latest.username, latest);
+            }
+        }, 450);
+    });
+</script>
+
+<script type="module" src="firebase-config.js"></script>
+<script src="mka-xp.js"></script>
+
+<script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+    const app = getApps()[0] || initializeApp({
+        databaseURL: "https://ataturk-okey-default-rtdb.firebaseio.com"
+    });
+    const db = getDatabase(app);
+    const listEl = document.getElementById("leaderboardList");
+
+    function escapeHtml(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    if (listEl) {
+        onValue(ref(db, "leaderboard"), (snap) => {
+            const val = snap.exists() ? snap.val() : null;
+            if (!val) {
+                listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
                 return;
             }
 
-            const savedUser = window.mkaReadDiscordUser();
-            const savedId = localStorage.getItem("discordId") || sessionStorage.getItem("discordId") || "";
+            const rows = Object.values(val)
+                .filter((u) => u && u.username)
+                .sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
 
-            if (savedUser) {
-                window.mkaApplyDiscordBadge(savedUser);
-                if (savedId) {
-                    syncUserToDatabase({ id: savedId, username: savedUser });
-                }
-            } else {
-                window.mkaApplyDiscordBadge("");
+            if (!rows.length) {
+                listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
+                return;
             }
+
+            listEl.innerHTML = rows.map((u, idx) => {
+                const xp = Number(u.xp) || 0;
+                const level = Number(u.level) || (Math.floor(xp / 100) + 1);
+                const wins = Number(u.wins) || 0;
+                return `
+                    <div class="leaderboard-row">
+                        <div><strong>#${idx + 1}</strong> ${escapeHtml(u.username)} <span style="opacity:0.7;">(Galibiyet: ${wins})</span></div>
+                        <div class="lb-score">Sv. ${level} • ${xp} XP</div>
+                    </div>
+                `;
+            }).join("");
         });
-    </script>
-    <script type="module" src="firebase-config.js"></script>
-    <script src="mka-xp.js"></script>
-    <script type="module">
-        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
-        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
-
-        const app = getApps()[0] || initializeApp({
-            databaseURL: "https://ataturk-okey-default-rtdb.firebaseio.com"
-        });
-        const db = getDatabase(app);
-        const listEl = document.getElementById("leaderboardList");
-
-        if (listEl) {
-            onValue(ref(db, "leaderboard"), (snap) => {
-                const val = snap.exists() ? snap.val() : null;
-                if (!val) {
-                    listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
-                    return;
-                }
-
-                const rows = Object.values(val)
-                    .filter((u) => u && u.username)
-                    .sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
-
-                if (!rows.length) {
-                    listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
-                    return;
-                }
-
-                listEl.innerHTML = rows.map((u, idx) => {
-                    const xp = Number(u.xp) || 0;
-                    const level = Number(u.level) || (Math.floor(xp / 100) + 1);
-                    const wins = Number(u.wins) || 0;
-                    return `
-                        <div class="leaderboard-row">
-                            <div><strong>#${idx + 1}</strong> ${u.username} <span style="opacity:0.7;">(Galibiyet: ${wins})</span></div>
-                            <div class="lb-score">Sv. ${level} • ${xp} XP</div>
-                        </div>
-                    `;
-                }).join("");
-            });
-        }
-    </script>
-    <script src="mka-discord-avatar.js?v=3">
+    }
+</script>
 </body>
 </html>
