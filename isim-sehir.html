@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MKA • İsim Şehir</title>
+  <link rel="icon" type="image/png" href="atam.png">
   <link rel="stylesheet" href="isim-sehir.css" />
 </head>
 <body>
@@ -14,21 +15,22 @@
         <span>İsim Şehir</span>
       </div>
       <div class="mka-top-actions">
+        <span class="mka-badge" id="adminBadge" style="display:none;">Admin</span>
         <button type="button" class="mka-btn mka-btn-ghost" id="backToLobbyBtn" style="display:none;">Lobiye Dön</button>
         <a href="oyunlar.html" class="mka-btn mka-btn-ghost">Oyunlar</a>
       </div>
     </header>
 
-    <!-- LOBİ EKRANI (ODALAR - SABİT 5 KİŞİLİK) -->
+    <!-- LOBİ EKRANI -->
     <section id="lobbyView" class="mka-lobby">
       <div class="mka-lobby-head">
         <div>
           <h1>İsim Şehir Lobisi</h1>
-          <p>Aktif bir odaya katıl veya sabit 5 kişilik yeni oda kur. Kişi sayısı seçimi yoktur.</p>
+          <p>Sabit 5 kişilik oda kur veya açık odalara katıl.</p>
         </div>
         <div class="mka-lobby-controls">
-          <input type="text" id="roomSearchInput" class="mka-input" placeholder="Oda adı veya kodu ara..." />
-          <button type="button" class="mka-btn mka-btn-primary" id="openCreateRoomBtn">Oda Kur (5 Kişilik)</button>
+          <input type="text" id="roomSearchInput" class="mka-input" placeholder="Oda ara..." />
+          <button type="button" class="mka-btn mka-btn-primary" id="openCreateRoomBtn">Oda Kur</button>
         </div>
       </div>
 
@@ -45,15 +47,15 @@
         <form id="createRoomForm" class="mka-form">
           <label class="mka-label">
             Oda Adı
-            <input type="text" id="roomNameInput" class="mka-input" maxlength="28" placeholder="Örn: Akşam Masası" required />
+            <input type="text" id="roomNameInput" class="mka-input" maxlength="28" placeholder="Oda adı gir..." required />
           </label>
           <div class="mka-fixed-info">
             <span>Kapasite</span>
-            <strong>Sabit 5 Kişilik Oda</strong>
+            <strong>5 Kişilik</strong>
           </div>
           <div class="mka-modal-actions">
             <button type="button" class="mka-btn mka-btn-ghost" id="cancelCreateRoomBtn">İptal</button>
-            <button type="submit" class="mka-btn mka-btn-primary">Odayı Aç ve Gir</button>
+            <button type="submit" class="mka-btn mka-btn-primary">Oluştur</button>
           </div>
         </form>
       </div>
@@ -64,7 +66,7 @@
       <div class="mka-game-bar">
         <div class="mka-room-meta">
           <strong id="activeRoomTitle">Oda</strong>
-          <span class="mka-badge" id="activeRoomCount">1/5 Oyuncu</span>
+          <span class="mka-badge" id="activeRoomCount">1/5</span>
           <span class="mka-badge" id="activeRoundBadge">Tur 1</span>
         </div>
         <div class="mka-letter-card">
@@ -86,7 +88,7 @@
 
         <div class="mka-board-actions">
           <div class="mka-score-summary">
-            <span>Toplam Puan: <strong id="totalScoreText">0</strong></span>
+            <span>Puan: <strong id="totalScoreText">0</strong></span>
             <span>XP: <strong id="earnedXpText">0</strong></span>
           </div>
           <div class="mka-action-btns">
@@ -116,8 +118,10 @@
       var ROUND_SECONDS = 60;
       var XP_PER_ROUND = 5;
       var XP_SCORE_THRESHOLD = 35;
-      var ROOMS_STORAGE_KEY = "mka_isim_sehir_rooms_v2";
-      var USED_LETTERS_KEY = "mka_isim_sehir_letters_v2";
+      var ROOMS_STORAGE_KEY = "mka_isim_sehir_rooms_v3";
+      var USED_LETTERS_KEY = "mka_isim_sehir_letters_v3";
+
+      var ADMIN_IDS = ["1270392781399130168"];
 
       var CATEGORIES = [
         { id: "isim", label: "İsim", placeholder: "Ad" },
@@ -135,6 +139,7 @@
       ];
 
       var els = {
+        adminBadge: document.getElementById("adminBadge"),
         lobbyView: document.getElementById("lobbyView"),
         gameView: document.getElementById("gameView"),
         backToLobbyBtn: document.getElementById("backToLobbyBtn"),
@@ -177,32 +182,32 @@
         earnedXp: 0
       };
 
-      function getCurrentUser() {
+      function getCurrentIdentity() {
         try {
           if (window.MKA_XP && typeof window.MKA_XP.getCurrentUserIdentity === "function") {
             var id = window.MKA_XP.getCurrentUserIdentity();
-            if (id && id.username) return id.username;
+            if (id) return { username: id.username || "Oyuncu", id: String(id.id || "") };
           }
         } catch (_) {}
-        return localStorage.getItem("discordUsername") || localStorage.getItem("mka_username") || "Oyuncu";
+        return {
+          username: localStorage.getItem("discordUsername") || localStorage.getItem("mka_username") || "Oyuncu",
+          id: String(localStorage.getItem("discordId") || sessionStorage.getItem("discordId") || "")
+        };
       }
 
-      function defaultRooms() {
-        return [
-          { id: "ODA-101", name: "MKA Salon #1", players: 3, capacity: MAX_PLAYERS, status: "Bekliyor" },
-          { id: "ODA-102", name: "Hızlı Harf Masası", players: 2, capacity: MAX_PLAYERS, status: "Bekliyor" },
-          { id: "ODA-103", name: "Gece Turu", players: 4, capacity: MAX_PLAYERS, status: "Bekliyor" }
-        ];
+      function isAdmin() {
+        if (localStorage.getItem("mka_is_admin") === "1") return true;
+        var ident = getCurrentIdentity();
+        return Boolean(ident.id && ADMIN_IDS.indexOf(ident.id) !== -1);
       }
 
       function loadRooms() {
         try {
-          var raw = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || "null");
-          if (Array.isArray(raw) && raw.length) return raw;
-        } catch (_) {}
-        var initial = defaultRooms();
-        saveRooms(initial);
-        return initial;
+          var raw = JSON.parse(localStorage.getItem(ROOMS_STORAGE_KEY) || "[]");
+          return Array.isArray(raw) ? raw : [];
+        } catch (_) {
+          return [];
+        }
       }
 
       function saveRooms(rooms) {
@@ -216,7 +221,18 @@
         }
       }
 
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
       function renderRooms() {
+        var admin = isAdmin();
+        els.adminBadge.style.display = admin ? "inline-flex" : "none";
+
         var q = (els.roomSearchInput.value || "").trim().toLocaleLowerCase("tr-TR");
         var list = state.rooms.filter(function (r) {
           if (!q) return true;
@@ -225,36 +241,35 @@
         });
 
         if (!list.length) {
-          els.roomsGrid.innerHTML = '<div class="mka-empty">Aramaya uygun oda bulunamadı.</div>';
+          els.roomsGrid.innerHTML = '<div class="mka-empty">Henüz açık oda yok. Sağ üstten Oda Kur ile yeni oda aç.</div>';
           return;
         }
 
         els.roomsGrid.innerHTML = list.map(function (room) {
           var isFull = room.players >= MAX_PLAYERS;
+          var adminControls = admin
+            ? '<button type="button" class="mka-btn mka-btn-ghost" data-reset-room="' + room.id + '">Sıfırla</button>' +
+              '<button type="button" class="mka-btn mka-btn-ghost" data-delete-room="' + room.id + '">Sil</button>'
+            : "";
+
           return (
             '<article class="mka-room-card">' +
               '<div class="mka-room-top">' +
                 '<span class="mka-room-code">' + room.id + '</span>' +
-                '<span class="mka-badge">' + room.players + '/' + MAX_PLAYERS + ' Kişi</span>' +
+                '<span class="mka-badge">' + room.players + '/' + MAX_PLAYERS + '</span>' +
               '</div>' +
               '<h3 class="mka-room-name">' + escapeHtml(room.name) + '</h3>' +
               '<div class="mka-room-foot">' +
-                '<span class="mka-room-status">' + (isFull ? "Dolu" : "Açık Oda") + '</span>' +
-                '<button type="button" class="mka-btn mka-btn-primary" data-join-room="' + room.id + '" ' + (isFull ? "disabled" : "") + '>' +
-                  (isFull ? "Dolu" : "Katıl") +
-                '</button>' +
+                '<div class="mka-room-actions">' +
+                  adminControls +
+                  '<button type="button" class="mka-btn mka-btn-primary" data-join-room="' + room.id + '" ' + (isFull ? "disabled" : "") + '>' +
+                    (isFull ? "Dolu" : "Katıl") +
+                  '</button>' +
+                '</div>' +
               '</div>' +
             '</article>'
           );
         }).join("");
-      }
-
-      function escapeHtml(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
       }
 
       function openCreateModal() {
@@ -270,14 +285,14 @@
       }
 
       function createRoom(name) {
-        var code = "ODA-" + Math.floor(200 + Math.random() * 799);
+        var ident = getCurrentIdentity();
         var room = {
-          id: code,
-          name: (name || "Yeni Oda").trim(),
+          id: "ODA-" + Math.floor(100 + Math.random() * 899),
+          name: (name || "Oda").trim(),
           players: 1,
           capacity: MAX_PLAYERS,
-          status: "Açık Oda",
-          host: getCurrentUser()
+          hostId: ident.id || "",
+          hostName: ident.username
         };
         state.rooms.unshift(room);
         saveRooms(state.rooms);
@@ -301,7 +316,7 @@
         els.totalScoreText.textContent = "0";
         els.earnedXpText.textContent = "0";
         els.activeRoomTitle.textContent = room.name + " (" + room.id + ")";
-        els.activeRoomCount.textContent = room.players + "/" + MAX_PLAYERS + " Oyuncu";
+        els.activeRoomCount.textContent = room.players + "/" + MAX_PLAYERS;
 
         els.lobbyView.style.display = "none";
         els.gameView.style.display = "block";
@@ -507,9 +522,33 @@
       });
 
       els.roomsGrid.addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-join-room]");
-        if (!btn) return;
-        enterRoom(btn.getAttribute("data-join-room"));
+        var joinBtn = e.target.closest("[data-join-room]");
+        if (joinBtn) {
+          enterRoom(joinBtn.getAttribute("data-join-room"));
+          return;
+        }
+
+        if (!isAdmin()) return;
+
+        var resetBtn = e.target.closest("[data-reset-room]");
+        if (resetBtn) {
+          var rid = resetBtn.getAttribute("data-reset-room");
+          var room = state.rooms.find(function (r) { return r.id === rid; });
+          if (room) {
+            room.players = 0;
+            saveRooms(state.rooms);
+            renderRooms();
+          }
+          return;
+        }
+
+        var delBtn = e.target.closest("[data-delete-room]");
+        if (delBtn) {
+          var did = delBtn.getAttribute("data-delete-room");
+          state.rooms = state.rooms.filter(function (r) { return r.id !== did; });
+          saveRooms(state.rooms);
+          renderRooms();
+        }
       });
 
       els.backToLobbyBtn.addEventListener("click", backToLobby);
