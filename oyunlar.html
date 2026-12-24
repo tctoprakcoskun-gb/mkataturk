@@ -231,6 +231,41 @@
             object-fit: cover;
             flex-shrink: 0;
         }
+        /* Mağazadan alınan kullanıcı adı etiketleri ve ışık efektleri */
+        .mka-name-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            line-height: 1.2;
+            background: rgba(185, 28, 44, 0.25);
+            border: 1px solid rgba(225, 29, 72, 0.55);
+            color: #fecdd3;
+        }
+        .mka-name-glow-ruby {
+            color: #ffe4e6 !important;
+            text-shadow: 0 0 8px rgba(225, 29, 72, 0.85), 0 0 18px rgba(185, 28, 44, 0.55);
+        }
+        .mka-name-glow-gold {
+            color: #fef08a !important;
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.85), 0 0 18px rgba(234, 179, 8, 0.5);
+        }
+        .mka-name-glow-neon {
+            color: #ffccd5 !important;
+            animation: mkaRubyPulse 2.1s ease-in-out infinite alternate;
+        }
+        @keyframes mkaRubyPulse {
+            from {
+                text-shadow: 0 0 6px rgba(225, 29, 72, 0.7), 0 0 12px rgba(159, 18, 57, 0.45);
+            }
+            to {
+                text-shadow: 0 0 12px rgba(251, 113, 133, 0.95), 0 0 24px rgba(225, 29, 72, 0.75);
+            }
+        }
         .mka-page-pill {
             display: inline-flex;
             align-items: center;
