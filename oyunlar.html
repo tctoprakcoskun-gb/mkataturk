@@ -469,7 +469,7 @@
     </footer>
 
     <script src="mka-discord-avatar.js?v=3"></script>
-            <script>
+                <script>
         (function () {
             "use strict";
 
@@ -848,6 +848,8 @@
                     try {
                         localStorage.setItem("mka_xp", String(Number(myRow.xp) || 0));
                         localStorage.setItem("mka_wins", String(Number(myRow.wins) || 0));
+                        localStorage.setItem("mka_rank", String(rows.indexOf(myRow) + 1));
+                        localStorage.setItem("mka_last_seen", String(Date.now()));
                     } catch (_) {}
                 }
 
@@ -880,11 +882,45 @@
                 "discordAvatarUrl"
             ];
 
+            const ALLOWED_STYLES = new Set([
+                "mka-name-glow-ruby",
+                "mka-name-glow-gold",
+                "mka-name-glow-neon"
+            ]);
+
             function clearDiscordSession() {
                 SESSION_KEYS.forEach((key) => {
                     try { localStorage.removeItem(key); } catch (_) {}
                     try { sessionStorage.removeItem(key); } catch (_) {}
                 });
+            }
+
+            function applyEquippedCosmetics(box) {
+                const nameEl = document.getElementById("discordUsernameDisplay") || box;
+                let activeTag = "";
+                let activeStyle = "";
+
+                try {
+                    activeTag = String(localStorage.getItem("mka_active_tag") || "").trim().slice(0, 14);
+                    activeStyle = String(localStorage.getItem("mka_active_style") || "").trim();
+                } catch (_) {}
+
+                ALLOWED_STYLES.forEach((cls) => nameEl.classList.remove(cls));
+                if (ALLOWED_STYLES.has(activeStyle)) {
+                    nameEl.classList.add(activeStyle);
+                }
+
+                let tagEl = box.querySelector(".mka-name-tag");
+                if (activeTag) {
+                    if (!tagEl) {
+                        tagEl = document.createElement("span");
+                        tagEl.className = "mka-name-tag";
+                        box.appendChild(tagEl);
+                    }
+                    tagEl.textContent = activeTag;
+                } else if (tagEl) {
+                    tagEl.remove();
+                }
             }
 
             function ensureDropdownMounted() {
@@ -911,6 +947,7 @@
                     menu.setAttribute("role", "menu");
                     menu.innerHTML = `
                         <a href="profil.html" class="mka-dropdown-item" role="menuitem">👤 Profilim</a>
+                        <a href="magaza.html" class="mka-dropdown-item" role="menuitem">🛒 Mağaza</a>
                         <div class="mka-dropdown-divider"></div>
                         <button type="button" class="mka-dropdown-item mka-dropdown-logout" id="mkaLogoutBtn" role="menuitem">
                             🚪 Çıkış Yap
@@ -927,8 +964,32 @@
                             window.location.reload();
                         });
                     }
+                } else {
+                    const profilLink = menu.querySelector('a[href="profil.html"]');
+                    const divider = menu.querySelector(".mka-dropdown-divider");
+                    const logoutBtn = menu.querySelector("#mkaLogoutBtn") || menu.querySelector(".mka-dropdown-logout");
+                    let shopLink = menu.querySelector('a[href="magaza.html"]');
+
+                    if (!shopLink) {
+                        shopLink = document.createElement("a");
+                        shopLink.href = "magaza.html";
+                        shopLink.className = "mka-dropdown-item";
+                        shopLink.setAttribute("role", "menuitem");
+                        shopLink.textContent = "🛒 Mağaza";
+                    }
+
+                    if (profilLink && divider) {
+                        if (shopLink.previousElementSibling !== profilLink) {
+                            menu.insertBefore(shopLink, divider);
+                        }
+                    } else if (logoutBtn) {
+                        menu.insertBefore(shopLink, logoutBtn);
+                    } else {
+                        menu.appendChild(shopLink);
+                    }
                 }
 
+                applyEquippedCosmetics(box);
                 return true;
             }
 
@@ -941,6 +1002,11 @@
                 };
             }
 
+            window.mkaRefreshUserCosmetics = function () {
+                const box = document.getElementById("discordUserBox");
+                if (box) applyEquippedCosmetics(box);
+            };
+
             if (document.readyState === "loading") {
                 document.addEventListener("DOMContentLoaded", ensureDropdownMounted, { once: true });
             } else {
@@ -952,6 +1018,7 @@
             });
             observer.observe(document.documentElement, { childList: true, subtree: true });
             window.addEventListener("load", ensureDropdownMounted, { once: true });
+            window.addEventListener("storage", ensureDropdownMounted);
         })();
     </script>
 </body>
