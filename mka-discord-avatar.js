@@ -17,56 +17,58 @@
         return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
 
-    function readDiscordIdAndHash(user, meta) {
+    function readAvatarInfo(user, meta) {
         var u = user || {};
         var m = meta || {};
+        var parsed = null;
+
+        try {
+            var raw = localStorage.getItem("mka_discord_user") || sessionStorage.getItem("mka_discord_user");
+            if (raw) parsed = JSON.parse(raw);
+        } catch (_) {}
+
+        var avatarUrl = String(
+            m.avatarUrl || u.avatarUrl || u.avatar_url ||
+            localStorage.getItem("discordAvatarUrl") ||
+            sessionStorage.getItem("discordAvatarUrl") ||
+            (parsed && (parsed.avatarUrl || parsed.avatar_url || parsed.avatar)) || ""
+        ).trim();
+
         var id = String(
             m.id || u.id || u.discordId ||
             localStorage.getItem("discordId") ||
-            sessionStorage.getItem("discordId") || ""
+            sessionStorage.getItem("discordId") ||
+            (parsed && (parsed.id || parsed.discordId)) || ""
         ).trim();
+
         var hash = String(
             m.avatar || u.avatar || u.discordAvatar ||
             localStorage.getItem("discordAvatar") ||
             sessionStorage.getItem("discordAvatar") || ""
         ).trim();
 
-        if (!id || !hash) {
-            try {
-                var raw = localStorage.getItem("mka_discord_user");
-                if (raw) {
-                    var parsed = JSON.parse(raw);
-                    if (parsed) {
-                        if (!id && parsed.id) id = String(parsed.id).trim();
-                        if (!hash && parsed.avatar) hash = String(parsed.avatar).trim();
-                    }
-                }
-            } catch (_) {}
+        if (avatarUrl && avatarUrl.indexOf("http") !== 0 && id) {
+            hash = avatarUrl;
+            avatarUrl = "";
         }
-        return { id: id, hash: hash };
+
+        if (!avatarUrl && id && hash) {
+            var ext = hash.indexOf("a_") === 0 ? "gif" : "png";
+            avatarUrl = "https://cdn.discordapp.com/avatars/" +
+                encodeURIComponent(id) + "/" + encodeURIComponent(hash) + "." + ext + "?size=64";
+        }
+
+        return { id: id, hash: hash, avatarUrl: avatarUrl };
     }
 
-    function buildCandidateUrls(user, meta) {
-        var u = user || {};
-        var m = meta || {};
+    function buildCandidates(user, meta) {
+        var info = readAvatarInfo(user, meta);
         var list = [];
 
-        var direct = String(
-            m.avatarUrl || u.avatarUrl || u.avatar_url ||
-            localStorage.getItem("discordAvatarUrl") ||
-            sessionStorage.getItem("discordAvatarUrl") || ""
-        ).trim();
-        if (direct) list.push(direct);
-
-        var info = readDiscordIdAndHash(user, meta);
-        if (info.id && info.hash) {
-            var ext = info.hash.indexOf("a_") === 0 ? "gif" : "png";
-            var cdnUrl = "https://cdn.discordapp.com/avatars/" +
-                encodeURIComponent(info.id) + "/" + encodeURIComponent(info.hash) + "." + ext + "?size=64";
-            // 1) Proxy üzerinden dene (reklam engelleyici CDN'i keserse)
-            list.push("https://images.weserv.nl/?url=" + encodeURIComponent(cdnUrl.replace(/^https?:\/\//, "")) + "&w=64&h=64&fit=cover");
-            // 2) Doğrudan CDN dene
-            list.push(cdnUrl);
+        if (info.avatarUrl) {
+            var cleanUrl = info.avatarUrl.replace(/^https?:\/\//, "");
+            list.push("https://images.weserv.nl/?url=" + encodeURIComponent(cleanUrl) + "&w=64&h=64&fit=cover");
+            list.push(info.avatarUrl);
         }
         return list;
     }
@@ -78,9 +80,10 @@
             ? window.MKA_XP.getCurrentUserIdentity()
             : null;
 
-        var label = String(username || (ident && ident.username) || targetEl.textContent || "Oyuncu").trim();
+        var info = readAvatarInfo(ident, meta);
+        var label = String(username || (info && info.username) || (ident && ident.username) || targetEl.textContent || "Oyuncu").trim();
         var fallbackSrc = makeMonogramDataUrl(label);
-        var candidates = buildCandidateUrls(ident, meta);
+        var candidates = buildCandidates(ident, meta);
 
         var img = targetEl.querySelector("img.mka-discord-avatar");
         if (!img) {
@@ -120,7 +123,7 @@
     }
 
     window.MKA_DISCORD_AVATAR = {
-        resolveUrl: function (user, meta) { return buildCandidateUrls(user, meta)[0] || ""; },
+        resolveUrl: function (user, meta) { return buildCandidates(user, meta)[0] || ""; },
         applyToBadge: applyToBadge,
         makeMonogramDataUrl: makeMonogramDataUrl
     };
