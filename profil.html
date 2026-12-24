@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profilim — MKA Oyun Arenası</title>
+      <link rel="icon" type="image/png" href="atam.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="profil.css" />
+</head>
+<body>
+    <header class="mka-header">
+        <div class="mka-header-inner">
+            <a href="oyunlar.html" class="brand-link">
+                <span class="brand-badge">MKA</span>
+                <span>Oyun Arenası</span>
+            </a>
+            <div class="header-actions">
+                <a href="oyunlar.html" class="btn">← Oyunlara Dön</a>
+                <button type="button" class="btn btn-danger-soft" id="headerLogoutBtn">Çıkış Yap</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="profile-shell">
+        <section class="card profile-hero">
+            <div class="hero-left">
+                <div class="avatar-wrap">
+                    <img id="profileAvatar" class="avatar-img" src="" alt="Profil Fotoğrafı" />
+                    <span id="statusDot" class="status-dot offline" title="Oturum durumu"></span>
+                </div>
+                <div class="hero-meta">
+                    <h1 id="profileName">Misafir Oyuncu</h1>
+                    <div class="hero-sub">
+                        <span class="pill" id="profileRole">Discord Bağlantısı Bekleniyor</span>
+                        <span id="profileHandle">@—</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-actions">
+                <button type="button" class="btn btn-ruby" id="copyIdBtn">ID Kopyala</button>
+                <a href="oyunlar.html" class="btn">Sıralamaya Git</a>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Seviye</div>
+                <div class="stat-value" id="statLevel">Sv. 1</div>
+                <div class="stat-hint" id="statRank">Sıralama: —</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Toplam XP</div>
+                <div class="stat-value" id="statXp">0</div>
+                <div class="stat-hint">Her 100 XP = +1 Seviye</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Galibiyet</div>
+                <div class="stat-value" id="statWins">0</div>
+                <div class="stat-hint">Okey / Amiral Battı / Satranç</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Son Görülme</div>
+                <div class="stat-value" id="statLastSeen" style="font-size: 16px;">—</div>
+                <div class="stat-hint">Yerel &amp; oturum senkronu</div>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="progress-top">
+                <span>Sonraki Seviyeye İlerleme</span>
+                <span id="xpProgressLabel">0 / 100 XP (%0)</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="xpProgressFill"></div>
+            </div>
+        </section>
+
+        <section class="details-grid">
+            <div class="card">
+                <div class="section-title">
+                    <span>Hesap Bilgileri</span>
+                </div>
+                <div class="info-list">
+                    <div class="info-row">
+                        <span>Kullanıcı Adı</span>
+                        <span id="infoUsername">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Discord ID</span>
+                        <span id="infoId">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Avatar Kaynağı</span>
+                        <span id="infoAvatarSource">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Oturum Durumu</span>
+                        <span id="infoSession">Bağlı değil</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">
+                    <span>Profil Notu / Hakkımda</span>
+                </div>
+                <textarea
+                    id="bioInput"
+                    class="bio-textarea"
+                    maxlength="220"
+                    placeholder="Kısa bir not yaz (ör. Okey ve Satranç masalarında aktifim)..."
+                ></textarea>
+                <div class="bio-footer">
+                    <span id="bioCounter">0 / 220</span>
+                    <button type="button" class="btn btn-ruby" id="saveBioBtn">Notu Kaydet</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toastBox">Kopyalandı</div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const SESSION_KEYS = [
+                "mka_discord_user",
+                "discordUser",
+                "user",
+                "discordUsername",
+                "discordId",
+                "discordAvatar",
+                "discordAvatarUrl"
+            ];
+
+            function parseJson(raw) {
+                if (!raw || typeof raw !== "string") return null;
+                try {
+                    return JSON.parse(raw);
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function showToast(message) {
+                const toast = document.getElementById("toastBox");
+                if (!toast) return;
+                toast.textContent = message;
+                toast.classList.add("show");
+                clearTimeout(showToast._t);
+                showToast._t = setTimeout(() => toast.classList.remove("show"), 1900);
+            }
+
+            function readSession() {
+                let obj = null;
+                for (const k of ["mka_discord_user", "discordUser", "user"]) {
+                    const parsed = parseJson(localStorage.getItem(k) || sessionStorage.getItem(k));
+                    if (parsed && typeof parsed === "object") {
+                        obj = parsed;
+                        break;
+                    }
+                }
+
+                const id = String(
+                    localStorage.getItem("discordId") ||
+                    sessionStorage.getItem("discordId") ||
+                    (obj && (obj.id || obj.discordId)) ||
+                    ""
+                ).trim();
+
+                const username = String(
+                    localStorage.getItem("discordUsername") ||
+                    sessionStorage.getItem("discordUsername") ||
+                    (obj && (obj.username || obj.name || obj.global_name)) ||
+                    ""
+                ).trim();
+
+                const rawAvatar = String(
+                    localStorage.getItem("discordAvatar") ||
+                    sessionStorage.getItem("discordAvatar") ||
+                    (obj && (obj.avatar || obj.avatarUrl || obj.avatar_url)) ||
+                    ""
+                ).trim();
+
+                let avatarHash = "";
+                let avatarUrl = "";
+                if (/^(https?:\/\/|data:)/i.test(rawAvatar)) {
+                    avatarUrl = rawAvatar;
+                    const match = rawAvatar.match(/\/avatars\/\d+\/([a-zA-Z0-9_-]+)\.(png|jpg|jpeg|webp|gif)/i);
+                    if (match && match[1]) avatarHash = match[1];
+                } else {
+                    avatarHash = rawAvatar;
+                }
+
+                return { id, username, avatarHash, avatarUrl };
+            }
+
+            function buildAvatarSrc(session) {
+                if (session.id && session.avatarHash) {
+                    return `https://mka-sistem.tctoprakcoskun.workers.dev/avatar?id=${encodeURIComponent(session.id)}&hash=${encodeURIComponent(session.avatarHash)}`;
+                }
+                if (session.avatarUrl) return session.avatarUrl;
+                return "data:image/svg+xml;utf8," + encodeURIComponent(
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#26090e"/><circle cx="64" cy="48" r="22" fill="#881320"/><path d="M24 114c6-22 24-34 40-34s34 12 40 34" fill="#881320"/></svg>'
+                );
+            }
+
+            function formatDate(ts) {
+                const n = Number(ts);
+                if (!n) return "—";
+                try {
+                    return new Date(n).toLocaleString("tr-TR", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    });
+                } catch (_) {
+                    return "—";
+                }
+            }
+
+            function init() {
+                const session = readSession();
+                const hasAuth = Boolean(session.id || session.username);
+
+                const avatarEl = document.getElementById("profileAvatar");
+                const statusDot = document.getElementById("statusDot");
+                const nameEl = document.getElementById("profileName");
+                const roleEl = document.getElementById("profileRole");
+                const handleEl = document.getElementById("profileHandle");
+
+                avatarEl.src = buildAvatarSrc(session);
+                statusDot.classList.toggle("offline", !hasAuth);
+
+                if (hasAuth) {
+                    const displayName = session.username || `Kullanıcı ${session.id}`;
+                    nameEl.textContent = displayName;
+                    roleEl.textContent = "MKA Üyesi • Discord Bağlı";
+                    handleEl.textContent = `@${displayName}`;
+                    document.getElementById("infoUsername").textContent = displayName;
+                    document.getElementById("infoId").textContent = session.id || "—";
+                    document.getElementById("infoAvatarSource").textContent = session.avatarHash
+                        ? "Worker Proxy"
+                        : (session.avatarUrl ? "Doğrudan URL" : "Varsayılan");
+                    document.getElementById("infoSession").textContent = "Aktif";
+                } else {
+                    nameEl.textContent = "Giriş Yapılmadı";
+                    roleEl.textContent = "Oturum Bulunamadı";
+                    handleEl.textContent = "Oyunlar sayfasından bağlan";
+                    document.getElementById("infoSession").textContent = "Bağlı değil";
+                }
+
+                const xp = Math.max(0, Number(localStorage.getItem("mka_xp") || 0));
+                const wins = Math.max(0, Number(localStorage.getItem("mka_wins") || 0));
+                const level = Math.floor(xp / 100) + 1;
+                const inLevel = xp % 100;
+
+                document.getElementById("statLevel").textContent = `Sv. ${level}`;
+                document.getElementById("statXp").textContent = `${xp} XP`;
+                document.getElementById("statWins").textContent = String(wins);
+                document.getElementById("xpProgressLabel").textContent = `${inLevel} / 100 XP (%${inLevel})`;
+                document.getElementById("xpProgressFill").style.width = `${inLevel}%`;
+
+                const rank = localStorage.getItem("mka_rank");
+                document.getElementById("statRank").textContent = rank ? `Sıralama: #${rank}` : "Sıralama: Güncel";
+
+                const lastSeen = localStorage.getItem("mka_last_seen") || Date.now();
+                document.getElementById("statLastSeen").textContent = formatDate(lastSeen);
+
+                const bioKey = `mka_profile_bio_${session.id || "guest"}`;
+                const bioInput = document.getElementById("bioInput");
+                const bioCounter = document.getElementById("bioCounter");
+                bioInput.value = localStorage.getItem(bioKey) || "";
+                bioCounter.textContent = `${bioInput.value.length} / 220`;
+
+                bioInput.addEventListener("input", () => {
+                    bioCounter.textContent = `${bioInput.value.length} / 220`;
+                });
+
+                document.getElementById("saveBioBtn").addEventListener("click", () => {
+                    localStorage.setItem(bioKey, bioInput.value.trim());
+                    showToast("Profil notu kaydedildi");
+                });
+
+                document.getElementById("copyIdBtn").addEventListener("click", async () => {
+                    if (!session.id) {
+                        showToast("Kopyalanacak Discord ID yok");
+                        return;
+                    }
+                    try {
+                        await navigator.clipboard.writeText(session.id);
+                        showToast("Discord ID kopyalandı");
+                    } catch (_) {
+                        showToast(session.id);
+                    }
+                });
+
+                document.getElementById("headerLogoutBtn").addEventListener("click", () => {
+                    SESSION_KEYS.forEach((k) => {
+                        try { localStorage.removeItem(k); } catch (_) {}
+                        try { sessionStorage.removeItem(k); } catch (_) {}
+                    });
+                    window.location.href = "oyunlar.html";
+                });
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
