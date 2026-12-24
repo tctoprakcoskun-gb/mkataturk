@@ -530,6 +530,181 @@
     </script>
 
     <script type="module" src="./firebase-config.js"></script>
+    <script>
+        (function () {
+            "use strict";
+
+            function safeParseJson(raw) {
+                if (!raw || typeof raw !== "string") return null;
+                try {
+                    return JSON.parse(raw);
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function readStoredDiscordSession() {
+                const keys = ["mka_discord_user", "discordUser", "user"];
+                let parsedObj = null;
+
+                for (const key of keys) {
+                    const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
+                    const parsed = safeParseJson(raw);
+                    if (parsed && typeof parsed === "object") {
+                        parsedObj = parsed;
+                        break;
+                    }
+                }
+
+                let username = "";
+                if (typeof window.getDiscordUsername === "function") {
+                    const fnUser = window.getDiscordUsername();
+                    if (fnUser && String(fnUser).trim()) {
+                        username = String(fnUser).trim();
+                    }
+                }
+
+                if (!username) {
+                    username = String(
+                        localStorage.getItem("discordUsername") ||
+                        sessionStorage.getItem("discordUsername") ||
+                        (parsedObj && (parsedObj.username || parsedObj.name || parsedObj.global_name)) ||
+                        ""
+                    ).trim();
+                }
+
+                const id = String(
+                    localStorage.getItem("discordId") ||
+                    sessionStorage.getItem("discordId") ||
+                    (parsedObj && (parsedObj.id || parsedObj.discordId)) ||
+                    ""
+                ).trim();
+
+                const rawAvatar = String(
+                    localStorage.getItem("discordAvatar") ||
+                    sessionStorage.getItem("discordAvatar") ||
+                    (parsedObj && (parsedObj.avatar || parsedObj.avatarUrl || parsedObj.avatar_url)) ||
+                    ""
+                ).trim();
+
+                let avatarHash = "";
+                let avatarUrl = "";
+
+                if (rawAvatar.indexOf("http://") === 0 || rawAvatar.indexOf("https://") === 0 || rawAvatar.indexOf("data:") === 0) {
+                    avatarUrl = rawAvatar;
+                    const match = rawAvatar.match(/\/avatars\/\d+\/([a-zA-Z0-9_-]+)\.(png|jpg|jpeg|webp|gif)/i);
+                    if (match && match[1]) avatarHash = match[1];
+                } else {
+                    avatarHash = rawAvatar;
+                }
+
+                return {
+                    id: id,
+                    username: username,
+                    avatar: avatarHash,
+                    avatarUrl: avatarUrl
+                };
+            }
+
+            function readStoredDiscordUser() {
+                return readStoredDiscordSession().username;
+            }
+
+            function buildProxiedAvatarUrl(meta) {
+                if (!meta) return "";
+                const id = String(meta.id || "").trim();
+                const hash = String(meta.avatar || "").trim();
+                if (id && hash && hash.indexOf("http") !== 0 && hash.indexOf("data:") !== 0) {
+                    return `https://mka-sistem.tctoprakcoskun.workers.dev/avatar?id=${encodeURIComponent(id)}&hash=${encodeURIComponent(hash)}`;
+                }
+                const direct = String(meta.avatarUrl || "").trim();
+                if (direct.indexOf("https://cdn.discordapp.com/") === 0) {
+                    return direct.replace("https://cdn.discordapp.com/", "https://media.discordapp.net/");
+                }
+                return direct;
+            }
+
+            function buildFallbackAvatarUrl(meta) {
+                return buildProxiedAvatarUrl(meta);
+            }
+
+            function applyBadgeState(username, metaOverride) {
+                const box = document.getElementById("discordUserBox");
+                const nameEl = document.getElementById("discordUsernameDisplay");
+                if (!box || !nameEl) return;
+
+                const session = readStoredDiscordSession();
+                const finalUsername = String(username || session.username || "").trim();
+
+                if (!finalUsername) {
+                    nameEl.textContent = "";
+                    box.classList.add("unauthenticated");
+                    box.style.display = "none";
+                    return;
+                }
+
+                nameEl.textContent = finalUsername;
+                box.classList.remove("unauthenticated");
+                box.style.display = "inline-flex";
+                box.style.alignItems = "center";
+                box.style.gap = "8px";
+
+                const meta = Object.assign(
+                    {
+                        id: session.id,
+                        avatar: session.avatar,
+                        avatarUrl: session.avatarUrl
+                    },
+                    metaOverride || {}
+                );
+
+                if (window.MKA_DISCORD_AVATAR && typeof window.MKA_DISCORD_AVATAR.applyToBadge === "function") {
+                    window.MKA_DISCORD_AVATAR.applyToBadge(box, finalUsername, meta);
+                }
+
+                const proxyUrl = buildProxiedAvatarUrl(meta);
+                let imgEl = box.querySelector("img.mka-discord-avatar");
+                if (proxyUrl) {
+                    if (!imgEl) {
+                        imgEl = document.createElement("img");
+                        imgEl.className = "mka-discord-avatar";
+                        imgEl.alt = finalUsername;
+                        box.prepend(imgEl);
+                    }
+                    if (imgEl.dataset.mkaProxyFailed !== proxyUrl) {
+                        imgEl.onerror = function () {
+                            imgEl.dataset.mkaProxyFailed = proxyUrl;
+                            imgEl.onerror = null;
+                        };
+                        if (imgEl.src !== proxyUrl) {
+                            imgEl.src = proxyUrl;
+                        }
+                    }
+                }
+            }
+
+            window.mkaApplyDiscordBadge = applyBadgeState;
+            window.mkaReadDiscordUser = readStoredDiscordUser;
+            window.mkaReadDiscordSession = readStoredDiscordSession;
+
+            applyBadgeState(readStoredDiscordUser());
+
+            window.addEventListener("storage", function (e) {
+                if (!e || !e.key) return;
+                if (
+                    e.key === "discordUsername" ||
+                    e.key === "discordId" ||
+                    e.key === "discordAvatar" ||
+                    e.key === "discordAvatarUrl" ||
+                    e.key === "mka_discord_user"
+                ) {
+                    applyBadgeState(readStoredDiscordUser());
+                }
+            });
+        })();
+    </script>
+
+    <script type="module" src="./firebase-config.js"></script>
     <script type="module">
         function buildAvatarUrl(user) {
             if (!user) return "";
