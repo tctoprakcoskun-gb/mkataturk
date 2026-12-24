@@ -434,179 +434,7 @@
     </footer>
 
     <script src="mka-discord-avatar.js?v=3"></script>
-        <script>
-        (function () {
-            "use strict";
-
-            function safeParseJson(raw) {
-                if (!raw || typeof raw !== "string") return null;
-                try {
-                    return JSON.parse(raw);
-                } catch (_) {
-                    return null;
-                }
-            }
-
-            function readStoredDiscordSession() {
-                const keys = ["mka_discord_user", "discordUser", "user"];
-                let parsedObj = null;
-
-                for (const key of keys) {
-                    const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
-                    const parsed = safeParseJson(raw);
-                    if (parsed && typeof parsed === "object") {
-                        parsedObj = parsed;
-                        break;
-                    }
-                }
-
-                let username = "";
-                if (typeof window.getDiscordUsername === "function") {
-                    const fnUser = window.getDiscordUsername();
-                    if (fnUser && String(fnUser).trim()) {
-                        username = String(fnUser).trim();
-                    }
-                }
-
-                if (!username) {
-                    username = String(
-                        localStorage.getItem("discordUsername") ||
-                        sessionStorage.getItem("discordUsername") ||
-                        (parsedObj && (parsedObj.username || parsedObj.name || parsedObj.global_name)) ||
-                        ""
-                    ).trim();
-                }
-
-                const id = String(
-                    localStorage.getItem("discordId") ||
-                    sessionStorage.getItem("discordId") ||
-                    (parsedObj && (parsedObj.id || parsedObj.discordId)) ||
-                    ""
-                ).trim();
-
-                const rawAvatar = String(
-                    localStorage.getItem("discordAvatar") ||
-                    sessionStorage.getItem("discordAvatar") ||
-                    (parsedObj && (parsedObj.avatar || parsedObj.avatarUrl || parsedObj.avatar_url)) ||
-                    ""
-                ).trim();
-
-                let avatarHash = "";
-                let avatarUrl = "";
-
-                if (rawAvatar.indexOf("http://") === 0 || rawAvatar.indexOf("https://") === 0 || rawAvatar.indexOf("data:") === 0) {
-                    avatarUrl = rawAvatar;
-                    const match = rawAvatar.match(/\/avatars\/\d+\/([a-zA-Z0-9_-]+)\.(png|jpg|jpeg|webp|gif)/i);
-                    if (match && match[1]) avatarHash = match[1];
-                } else {
-                    avatarHash = rawAvatar;
-                }
-
-                return {
-                    id: id,
-                    username: username,
-                    avatar: avatarHash,
-                    avatarUrl: avatarUrl
-                };
-            }
-
-            function readStoredDiscordUser() {
-                return readStoredDiscordSession().username;
-            }
-
-            function buildFallbackAvatarUrl(meta) {
-                if (!meta) return "";
-                if (meta.avatarUrl && typeof meta.avatarUrl === "string") return meta.avatarUrl;
-                if (meta.avatar && typeof meta.avatar === "string") {
-                    if (meta.avatar.indexOf("http") === 0 || meta.avatar.indexOf("data:") === 0) {
-                        return meta.avatar;
-                    }
-                    if (meta.id) {
-                        const ext = meta.avatar.indexOf("a_") === 0 ? "gif" : "png";
-                        return `https://cdn.discordapp.com/avatars/${meta.id}/${meta.avatar}.${ext}?size=128`;
-                    }
-                }
-                return "";
-            }
-
-            function applyBadgeState(username, metaOverride) {
-                const box = document.getElementById("discordUserBox");
-                const nameEl = document.getElementById("discordUsernameDisplay");
-                if (!box || !nameEl) return;
-
-                const session = readStoredDiscordSession();
-                const finalUsername = String(username || session.username || "").trim();
-
-                if (!finalUsername) {
-                    nameEl.textContent = "";
-                    box.classList.add("unauthenticated");
-                    box.style.display = "none";
-                    return;
-                }
-
-                nameEl.textContent = finalUsername;
-                box.classList.remove("unauthenticated");
-                box.style.display = "inline-flex";
-                box.style.alignItems = "center";
-                box.style.gap = "8px";
-
-                const meta = Object.assign(
-                    {
-                        id: session.id,
-                        avatar: session.avatar,
-                        avatarUrl: session.avatarUrl
-                    },
-                    metaOverride || {}
-                );
-
-                if (window.MKA_DISCORD_AVATAR && typeof window.MKA_DISCORD_AVATAR.applyToBadge === "function") {
-                    window.MKA_DISCORD_AVATAR.applyToBadge(box, finalUsername, meta);
-                }
-
-                const realUrl = buildFallbackAvatarUrl(meta);
-                let imgEl = box.querySelector("img.mka-discord-avatar");
-                if (realUrl) {
-                    if (!imgEl) {
-                        imgEl = document.createElement("img");
-                        imgEl.className = "mka-discord-avatar";
-                        imgEl.alt = finalUsername;
-                        box.prepend(imgEl);
-                    }
-                    if (imgEl.dataset.mkaFailedUrl !== realUrl) {
-                        imgEl.onerror = function () {
-                            imgEl.dataset.mkaFailedUrl = realUrl;
-                            imgEl.onerror = null;
-                        };
-                        if (imgEl.src !== realUrl) {
-                            imgEl.src = realUrl;
-                        }
-                    }
-                }
-            }
-
-            window.mkaApplyDiscordBadge = applyBadgeState;
-            window.mkaReadDiscordUser = readStoredDiscordUser;
-            window.mkaReadDiscordSession = readStoredDiscordSession;
-
-            applyBadgeState(readStoredDiscordUser());
-
-            window.addEventListener("storage", function (e) {
-                if (!e || !e.key) return;
-                if (
-                    e.key === "discordUsername" ||
-                    e.key === "discordId" ||
-                    e.key === "discordAvatar" ||
-                    e.key === "discordAvatarUrl" ||
-                    e.key === "mka_discord_user"
-                ) {
-                    applyBadgeState(readStoredDiscordUser());
-                }
-            });
-        })();
-    </script>
-
-    <script type="module" src="./firebase-config.js"></script>
-    <script>
+            <script>
         (function () {
             "use strict";
 
@@ -974,6 +802,20 @@
                     return;
                 }
 
+                const session = typeof window.mkaReadDiscordSession === "function"
+                    ? window.mkaReadDiscordSession()
+                    : null;
+                const myRow = rows.find((u) =>
+                    (session && session.id && String(u.id || u.discordId || "") === String(session.id)) ||
+                    (session && session.username && String(u.username || "").toLowerCase() === String(session.username).toLowerCase())
+                );
+                if (myRow) {
+                    try {
+                        localStorage.setItem("mka_xp", String(Number(myRow.xp) || 0));
+                        localStorage.setItem("mka_wins", String(Number(myRow.wins) || 0));
+                    } catch (_) {}
+                }
+
                 listEl.innerHTML = rows.map((u, idx) => {
                     const xp = Number(u.xp) || 0;
                     const level = Number(u.level) || (Math.floor(xp / 100) + 1);
@@ -987,6 +829,95 @@
                 }).join("");
             });
         }
+    </script>
+
+    <script>
+        (function () {
+            "use strict";
+
+            const SESSION_KEYS = [
+                "mka_discord_user",
+                "discordUser",
+                "user",
+                "discordUsername",
+                "discordId",
+                "discordAvatar",
+                "discordAvatarUrl"
+            ];
+
+            function clearDiscordSession() {
+                SESSION_KEYS.forEach((key) => {
+                    try { localStorage.removeItem(key); } catch (_) {}
+                    try { sessionStorage.removeItem(key); } catch (_) {}
+                });
+            }
+
+            function ensureDropdownMounted() {
+                const box = document.getElementById("discordUserBox");
+                if (!box) return false;
+
+                const header = box.closest("header");
+                const headerInner = box.closest(".mka-header-inner");
+                if (header) header.style.setProperty("overflow", "visible", "important");
+                if (headerInner) headerInner.style.setProperty("overflow", "visible", "important");
+
+                let wrapper = box.closest(".mka-user-dropdown");
+                if (!wrapper) {
+                    wrapper = document.createElement("div");
+                    wrapper.className = "mka-user-dropdown";
+                    box.parentNode.insertBefore(wrapper, box);
+                    wrapper.appendChild(box);
+                }
+
+                let menu = wrapper.querySelector(".mka-user-dropdown-menu");
+                if (!menu) {
+                    menu = document.createElement("div");
+                    menu.className = "mka-user-dropdown-menu";
+                    menu.setAttribute("role", "menu");
+                    menu.innerHTML = `
+                        <a href="profil.html" class="mka-dropdown-item" role="menuitem">👤 Profilim</a>
+                        <div class="mka-dropdown-divider"></div>
+                        <button type="button" class="mka-dropdown-item mka-dropdown-logout" id="mkaLogoutBtn" role="menuitem">
+                            🚪 Çıkış Yap
+                        </button>
+                    `;
+                    wrapper.appendChild(menu);
+
+                    const logoutBtn = menu.querySelector("#mkaLogoutBtn");
+                    if (logoutBtn) {
+                        logoutBtn.addEventListener("click", function (e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            clearDiscordSession();
+                            window.location.reload();
+                        });
+                    }
+                }
+
+                return true;
+            }
+
+            if (typeof window.mkaApplyDiscordBadge === "function") {
+                const origApplyBadge = window.mkaApplyDiscordBadge;
+                window.mkaApplyDiscordBadge = function (username, metaOverride) {
+                    const res = origApplyBadge.apply(this, arguments);
+                    ensureDropdownMounted();
+                    return res;
+                };
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", ensureDropdownMounted, { once: true });
+            } else {
+                ensureDropdownMounted();
+            }
+
+            const observer = new MutationObserver(function () {
+                ensureDropdownMounted();
+            });
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+            window.addEventListener("load", ensureDropdownMounted, { once: true });
+        })();
     </script>
 </body>
 </html>
