@@ -358,7 +358,7 @@
     </footer>
 
     <script src="mka-discord-avatar.js?v=3"></script>
-    <script>
+        <script>
         (function () {
             "use strict";
 
@@ -438,6 +438,21 @@
                 return readStoredDiscordSession().username;
             }
 
+            function buildFallbackAvatarUrl(meta) {
+                if (!meta) return "";
+                if (meta.avatarUrl && typeof meta.avatarUrl === "string") return meta.avatarUrl;
+                if (meta.avatar && typeof meta.avatar === "string") {
+                    if (meta.avatar.indexOf("http") === 0 || meta.avatar.indexOf("data:") === 0) {
+                        return meta.avatar;
+                    }
+                    if (meta.id) {
+                        const ext = meta.avatar.indexOf("a_") === 0 ? "gif" : "png";
+                        return `https://cdn.discordapp.com/avatars/${meta.id}/${meta.avatar}.${ext}?size=128`;
+                    }
+                }
+                return "";
+            }
+
             function applyBadgeState(username, metaOverride) {
                 const box = document.getElementById("discordUserBox");
                 const nameEl = document.getElementById("discordUsernameDisplay");
@@ -470,6 +485,26 @@
 
                 if (window.MKA_DISCORD_AVATAR && typeof window.MKA_DISCORD_AVATAR.applyToBadge === "function") {
                     window.MKA_DISCORD_AVATAR.applyToBadge(box, finalUsername, meta);
+                }
+
+                const realUrl = buildFallbackAvatarUrl(meta);
+                let imgEl = box.querySelector("img.mka-discord-avatar");
+                if (realUrl) {
+                    if (!imgEl) {
+                        imgEl = document.createElement("img");
+                        imgEl.className = "mka-discord-avatar";
+                        imgEl.alt = finalUsername;
+                        box.prepend(imgEl);
+                    }
+                    if (imgEl.dataset.mkaFailedUrl !== realUrl) {
+                        imgEl.onerror = function () {
+                            imgEl.dataset.mkaFailedUrl = realUrl;
+                            imgEl.onerror = null;
+                        };
+                        if (imgEl.src !== realUrl) {
+                            imgEl.src = realUrl;
+                        }
+                    }
                 }
             }
 
