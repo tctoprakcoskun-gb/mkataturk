@@ -1,11 +1,11 @@
 /* =========================================================
    MKA ORTAK BOT SİSTEMİ (Okey, Amiral Battı, Satranç)
    - Kullanıcının seviyesine göre zorluk otomatik ayarlanır:
-     * sv1 (Sv. 1 - 50)    -> Kolay
-     * sv2 (Sv. 51 - 100)  -> Orta
-     * sv3 (Sv. 101 - 150) -> Zor
-     * sv4 (Sv. 151 - 200) -> Çok Zor
-     * sv5 (Sv. 201+)      -> Profesyonel
+     * sv1 (Sv. 1)       -> Kolay
+     * sv2 (Sv. 2 / 50+) -> Orta
+     * sv3 (Sv. 3+)      -> Zor
+     * sv4 (Sv. 4+)      -> Çok Zor
+     * sv5 (Sv. 5+)      -> Profesyonel
    ========================================================= */
 
 (function () {
@@ -15,7 +15,7 @@
         {
             tier: "sv1",
             minLevel: 1,
-            maxLevel: 50,
+            maxLevel: 49,
             key: "easy",
             label: "Kolay",
             botCount: 3,
@@ -25,7 +25,7 @@
         },
         {
             tier: "sv2",
-            minLevel: 51,
+            minLevel: 50,
             maxLevel: 100,
             key: "medium",
             label: "Orta",
@@ -97,6 +97,18 @@
         };
     }
 
+    function computeEffectiveLevel(data) {
+        if (!data) return 1;
+        var xp = Number(data.xp) || 0;
+        var rawLv = Number(data.level) || 0;
+        // Firebase'de level alanı 1 kalsa bile XP 50+ ise Orta (sv2) eşiğine taşı
+        if (xp >= 50 && rawLv <= 1) {
+            return Math.max(50, xp);
+        }
+        if (rawLv > 1) return rawLv;
+        return Math.floor(xp / 100) + 1;
+    }
+
     function getPlayerLevelAsync() {
         return new Promise(function (resolve) {
             var fallbackLv = Number(localStorage.getItem("mka_user_level") || 1) || 1;
@@ -106,8 +118,8 @@
 
             if (window.MKA_DB_BRIDGE && typeof window.MKA_DB_BRIDGE.read === "function" && ident && ident.key) {
                 window.MKA_DB_BRIDGE.read("leaderboard/" + ident.key).then(function (data) {
-                    if (data && (data.level || data.xp !== undefined)) {
-                        var lv = Number(data.level) || (Math.floor((Number(data.xp) || 0) / 100) + 1);
+                    if (data && (data.level !== undefined || data.xp !== undefined)) {
+                        var lv = computeEffectiveLevel(data);
                         localStorage.setItem("mka_user_level", String(lv));
                         resolve(lv);
                     } else {
