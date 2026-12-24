@@ -1,86 +1,83 @@
 (function () {
     "use strict";
 
-    function resolveDiscordAvatarUrl(user) {
+    function makeMonogramDataUrl(username) {
+        var clean = String(username || "M").trim();
+        var letter = (clean.charAt(0) || "M").toLocaleUpperCase("tr-TR");
+        var svg =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">' +
+            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0%" stop-color="#9f1239"/>' +
+            '<stop offset="100%" stop-color="#3b0712"/>' +
+            '</linearGradient></defs>' +
+            '<circle cx="32" cy="32" r="31" fill="url(#g)" stroke="#fda4af" stroke-opacity="0.45" stroke-width="2"/>' +
+            '<text x="32" y="40" text-anchor="middle" fill="#fff1f2" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="700">' +
+            letter.replace(/[<>&"]/g, "") +
+            "</text></svg>";
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function resolveAvatarUrl(user, meta) {
         var u = user || {};
-        var direct = u.avatarUrl || u.avatar_url ||
+        var m = meta || {};
+
+        // Sadece açıkça verilmiş yerel/özel URL varsa kullan; cdn.discordapp.com'a istek atma
+        var direct =
+            m.avatarUrl || u.avatarUrl || u.avatar_url ||
             localStorage.getItem("discordAvatarUrl") ||
             sessionStorage.getItem("discordAvatarUrl") || "";
-        if (direct) return String(direct).trim();
+        direct = String(direct || "").trim();
 
-        var id = String(
-            u.id || u.discordId ||
-            localStorage.getItem("discordId") ||
-            sessionStorage.getItem("discordId") || ""
-        ).trim();
-
-        var hash = String(
-            u.avatar || u.discordAvatar ||
-            localStorage.getItem("discordAvatar") ||
-            sessionStorage.getItem("discordAvatar") || ""
-        ).trim();
-
-        try {
-            var raw = localStorage.getItem("mka_discord_user");
-            if (raw) {
-                var parsed = JSON.parse(raw);
-                if (parsed) {
-                    if (parsed.avatarUrl) return String(parsed.avatarUrl).trim();
-                    if (!id && parsed.id) id = String(parsed.id).trim();
-                    if (!hash && parsed.avatar) hash = String(parsed.avatar).trim();
-                }
-            }
-        } catch (_) {}
-
-        if (id && hash) {
-            var ext = hash.indexOf("a_") === 0 ? "gif" : "png";
-            return "https://cdn.discordapp.com/avatars/" + encodeURIComponent(id) + "/" + encodeURIComponent(hash) + "." + ext + "?size=64";
-        }
-
-        if (id) {
-            var idx = 0;
+        if (!direct) {
             try {
-                idx = Number((BigInt(id) >> 22n) % 6n);
-            } catch (_) {
-                idx = Number(id.slice(-1)) % 5;
-            }
-            return "https://cdn.discordapp.com/embed/avatars/" + idx + ".png";
+                var raw = localStorage.getItem("mka_discord_user");
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    if (parsed && parsed.avatarUrl) direct = String(parsed.avatarUrl).trim();
+                }
+            } catch (_) {}
         }
 
+        if (direct && direct.indexOf("cdn.discordapp.com") === -1) {
+            return direct;
+        }
         return "";
     }
 
-    function applyDiscordAvatarToBadge(badgeEl, username) {
-        if (!badgeEl) return;
+    function applyToBadge(targetEl, username, meta) {
+        if (!targetEl) return;
+
         var ident = (window.MKA_XP && typeof window.MKA_XP.getCurrentUserIdentity === "function")
             ? window.MKA_XP.getCurrentUserIdentity()
             : null;
 
-        var url = resolveDiscordAvatarUrl(ident);
-        var label = username || (ident && ident.username) || badgeEl.textContent || "Oyuncu";
+        var label = String(username || (ident && ident.username) || targetEl.textContent || "Oyuncu").trim();
+        var fallbackSrc = makeMonogramDataUrl(label);
+        var src = resolveAvatarUrl(ident, meta) || fallbackSrc;
 
-        var img = badgeEl.querySelector("img.mka-discord-avatar");
-        if (!url) {
-            if (img) img.remove();
-            return;
-        }
-
+        var img = targetEl.querySelector("img.mka-discord-avatar");
         if (!img) {
             img = document.createElement("img");
             img.className = "mka-discord-avatar";
-            img.alt = label;
-            img.style.cssText = "width:20px;height:20px;border-radius:999px;object-fit:cover;margin-right:6px;vertical-align:middle;border:1px solid rgba(255,255,255,0.22);";
-            img.onerror = function () { img.remove(); };
-            badgeEl.prepend(img);
-        } else {
-            img.src = url;
-            img.alt = label;
+            img.style.cssText =
+                "width:22px;height:22px;border-radius:999px;object-fit:cover;margin-right:7px;" +
+                "vertical-align:middle;border:1px solid rgba(253,164,175,0.4);flex-shrink:0;display:inline-block;";
+            targetEl.prepend(img);
         }
-        img.src = url;
+
+        img.alt = label;
+        img.onerror = function () {
+            if (img.src !== fallbackSrc) img.src = fallbackSrc;
+        };
+        img.onload = function () {
+            img.style.display = "inline-block";
+        };
+        img.src = src;
     }
 
     window.MKA_DISCORD_AVATAR = {
-        resolveUrl: resolveDiscordAvatarUrl,
-        applyToBadge: applyDiscordAvatarToBadge
+        resolveUrl: resolveAvatarUrl,
+        applyToBadge: applyToBadge,
+        makeMonogramDataUrl: makeMonogramDataUrl
     };
 })();
