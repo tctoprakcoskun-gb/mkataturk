@@ -1409,5 +1409,32 @@
             });
         }
     </script>
+    <script>
+(() => {
+  const sync2PlayerSlot = () => {
+    const text = document.body.innerText || "";
+    const params = new URLSearchParams(location.search);
+    const is2p =
+      document.body.classList.contains("is-2p-room") ||
+      document.body.dataset.playerCount === "2" ||
+      params.get("players") === "2" ||
+      params.get("mode") === "2p" ||
+      /\b2\s*Ki[sş]ilik\b/i.test(text);
+
+    document.body.classList.toggle("is-2p-room", is2p);
+    if (is2p) document.body.dataset.playerCount = "2";
+
+    const leftDraw = document.getElementById("discardBottomLeft");
+    if (leftDraw) {
+      leftDraw.style.setProperty("display", is2p ? "none" : "", "important");
+    }
+  };
+
+  sync2PlayerSlot();
+  const observer = new MutationObserver(sync2PlayerSlot);
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
