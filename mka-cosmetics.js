@@ -4,7 +4,7 @@
     const DB_URL = "https://ataturk-okey-default-rtdb.firebaseio.com";
     const CACHE_TTL_MS = 120000; // 2 dakika önbellek
     const FETCH_TIMEOUT_MS = 2500; // 2.5 sn zaman aşımı
-    const KURUCU_STYLE_ID = "mka-kurucu-cosmetics-style";
+    const ROLE_STYLE_ID = "mka-role-cosmetics-style";
 
     const TONE_CLASSES = ["tag-vip", "tag-special", "tag-admin", "tag-founder"];
     const GLOW_CLASSES = ["mka-name-glow-ruby", "mka-name-glow-gold", "mka-name-glow-neon"];
@@ -12,10 +12,10 @@
 
     let isSyncing = false;
 
-    function ensureKurucuStyle() {
-        if (document.getElementById(KURUCU_STYLE_ID)) return;
+    function ensureRoleStyles() {
+        if (document.getElementById(ROLE_STYLE_ID)) return;
         const style = document.createElement("style");
-        style.id = KURUCU_STYLE_ID;
+        style.id = ROLE_STYLE_ID;
         style.textContent = `
             @keyframes mkaPureGoldWave {
                 0% {
@@ -26,16 +26,25 @@
                 }
             }
 
+            @keyframes mkaVampireRedWave {
+                0% {
+                    background-position: 0% 50%;
+                }
+                100% {
+                    background-position: 200% 50%;
+                }
+            }
+
             .mka-kurucu-inner-box {
-                position: relative;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                min-width: 124px;
-                padding: 4px 16px;
-                margin: 0 10px;
-                border-radius: 5px;
-                border: 1.5px solid #fff2a6;
+                position: relative !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                min-width: 124px !important;
+                padding: 4px 16px !important;
+                margin: 0 10px !important;
+                border-radius: 5px !important;
+                border: 1.5px solid #fff2a6 !important;
                 background: linear-gradient(
                     90deg,
                     #c78500 0%,
@@ -45,31 +54,78 @@
                     #ffc800 66%,
                     #e09a00 84%,
                     #c78500 100%
-                );
-                background-size: 200% 100%;
+                ) !important;
+                background-size: 200% 100% !important;
                 box-shadow:
                     0 0 0 1.5px rgba(255, 244, 172, 0.9),
-                    0 0 16px rgba(255, 198, 20, 0.55);
-                overflow: hidden;
-                vertical-align: middle;
-                animation: mkaPureGoldWave 2.8s linear infinite;
+                    0 0 16px rgba(255, 198, 20, 0.55) !important;
+                overflow: hidden !important;
+                vertical-align: middle !important;
+                animation: mkaPureGoldWave 2.8s linear infinite !important;
             }
 
             .mka-kurucu-inner-box::before,
             .mka-kurucu-inner-box::after {
-                content: none;
-                display: none;
+                content: none !important;
+                display: none !important;
             }
 
             .mka-kurucu-inner-txt {
-                position: relative;
-                z-index: 1;
-                color: #1c0e00;
-                font-size: 11.5px;
-                font-weight: 950;
-                letter-spacing: 0.19em;
-                text-transform: uppercase;
-                text-shadow: 0 1px 0 rgba(255, 252, 220, 0.8);
+                position: relative !important;
+                z-index: 1 !important;
+                color: #1c0e00 !important;
+                font-size: 11.5px !important;
+                font-weight: 950 !important;
+                letter-spacing: 0.19em !important;
+                text-transform: uppercase !important;
+                text-shadow: 0 1px 0 rgba(255, 252, 220, 0.8) !important;
+            }
+
+            .mka-admin-inner-box {
+                position: relative !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                min-width: 118px !important;
+                padding: 4px 16px !important;
+                margin: 0 10px !important;
+                border-radius: 5px !important;
+                border: 1.5px solid #ff7a8a !important;
+                background: linear-gradient(
+                    90deg,
+                    #2b0208 0%,
+                    #690613 18%,
+                    #b81226 36%,
+                    #3b040c 52%,
+                    #8a0a1a 70%,
+                    #2b0208 88%,
+                    #690613 100%
+                ) !important;
+                background-size: 200% 100% !important;
+                box-shadow:
+                    0 0 0 1.5px rgba(255, 92, 112, 0.55),
+                    0 0 16px rgba(185, 16, 36, 0.65),
+                    inset 0 0 10px rgba(255, 70, 95, 0.22) !important;
+                overflow: hidden !important;
+                vertical-align: middle !important;
+                animation: mkaVampireRedWave 2.8s linear infinite !important;
+            }
+
+            .mka-admin-inner-box::before,
+            .mka-admin-inner-box::after {
+                content: none !important;
+                display: none !important;
+            }
+
+            .mka-admin-inner-txt {
+                position: relative !important;
+                z-index: 1 !important;
+                color: #fff2f4 !important;
+                font-size: 11.5px !important;
+                font-weight: 950 !important;
+                letter-spacing: 0.19em !important;
+                text-transform: uppercase !important;
+                text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85) !important;
             }
         `;
         (document.head || document.documentElement).appendChild(style);
@@ -79,6 +135,12 @@
         const tagUpper = String(cosmetics && cosmetics.tag ? cosmetics.tag : "").trim().toUpperCase();
         const tone = String(cosmetics && cosmetics.tone ? cosmetics.tone : "").trim();
         return tagUpper === "KURUCU" || tone === "tag-founder";
+    }
+
+    function isAdminTag(cosmetics) {
+        const tagUpper = String(cosmetics && cosmetics.tag ? cosmetics.tag : "").trim().toUpperCase();
+        const tone = String(cosmetics && cosmetics.tone ? cosmetics.tone : "").trim();
+        return tagUpper === "ADMİN" || tagUpper === "ADMIN" || tone === "tag-admin";
     }
 
     function readDiscordId() {
@@ -188,7 +250,8 @@
             }
 
             if (isKurucuTag(cosmetics)) {
-                ensureKurucuStyle();
+                ensureRoleStyles();
+                badgeEl.classList.remove("mka-admin-inner-box");
                 badgeEl.classList.add("mka-kurucu-inner-box");
                 TONE_CLASSES.forEach((cls) => badgeEl.classList.remove(cls));
 
@@ -199,8 +262,21 @@
                     badgeEl.replaceChildren(label);
                 }
                 label.textContent = cosmetics.tag;
-            } else {
+            } else if (isAdminTag(cosmetics)) {
+                ensureRoleStyles();
                 badgeEl.classList.remove("mka-kurucu-inner-box");
+                badgeEl.classList.add("mka-admin-inner-box");
+                TONE_CLASSES.forEach((cls) => badgeEl.classList.remove(cls));
+
+                let label = badgeEl.querySelector(".mka-admin-inner-txt");
+                if (!label) {
+                    label = document.createElement("b");
+                    label.className = "mka-admin-inner-txt";
+                    badgeEl.replaceChildren(label);
+                }
+                label.textContent = cosmetics.tag;
+            } else {
+                badgeEl.classList.remove("mka-kurucu-inner-box", "mka-admin-inner-box");
                 badgeEl.textContent = cosmetics.tag;
                 applyClasses(badgeEl, TONE_CLASSES, cosmetics.tone);
             }
