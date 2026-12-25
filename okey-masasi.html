@@ -1428,6 +1428,32 @@
     if (leftDraw) {
       leftDraw.style.setProperty("display", is2p ? "none" : "", "important");
     }
+
+    const diagDrop = document.getElementById("discardDropZone");
+    if (diagDrop) {
+      diagDrop.style.setProperty("display", is2p ? "none" : "", "important");
+    }
+
+    const rightDiscard = document.getElementById("discardTopRight");
+    if (rightDiscard) {
+      rightDiscard.style.setProperty("display", "flex", "important");
+      rightDiscard.style.setProperty("visibility", "visible", "important");
+      rightDiscard.style.setProperty("opacity", "1", "important");
+    }
+
+    const leftDiscard = document.getElementById("discardTopLeft");
+    if (leftDiscard) {
+      leftDiscard.style.setProperty("display", "flex", "important");
+      leftDiscard.style.setProperty("visibility", "visible", "important");
+      leftDiscard.style.setProperty("opacity", "1", "important");
+    }
+
+    const finishSlot = document.getElementById("finishDropSlot");
+    if (finishSlot) {
+      finishSlot.style.setProperty("display", "flex", "important");
+      finishSlot.style.setProperty("visibility", "visible", "important");
+      finishSlot.style.setProperty("opacity", "1", "important");
+    }
   };
 
   sync2PlayerSlot();
@@ -1435,6 +1461,5 @@
   observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-
 </body>
 </html>
