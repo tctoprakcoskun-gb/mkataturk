@@ -1411,8 +1411,6 @@
     </script>
     <script>
 (() => {
-  let activeDraggedTile = null;
-
   const sync2PlayerSlot = () => {
     const text = document.body.innerText || "";
     const params = new URLSearchParams(location.search);
@@ -1442,104 +1440,12 @@
         el.style.setProperty("display", "flex", "important");
         el.style.setProperty("visibility", "visible", "important");
         el.style.setProperty("opacity", "1", "important");
-        el.style.setProperty("pointer-events", "auto", "important");
       }
     }
   };
-
-  const forwardDropToGame = (targetEl, e) => {
-    const diagDrop = document.getElementById("discardDropZone");
-    const dataTransfer = e?.dataTransfer;
-
-    if (diagDrop) {
-      const dropEvt = new DragEvent("drop", {
-        bubbles: true,
-        cancelable: true,
-        dataTransfer
-      });
-      diagDrop.dispatchEvent(dropEvt);
-    }
-
-    // Oyun kendi değişkeninde sürüklenen taşı tutuyorsa tıklama/bırakma tetikle
-    const fnNames = [
-      "discardSelectedTile",
-      "handleDiscardDrop",
-      "dropTileToDiscard",
-      "onDiscardDrop"
-    ];
-    for (const name of fnNames) {
-      if (typeof window[name] === "function") {
-        try { window[name](activeDraggedTile, targetEl); } catch (_) {}
-      }
-    }
-
-    if (targetEl) {
-      targetEl.classList.remove("drag-over");
-    }
-    activeDraggedTile = null;
-  };
-
-  const bindDiscardBridge = () => {
-    const rightDiscard = document.getElementById("discardTopRight");
-    if (!rightDiscard || rightDiscard.dataset.mkaBound === "1") return;
-    rightDiscard.dataset.mkaBound = "1";
-
-    rightDiscard.addEventListener("dragenter", (e) => {
-      e.preventDefault();
-      rightDiscard.classList.add("drag-over");
-    });
-
-    rightDiscard.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-      rightDiscard.classList.add("drag-over");
-    });
-
-    rightDiscard.addEventListener("dragleave", () => {
-      rightDiscard.classList.remove("drag-over");
-    });
-
-    rightDiscard.addEventListener("drop", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      forwardDropToGame(rightDiscard, e);
-    });
-
-    rightDiscard.addEventListener("click", (e) => {
-      const diagDrop = document.getElementById("discardDropZone");
-      if (diagDrop && document.body.classList.contains("is-2p-room")) {
-        diagDrop.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
-      }
-    });
-  };
-
-  document.addEventListener("dragstart", (e) => {
-    const tile = e.target?.closest?.(".tile");
-    if (tile) activeDraggedTile = tile;
-  }, true);
-
-  document.addEventListener("pointerup", (e) => {
-    if (!document.body.classList.contains("is-2p-room")) return;
-    const rightDiscard = document.getElementById("discardTopRight");
-    if (!rightDiscard) return;
-    const rect = rightDiscard.getBoundingClientRect();
-    const inside =
-      e.clientX >= rect.left &&
-      e.clientX <= rect.right &&
-      e.clientY >= rect.top &&
-      e.clientY <= rect.bottom;
-    if (inside && activeDraggedTile) {
-      forwardDropToGame(rightDiscard, e);
-    }
-  }, true);
 
   sync2PlayerSlot();
-  bindDiscardBridge();
-
-  const observer = new MutationObserver(() => {
-    sync2PlayerSlot();
-    bindDiscardBridge();
-  });
+  const observer = new MutationObserver(sync2PlayerSlot);
   observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
