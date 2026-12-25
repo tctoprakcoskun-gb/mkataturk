@@ -190,8 +190,10 @@
             window.location.href = "okey.html";
         }
 
-        document.getElementById("myDiscordNameTop").textContent = myDiscordUser;
-        document.getElementById("myDiscordNameRack").textContent = myDiscordUser;
+        const topNameEl = document.getElementById("myDiscordNameTop");
+        const rackNameEl = document.getElementById("myDiscordNameRack");
+        if (topNameEl) topNameEl.textContent = myDiscordUser;
+        if (rackNameEl) rackNameEl.textContent = myDiscordUser;
 
         const db = window.db || null;
         const roomRef = db && typeof db.ref === "function" ? db.ref("rooms/" + roomId) : null;
@@ -230,12 +232,23 @@
             return 4;
         }
 
+        function syncBodyPlayerCountFlag() {
+            const is2p = maxPlayers === 2;
+            document.body.classList.toggle("is-2p-room", is2p);
+            if (is2p) {
+                document.body.dataset.playerCount = "2";
+            } else {
+                delete document.body.dataset.playerCount;
+            }
+        }
+
         function setRoomPlayerCount(count) {
             maxPlayers = normalizePlayerCount(count);
             seatOrder = ALL_SEATS.slice(0, maxPlayers);
             if (!seatOrder.includes(currentTurnSeat)) {
                 currentTurnSeat = "seat1";
             }
+            syncBodyPlayerCountFlag();
         }
 
         function returnToLobby() {
@@ -276,7 +289,9 @@
                 if (currentTurnOwner === "waiting") {
                     statusText.textContent = "• Sıra senkronlanıyor...";
                 } else if (currentTurnOwner === "human") {
-                    statusText.textContent = "• Sıra Kullanıcıda (Taşı çapraz alana sürükle)";
+                    statusText.textContent = maxPlayers === 2
+                        ? "• Sıra Kullanıcıda (Taşı sağdaki atma alanına sürükle)"
+                        : "• Sıra Kullanıcıda (Taşı çapraz alana sürükle)";
                 } else {
                     statusText.textContent = `• Sıra ${label}`;
                 }
@@ -420,27 +435,26 @@
                 const { fromSeat, toSeat, tile } = discard;
                 if (!tile || !fromSeat) return;
 
-                const centerZone = document.getElementById("discardDropZone");
-                if (centerZone) {
-                    centerZone.innerHTML = "";
-                    centerZone.appendChild(createTileElement(tile));
-                }
-
                 const rel = getSeatOrderRelativeToMe();
                 let targetSlotId = null;
+
                 if (maxPlayers === 2) {
-                    if (fromSeat === rel[1]) {
-                        targetSlotId = "discardBottomLeft";
+                    if (fromSeat === mySeatKey) {
+                        targetSlotId = "discardTopRight";
+                    } else if (fromSeat === rel[1]) {
+                        targetSlotId = "discardTopLeft";
                         leftDiscardTile = tile;
                     }
                 } else if (maxPlayers === 3) {
-                    if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
+                    if (fromSeat === mySeatKey) targetSlotId = "discardDropZone";
+                    else if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
                     else if (fromSeat === rel[2]) {
                         targetSlotId = "discardBottomLeft";
                         leftDiscardTile = tile;
                     }
                 } else {
-                    if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
+                    if (fromSeat === mySeatKey) targetSlotId = "discardDropZone";
+                    else if (fromSeat === rel[1]) targetSlotId = "discardTopRight";
                     else if (fromSeat === rel[2]) targetSlotId = "discardTopLeft";
                     else if (fromSeat === rel[3]) {
                         targetSlotId = "discardBottomLeft";
@@ -456,7 +470,7 @@
                     }
                 }
 
-                if (toSeat === mySeatKey) {
+                if (toSeat === mySeatKey && maxPlayers !== 2) {
                     leftDiscardTile = tile;
                     const leftSlot = document.getElementById("discardBottomLeft");
                     if (leftSlot) {
@@ -477,6 +491,7 @@
                 chatTitleEl.textContent = "Oda Sohbeti";
             }
             if (!mySeatKey) mySeatKey = "seat1";
+            syncBodyPlayerCountFlag();
             applySeatNames({});
             applySeatTurnOwner(currentTurnSeat || "seat1");
         }, 2500);
@@ -498,18 +513,22 @@
                     const roomCodeText = room.code || "#MKA000";
                     const roomTitle = cleanName(room.name) || "Okey Masası";
 
-                    document.getElementById("displayRoomName").textContent = roomTitle;
-                    document.getElementById("chatRoomTitle").textContent = `${roomTitle} Sohbeti`;
+                    const titleEl = document.getElementById("displayRoomName");
+                    const chatTitleEl = document.getElementById("chatRoomTitle");
+                    if (titleEl) titleEl.textContent = roomTitle;
+                    if (chatTitleEl) chatTitleEl.textContent = `${roomTitle} Sohbeti`;
 
                     const codeBadge = document.getElementById("displayRoomCode");
                     const chatSub = document.getElementById("chatRoomSub");
-                    if (isHost) {
-                        codeBadge.textContent = `Oda Kodu: ${roomCodeText}`;
-                        codeBadge.style.display = "inline-flex";
-                        chatSub.textContent = `Oda Kodu: ${roomCodeText} • ${maxPlayers} Kişilik Masa`;
-                    } else {
-                        codeBadge.style.display = "none";
-                        chatSub.textContent = `${roomTitle} • ${maxPlayers} Kişilik Masa`;
+                    if (codeBadge && chatSub) {
+                        if (isHost) {
+                            codeBadge.textContent = `Oda Kodu: ${roomCodeText}`;
+                            codeBadge.style.display = "inline-flex";
+                            chatSub.textContent = `Oda Kodu: ${roomCodeText} • ${maxPlayers} Kişilik Masa`;
+                        } else {
+                            codeBadge.style.display = "none";
+                            chatSub.textContent = `${roomTitle} • ${maxPlayers} Kişilik Masa`;
+                        }
                     }
 
                     const rawSeats = room.seats || {};
@@ -591,8 +610,11 @@
         } else {
             clearTimeout(fallbackTimer);
             mySeatKey = "seat1";
-            document.getElementById("displayRoomName").textContent = "Okey Masası";
-            document.getElementById("chatRoomTitle").textContent = "Oda Sohbeti";
+            syncBodyPlayerCountFlag();
+            const titleEl = document.getElementById("displayRoomName");
+            const chatTitleEl = document.getElementById("chatRoomTitle");
+            if (titleEl) titleEl.textContent = "Okey Masası";
+            if (chatTitleEl) chatTitleEl.textContent = "Oda Sohbeti";
             applySeatTurnOwner("seat1");
         }
 
@@ -807,14 +829,14 @@
             const topRack = document.getElementById("topRack");
             const leftRack = document.getElementById("leftRack");
             const rightRack = document.getElementById("rightRack");
-            topRack.innerHTML = "";
-            leftRack.innerHTML = "";
-            rightRack.innerHTML = "";
+            if (topRack) topRack.innerHTML = "";
+            if (leftRack) leftRack.innerHTML = "";
+            if (rightRack) rightRack.innerHTML = "";
 
             for (let i = 0; i < 14; i++) {
-                if (hasTop) topRack.innerHTML += `<div class="mini-tile-back"></div>`;
-                if (hasLeft) leftRack.innerHTML += `<div class="side-tile-back"></div>`;
-                if (hasRight) rightRack.innerHTML += `<div class="side-tile-back"></div>`;
+                if (hasTop && topRack) topRack.innerHTML += `<div class="mini-tile-back"></div>`;
+                if (hasLeft && leftRack) leftRack.innerHTML += `<div class="side-tile-back"></div>`;
+                if (hasRight && rightRack) rightRack.innerHTML += `<div class="side-tile-back"></div>`;
             }
         }
 
@@ -839,8 +861,10 @@
         }
 
         function updateDeckCounts() {
-            document.getElementById("deckCountLeft").textContent = Math.ceil(deck.length / 2);
-            document.getElementById("deckCountRight").textContent = Math.floor(deck.length / 2);
+            const leftEl = document.getElementById("deckCountLeft");
+            const rightEl = document.getElementById("deckCountRight");
+            if (leftEl) leftEl.textContent = Math.ceil(deck.length / 2);
+            if (rightEl) rightEl.textContent = Math.floor(deck.length / 2);
         }
 
         function createTileElement(tile, slotIndex = null) {
@@ -864,7 +888,16 @@
             }
             if (slotIndex !== null) {
                 div.draggable = true;
-                div.addEventListener("dragstart", () => { draggedSlotIndex = slotIndex; });
+                div.addEventListener("dragstart", (e) => {
+                    draggedSlotIndex = slotIndex;
+                    if (e.dataTransfer) {
+                        e.dataTransfer.effectAllowed = "move";
+                        e.dataTransfer.setData("text/plain", String(slotIndex));
+                    }
+                });
+                div.addEventListener("dragend", () => {
+                    draggedSlotIndex = null;
+                });
             }
             return div;
         }
@@ -896,7 +929,7 @@
             const targetEl = document.getElementById(targetSlotId);
             if (!targetEl) return;
 
-            if (targetSlotId === "discardBottomLeft") {
+            if (targetSlotId === "discardBottomLeft" || (maxPlayers === 2 && targetSlotId === "discardTopLeft")) {
                 leftDiscardTile = tile;
             }
 
@@ -937,14 +970,14 @@
                 updateDeckCounts();
 
                 const sourceMap = {
-                    bot1: document.getElementById("rightRack"),
+                    bot1: document.getElementById("rightRack") || document.getElementById("topRack"),
                     bot2: document.getElementById("topRack"),
                     bot3: document.getElementById("leftRack")
                 };
 
                 let targetSlotId = "discardBottomLeft";
                 if (maxPlayers === 2) {
-                    targetSlotId = "discardBottomLeft";
+                    targetSlotId = "discardTopLeft";
                 } else if (maxPlayers === 3) {
                     if (currentTurnOwner === "bot1") targetSlotId = "discardTopRight";
                     else if (currentTurnOwner === "bot3") targetSlotId = "discardBottomLeft";
@@ -962,6 +995,7 @@
         function renderRack() {
             const topRow = document.getElementById("rackRowTop");
             const bottomRow = document.getElementById("rackRowBottom");
+            if (!topRow || !bottomRow) return;
             topRow.innerHTML = "";
             bottomRow.innerHTML = "";
             for (let i = 0; i < 28; i++) {
@@ -972,10 +1006,13 @@
                 slot.addEventListener("drop", (e) => {
                     e.preventDefault();
                     slot.classList.remove("drag-hover");
-                    if (draggedSlotIndex !== null && draggedSlotIndex !== i) {
+                    const fromIdx = draggedSlotIndex !== null
+                        ? draggedSlotIndex
+                        : Number(e.dataTransfer?.getData("text/plain"));
+                    if (!Number.isNaN(fromIdx) && fromIdx >= 0 && fromIdx < 28 && fromIdx !== i) {
                         const temp = rackSlots[i];
-                        rackSlots[i] = rackSlots[draggedSlotIndex];
-                        rackSlots[draggedSlotIndex] = temp;
+                        rackSlots[i] = rackSlots[fromIdx];
+                        rackSlots[fromIdx] = temp;
                         draggedSlotIndex = null;
                         renderRack();
                     }
@@ -1000,59 +1037,64 @@
             renderRack();
         }
 
-        document.getElementById("discardBottomLeft").addEventListener("click", () => {
-            if (currentTurnOwner !== "human") {
-                alert(`Şu an sıra ${getTurnLabel()}!`);
-                return;
-            }
-            if (!leftDiscardTile) {
-                alert("Soldan çekilecek taş henüz yok.");
-                return;
-            }
-            if (getHandTiles().length >= 15) {
-                alert("Elinde zaten 15 taş var! Önce çapraz alana bir taş sürükleyip atmalısın.");
-                return;
-            }
-            addTileToTopLeft(leftDiscardTile);
-            leftDiscardTile = null;
-            document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
-        });
+        const leftDrawBtn = document.getElementById("discardBottomLeft");
+        if (leftDrawBtn) {
+            leftDrawBtn.addEventListener("click", () => {
+                if (currentTurnOwner !== "human") {
+                    alert(`Şu an sıra ${getTurnLabel()}!`);
+                    return;
+                }
+                if (!leftDiscardTile) {
+                    alert("Soldan çekilecek taş henüz yok.");
+                    return;
+                }
+                if (getHandTiles().length >= 15) {
+                    alert("Elinde zaten 15 taş var! Önce taş atma alanına bir taş sürükleyip atmalısın.");
+                    return;
+                }
+                addTileToTopLeft(leftDiscardTile);
+                leftDiscardTile = null;
+                leftDrawBtn.innerHTML = "Soldan<br>Çek";
+            });
+        }
 
-        document.getElementById("drawDeckBtn").addEventListener("click", () => {
-            if (currentTurnOwner !== "human") {
-                alert(`Şu an sıra ${getTurnLabel()}!`);
-                return;
-            }
-            if (getHandTiles().length >= 15) {
-                alert("Elinde zaten 15 taş var! Önce çapraz alana bir taş sürükleyip atmalısın.");
-                return;
-            }
-            if (deck.length === 0) return;
-            addTileToTopLeft(deck.pop());
-            updateDeckCounts();
-        });
+        const drawDeckBtn = document.getElementById("drawDeckBtn");
+        if (drawDeckBtn) {
+            drawDeckBtn.addEventListener("click", () => {
+                if (currentTurnOwner !== "human") {
+                    alert(`Şu an sıra ${getTurnLabel()}!`);
+                    return;
+                }
+                if (getHandTiles().length >= 15) {
+                    alert("Elinde zaten 15 taş var! Önce taş atma alanına bir taş sürükleyip atmalısın.");
+                    return;
+                }
+                if (deck.length === 0) return;
+                addTileToTopLeft(deck.pop());
+                updateDeckCounts();
+            });
+        }
 
-        const dropZone = document.getElementById("discardDropZone");
-        dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); });
-        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
-        dropZone.addEventListener("drop", (e) => {
-            e.preventDefault();
-            dropZone.classList.remove("drag-over");
+        function handleDiscardDropToSlot(targetSlotId, e) {
             if (currentTurnOwner !== "human") {
                 alert(`Şu an sıra ${getTurnLabel()}!`);
                 return;
             }
-            if (draggedSlotIndex === null || !rackSlots[draggedSlotIndex]) return;
+            const fromIdx = draggedSlotIndex !== null
+                ? draggedSlotIndex
+                : Number(e?.dataTransfer?.getData("text/plain"));
+            if (Number.isNaN(fromIdx) || fromIdx < 0 || fromIdx >= 28 || !rackSlots[fromIdx]) return;
             if (getHandTiles().length < 15) {
                 alert("Taş atmak için önce ortadan taş çekmelisin (15 taşın olmalı).");
                 return;
             }
-            const thrownTile = rackSlots[draggedSlotIndex];
+
+            const thrownTile = rackSlots[fromIdx];
             const rackEl = document.querySelector(".my-rack");
-            rackSlots[draggedSlotIndex] = null;
+            rackSlots[fromIdx] = null;
             draggedSlotIndex = null;
             renderRack();
-            placeThrownTileInZone(thrownTile, rackEl, "discardDropZone");
+            placeThrownTileInZone(thrownTile, rackEl, targetSlotId);
 
             const fromSeat = mySeatKey || "seat1";
             const nextSeat = getNextSeat(fromSeat);
@@ -1070,7 +1112,29 @@
             if (activeBotSetup) {
                 scheduleBotTurnIfNeeded();
             }
-        });
+        }
+
+        function bindDiscardDropElement(el, fallbackTargetId) {
+            if (!el) return;
+            el.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+                el.classList.add("drag-over");
+            });
+            el.addEventListener("dragleave", () => {
+                el.classList.remove("drag-over");
+            });
+            el.addEventListener("drop", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                el.classList.remove("drag-over");
+                const targetId = maxPlayers === 2 ? "discardTopRight" : fallbackTargetId;
+                handleDiscardDropToSlot(targetId, e);
+            });
+        }
+
+        bindDiscardDropElement(document.getElementById("discardDropZone"), "discardDropZone");
+        bindDiscardDropElement(document.getElementById("discardTopRight"), "discardTopRight");
 
         const finishSlot = document.getElementById("finishDropSlot");
         function handleFinishAttempt(fromDrop = false) {
@@ -1093,14 +1157,16 @@
             setTimeout(() => showOkeyWinScreen(myDiscordUser, 10), 350);
         }
 
-        finishSlot.addEventListener("dragover", (e) => { e.preventDefault(); finishSlot.classList.add("drag-over"); });
-        finishSlot.addEventListener("dragleave", () => finishSlot.classList.remove("drag-over"));
-        finishSlot.addEventListener("drop", (e) => {
-            e.preventDefault();
-            finishSlot.classList.remove("drag-over");
-            handleFinishAttempt(true);
-        });
-        finishSlot.addEventListener("click", () => handleFinishAttempt(false));
+        if (finishSlot) {
+            finishSlot.addEventListener("dragover", (e) => { e.preventDefault(); finishSlot.classList.add("drag-over"); });
+            finishSlot.addEventListener("dragleave", () => finishSlot.classList.remove("drag-over"));
+            finishSlot.addEventListener("drop", (e) => {
+                e.preventDefault();
+                finishSlot.classList.remove("drag-over");
+                handleFinishAttempt(true);
+            });
+            finishSlot.addEventListener("click", () => handleFinishAttempt(false));
+        }
 
         function sortTiles(mode) {
             const tiles = getHandTiles();
@@ -1299,7 +1365,14 @@
             }
 
             leftDiscardTile = null;
-            document.getElementById("discardBottomLeft").innerHTML = "Soldan<br>Çek";
+            if (leftDrawBtn) leftDrawBtn.innerHTML = "Soldan<br>Çek";
+            const rightDiscard = document.getElementById("discardTopRight");
+            const leftDiscard = document.getElementById("discardTopLeft");
+            const diagDiscard = document.getElementById("discardDropZone");
+            if (rightDiscard) rightDiscard.innerHTML = "Sağ<br>Atılan";
+            if (leftDiscard) leftDiscard.innerHTML = "Karşı<br>Atılan";
+            if (diagDiscard) diagDiscard.innerHTML = "Taşı Buraya<br>Sürükle";
+
             deck = createDeck();
             const indIdx = deck.findIndex((t) => !t.isFake);
             indicatorTile = deck.splice(indIdx, 1)[0];
@@ -1309,20 +1382,23 @@
             };
 
             const indSlot = document.getElementById("indicatorTileSlot");
-            indSlot.innerHTML = "";
-            indSlot.appendChild(createTileElement(indicatorTile));
+            if (indSlot) {
+                indSlot.innerHTML = "";
+                indSlot.appendChild(createTileElement(indicatorTile));
+            }
 
             rackSlots = new Array(28).fill(null);
             for (let i = 0; i < 15; i++) rackSlots[i] = deck.pop();
             updateDeckCounts();
             renderRack();
+            syncBodyPlayerCountFlag();
             applySeatTurnOwner(currentTurnSeat || "seat1");
             syncFinishSlotUI();
         }
 
-        document.getElementById("btnSortSeries").addEventListener("click", () => sortTiles("series"));
-        document.getElementById("btnSortPairs").addEventListener("click", () => sortTiles("pairs"));
-        document.getElementById("btnInitGame").addEventListener("click", initGame);
+        document.getElementById("btnSortSeries")?.addEventListener("click", () => sortTiles("series"));
+        document.getElementById("btnSortPairs")?.addEventListener("click", () => sortTiles("pairs"));
+        document.getElementById("btnInitGame")?.addEventListener("click", initGame);
 
         const winCloseBtnInit = document.getElementById("okeyWinCloseBtn");
         if (winCloseBtnInit) {
@@ -1335,18 +1411,19 @@
         const sendChatBtn = document.getElementById("sendChatBtn");
 
         function sendRoomChat() {
-            const text = chatInput.value.trim();
+            const text = chatInput?.value.trim();
             if (!text || !roomRef || typeof roomRef.child !== "function") return;
             roomRef.child("chat").push({ sender: myDiscordUser, text, time: Date.now() });
             chatInput.value = "";
         }
 
-        sendChatBtn.addEventListener("click", sendRoomChat);
-        chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendRoomChat(); });
+        sendChatBtn?.addEventListener("click", sendRoomChat);
+        chatInput?.addEventListener("keypress", (e) => { if (e.key === "Enter") sendRoomChat(); });
 
         if (roomRef && typeof roomRef.child === "function") {
             try {
                 roomRef.child("chat").limitToLast(40).on("value", (snapshot) => {
+                    if (!chatBox) return;
                     chatBox.innerHTML = "";
                     const msgs = snapshot && typeof snapshot.val === "function" ? snapshot.val() : null;
                     if (!msgs) return;
@@ -1408,8 +1485,8 @@
                 }
             });
         }
-    </script>
-    <script>
+</script>
+<script>
 (() => {
   const sync2PlayerSlot = () => {
     const text = document.body.innerText || "";
@@ -1422,7 +1499,11 @@
       /\b2\s*Ki[sş]ilik\b/i.test(text);
 
     document.body.classList.toggle("is-2p-room", is2p);
-    if (is2p) document.body.dataset.playerCount = "2";
+    if (is2p) {
+      document.body.dataset.playerCount = "2";
+    } else {
+      delete document.body.dataset.playerCount;
+    }
 
     const leftDraw = document.getElementById("discardBottomLeft");
     if (leftDraw) {
@@ -1440,6 +1521,7 @@
         el.style.setProperty("display", "flex", "important");
         el.style.setProperty("visibility", "visible", "important");
         el.style.setProperty("opacity", "1", "important");
+        el.style.setProperty("pointer-events", "auto", "important");
       }
     }
   };
@@ -1449,5 +1531,6 @@
   observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+
 </body>
 </html>
