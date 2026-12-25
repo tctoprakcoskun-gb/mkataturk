@@ -469,7 +469,7 @@
     </footer>
 
     <script src="mka-discord-avatar.js?v=3"></script>
-                <script>
+                    <script>
         (function () {
             "use strict";
 
@@ -823,14 +823,24 @@
         if (listEl) {
             onValue(ref(db, "leaderboard"), (snap) => {
                 const val = snap.exists() ? snap.val() : null;
-                if (!val) {
+                if (!val || typeof val !== "object") {
                     listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
                     return;
                 }
 
-                const rows = Object.values(val)
-                    .filter((u) => u && u.username)
-                    .sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
+                const rows = Object.entries(val)
+                    .filter(([, u]) => u && typeof u === "object" && (u.username || u.name))
+                    .map(([id, u]) => {
+                        const xp = Number(u.xp ?? u.score ?? 0) || 0;
+                        return {
+                            id: u.id || u.discordId || id,
+                            username: u.username || u.name || id,
+                            xp: xp,
+                            level: Number(u.level) || (Math.floor(xp / 100) + 1),
+                            wins: Number(u.wins) || 0
+                        };
+                    })
+                    .sort((a, b) => b.xp - a.xp);
 
                 if (!rows.length) {
                     listEl.innerHTML = '<div style="opacity:0.7;font-size:13px;">Henüz kayıt yok.</div>';
@@ -841,29 +851,26 @@
                     ? window.mkaReadDiscordSession()
                     : null;
                 const myRow = rows.find((u) =>
-                    (session && session.id && String(u.id || u.discordId || "") === String(session.id)) ||
-                    (session && session.username && String(u.username || "").toLowerCase() === String(session.username).toLowerCase())
+                    (session && session.id && String(u.id) === String(session.id)) ||
+                    (session && session.username && String(u.username).toLowerCase() === String(session.username).toLowerCase())
                 );
                 if (myRow) {
                     try {
-                        localStorage.setItem("mka_xp", String(Number(myRow.xp) || 0));
-                        localStorage.setItem("mka_wins", String(Number(myRow.wins) || 0));
+                        localStorage.setItem("mka_xp", String(myRow.xp));
+                        localStorage.setItem("mka_wins", String(myRow.wins));
                         localStorage.setItem("mka_rank", String(rows.indexOf(myRow) + 1));
                         localStorage.setItem("mka_last_seen", String(Date.now()));
                     } catch (_) {}
                 }
 
-                listEl.innerHTML = rows.map((u, idx) => {
-                    const xp = Number(u.xp) || 0;
-                    const level = Number(u.level) || (Math.floor(xp / 100) + 1);
-                    const wins = Number(u.wins) || 0;
-                    return `
-                        <div class="leaderboard-row">
-                            <div><strong>#${idx + 1}</strong> ${escapeHtml(u.username)} <span style="opacity:0.7;">(Galibiyet: ${wins})</span></div>
-                            <div class="lb-score">Sv. ${level} • ${xp} XP</div>
-                        </div>
-                    `;
-                }).join("");
+                listEl.innerHTML = rows.map((u, idx) => `
+                    <div class="leaderboard-row">
+                        <div><strong>#${idx + 1}</strong> ${escapeHtml(u.username)} <span style="opacity:0.7;">(Galibiyet: ${u.wins})</span></div>
+                        <div class="lb-score">Sv. ${u.level} • ${u.xp} XP</div>
+                    </div>
+                `).join("");
+            }, (err) => {
+                listEl.innerHTML = `<div style="opacity:0.7;font-size:13px;">Sıralama yüklenemedi: ${escapeHtml(err.message)}</div>`;
             });
         }
     </script>
@@ -917,80 +924,97 @@
                         tagEl.className = "mka-name-tag";
                         box.appendChild(tagEl);
                     }
-                    tagEl.textContent = activeTag;
+                    if (tagEl.textContent !== activeTag) {
+                        tagEl.textContent = activeTag;
+                    }
                 } else if (tagEl) {
                     tagEl.remove();
                 }
             }
 
+            let isMountingDropdown = false;
+
             function ensureDropdownMounted() {
-                const box = document.getElementById("discordUserBox");
-                if (!box) return false;
+                if (isMountingDropdown) return false;
+                isMountingDropdown = true;
 
-                const header = box.closest("header");
-                const headerInner = box.closest(".mka-header-inner");
-                if (header) header.style.setProperty("overflow", "visible", "important");
-                if (headerInner) headerInner.style.setProperty("overflow", "visible", "important");
+                try {
+                    const box = document.getElementById("discordUserBox");
+                    if (!box) return false;
 
-                let wrapper = box.closest(".mka-user-dropdown");
-                if (!wrapper) {
-                    wrapper = document.createElement("div");
-                    wrapper.className = "mka-user-dropdown";
-                    box.parentNode.insertBefore(wrapper, box);
-                    wrapper.appendChild(box);
-                }
-
-                let menu = wrapper.querySelector(".mka-user-dropdown-menu");
-                if (!menu) {
-                    menu = document.createElement("div");
-                    menu.className = "mka-user-dropdown-menu";
-                    menu.setAttribute("role", "menu");
-                    menu.innerHTML = `
-                        <a href="profil.html" class="mka-dropdown-item" role="menuitem">👤 Profilim</a>
-                        <a href="magaza.html" class="mka-dropdown-item" role="menuitem">🛒 Mağaza</a>
-                        <div class="mka-dropdown-divider"></div>
-                        <button type="button" class="mka-dropdown-item mka-dropdown-logout" id="mkaLogoutBtn" role="menuitem">
-                            🚪 Çıkış Yap
-                        </button>
-                    `;
-                    wrapper.appendChild(menu);
-
-                    const logoutBtn = menu.querySelector("#mkaLogoutBtn");
-                    if (logoutBtn) {
-                        logoutBtn.addEventListener("click", function (e) {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            clearDiscordSession();
-                            window.location.reload();
-                        });
+                    const header = box.closest("header");
+                    const headerInner = box.closest(".mka-header-inner");
+                    if (header && header.style.overflow !== "visible") {
+                        header.style.setProperty("overflow", "visible", "important");
                     }
-                } else {
-                    const profilLink = menu.querySelector('a[href="profil.html"]');
-                    const divider = menu.querySelector(".mka-dropdown-divider");
-                    const logoutBtn = menu.querySelector("#mkaLogoutBtn") || menu.querySelector(".mka-dropdown-logout");
-                    let shopLink = menu.querySelector('a[href="magaza.html"]');
-
-                    if (!shopLink) {
-                        shopLink = document.createElement("a");
-                        shopLink.href = "magaza.html";
-                        shopLink.className = "mka-dropdown-item";
-                        shopLink.setAttribute("role", "menuitem");
-                        shopLink.textContent = "🛒 Mağaza";
+                    if (headerInner && headerInner.style.overflow !== "visible") {
+                        headerInner.style.setProperty("overflow", "visible", "important");
                     }
 
-                    if (profilLink && divider) {
-                        if (shopLink.previousElementSibling !== profilLink) {
-                            menu.insertBefore(shopLink, divider);
+                    let wrapper = box.closest(".mka-user-dropdown");
+                    if (!wrapper && box.parentNode) {
+                        wrapper = document.createElement("div");
+                        wrapper.className = "mka-user-dropdown";
+                        box.parentNode.insertBefore(wrapper, box);
+                        wrapper.appendChild(box);
+                    }
+
+                    let menu = wrapper ? wrapper.querySelector(".mka-user-dropdown-menu") : null;
+                    if (wrapper && !menu) {
+                        menu = document.createElement("div");
+                        menu.className = "mka-user-dropdown-menu";
+                        menu.setAttribute("role", "menu");
+                        menu.innerHTML = `
+                            <a href="profil.html" class="mka-dropdown-item" role="menuitem">👤 Profilim</a>
+                            <a href="magaza.html" class="mka-dropdown-item" role="menuitem">🛒 Mağaza</a>
+                            <div class="mka-dropdown-divider"></div>
+                            <button type="button" class="mka-dropdown-item mka-dropdown-logout" id="mkaLogoutBtn" role="menuitem">
+                                🚪 Çıkış Yap
+                            </button>
+                        `;
+                        wrapper.appendChild(menu);
+
+                        const logoutBtn = menu.querySelector("#mkaLogoutBtn");
+                        if (logoutBtn) {
+                            logoutBtn.addEventListener("click", function (e) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                clearDiscordSession();
+                                window.location.reload();
+                            });
                         }
-                    } else if (logoutBtn) {
-                        menu.insertBefore(shopLink, logoutBtn);
-                    } else {
-                        menu.appendChild(shopLink);
-                    }
-                }
+                    } else if (menu) {
+                        const profilLink = menu.querySelector('a[href="profil.html"]');
+                        const divider = menu.querySelector(".mka-dropdown-divider");
+                        const logoutBtn = menu.querySelector("#mkaLogoutBtn") || menu.querySelector(".mka-dropdown-logout");
+                        let shopLink = menu.querySelector('a[href="magaza.html"]');
 
-                applyEquippedCosmetics(box);
-                return true;
+                        if (!shopLink) {
+                            shopLink = document.createElement("a");
+                            shopLink.href = "magaza.html";
+                            shopLink.className = "mka-dropdown-item";
+                            shopLink.setAttribute("role", "menuitem");
+                            shopLink.textContent = "🛒 Mağaza";
+                        }
+
+                        if (profilLink && divider) {
+                            if (shopLink.previousElementSibling !== profilLink) {
+                                menu.insertBefore(shopLink, divider);
+                            }
+                        } else if (logoutBtn) {
+                            if (shopLink.nextElementSibling !== logoutBtn) {
+                                menu.insertBefore(shopLink, logoutBtn);
+                            }
+                        } else if (shopLink.parentNode !== menu) {
+                            menu.appendChild(shopLink);
+                        }
+                    }
+
+                    applyEquippedCosmetics(box);
+                    return true;
+                } finally {
+                    isMountingDropdown = false;
+                }
             }
 
             if (typeof window.mkaApplyDiscordBadge === "function") {
@@ -1013,10 +1037,6 @@
                 ensureDropdownMounted();
             }
 
-            const observer = new MutationObserver(function () {
-                ensureDropdownMounted();
-            });
-            observer.observe(document.documentElement, { childList: true, subtree: true });
             window.addEventListener("load", ensureDropdownMounted, { once: true });
             window.addEventListener("storage", ensureDropdownMounted);
         })();
