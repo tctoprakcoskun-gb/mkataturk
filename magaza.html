@@ -441,21 +441,24 @@
     <script>
 (() => {
   const blockedPatterns = [
-    /\bkurucu\s*etiketi\b/i,
-    /\badmin\s*etiketi\b/i,
-    /\bözel\s*üye\s*etiketi\b/i
+    /kurucu\s*etiketi/i,
+    /adm[iİı]n\s*etiketi/i,
+    /[öo]zel\s*[üu]ye\s*etiketi/i
   ];
 
   const removeBlockedStoreItems = () => {
-    const candidates = document.querySelectorAll(
+    const cards = document.querySelectorAll(
       ".shop-card, .store-card, .item-card, .cosmetic-card, article, section > div, .grid > div"
     );
 
-    candidates.forEach((el) => {
+    cards.forEach((el) => {
       if (el.closest("header, nav, .top-bar")) return;
-      const text = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (!text || text.length > 260) return;
+      const text = (el.innerText || el.textContent || "")
+        .toLocaleLowerCase("tr-TR")
+        .replace(/\s+/g, " ")
+        .trim();
 
+      if (!text) return;
       if (blockedPatterns.some((rx) => rx.test(text))) {
         el.remove();
       }
