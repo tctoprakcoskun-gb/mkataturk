@@ -4,12 +4,82 @@
     const DB_URL = "https://ataturk-okey-default-rtdb.firebaseio.com";
     const CACHE_TTL_MS = 120000; // 2 dakika önbellek
     const FETCH_TIMEOUT_MS = 2500; // 2.5 sn zaman aşımı
+    const KURUCU_STYLE_ID = "mka-kurucu-cosmetics-style";
 
     const TONE_CLASSES = ["tag-vip", "tag-special", "tag-admin", "tag-founder"];
     const GLOW_CLASSES = ["mka-name-glow-ruby", "mka-name-glow-gold", "mka-name-glow-neon"];
     const PLATE_CLASSES = ["plate-ruby-mist", "plate-velvet-crest", "plate-obsidian-rose"];
 
     let isSyncing = false;
+
+    function ensureKurucuStyle() {
+        if (document.getElementById(KURUCU_STYLE_ID)) return;
+        const style = document.createElement("style");
+        style.id = KURUCU_STYLE_ID;
+        style.textContent = `
+            @keyframes mkaPureGoldWave {
+                0% {
+                    background-position: 0% 50%;
+                }
+                100% {
+                    background-position: 200% 50%;
+                }
+            }
+
+            .mka-kurucu-inner-box {
+                position: relative;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 124px;
+                padding: 4px 16px;
+                margin: 0 10px;
+                border-radius: 5px;
+                border: 1.5px solid #fff2a6;
+                background: linear-gradient(
+                    90deg,
+                    #c78500 0%,
+                    #f7be00 20%,
+                    #ffe047 38%,
+                    #fff5b8 50%,
+                    #ffc800 66%,
+                    #e09a00 84%,
+                    #c78500 100%
+                );
+                background-size: 200% 100%;
+                box-shadow:
+                    0 0 0 1.5px rgba(255, 244, 172, 0.9),
+                    0 0 16px rgba(255, 198, 20, 0.55);
+                overflow: hidden;
+                vertical-align: middle;
+                animation: mkaPureGoldWave 2.8s linear infinite;
+            }
+
+            .mka-kurucu-inner-box::before,
+            .mka-kurucu-inner-box::after {
+                content: none;
+                display: none;
+            }
+
+            .mka-kurucu-inner-txt {
+                position: relative;
+                z-index: 1;
+                color: #1c0e00;
+                font-size: 11.5px;
+                font-weight: 950;
+                letter-spacing: 0.19em;
+                text-transform: uppercase;
+                text-shadow: 0 1px 0 rgba(255, 252, 220, 0.8);
+            }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+    }
+
+    function isKurucuTag(cosmetics) {
+        const tagUpper = String(cosmetics && cosmetics.tag ? cosmetics.tag : "").trim().toUpperCase();
+        const tone = String(cosmetics && cosmetics.tone ? cosmetics.tone : "").trim();
+        return tagUpper === "KURUCU" || tone === "tag-founder";
+    }
 
     function readDiscordId() {
         try {
@@ -116,8 +186,24 @@
                     container.appendChild(badgeEl);
                 }
             }
-            badgeEl.textContent = cosmetics.tag;
-            applyClasses(badgeEl, TONE_CLASSES, cosmetics.tone);
+
+            if (isKurucuTag(cosmetics)) {
+                ensureKurucuStyle();
+                badgeEl.classList.add("mka-kurucu-inner-box");
+                TONE_CLASSES.forEach((cls) => badgeEl.classList.remove(cls));
+
+                let label = badgeEl.querySelector(".mka-kurucu-inner-txt");
+                if (!label) {
+                    label = document.createElement("b");
+                    label.className = "mka-kurucu-inner-txt";
+                    badgeEl.replaceChildren(label);
+                }
+                label.textContent = cosmetics.tag;
+            } else {
+                badgeEl.classList.remove("mka-kurucu-inner-box");
+                badgeEl.textContent = cosmetics.tag;
+                applyClasses(badgeEl, TONE_CLASSES, cosmetics.tone);
+            }
         } else if (badgeEl) {
             badgeEl.remove();
         }
