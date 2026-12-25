@@ -270,17 +270,30 @@ body {
     transition: 0.2s;
 }
 
-.discard-top-left {
-    top: 10px;
+/* Sol: Karşı tarafın taş atma alanı */
+.discard-top-left,
+#discardTopLeft {
+    top: 50%;
     left: 10px;
+    transform: translateY(-50%);
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
-.discard-top-right {
-    top: 10px;
+/* Sağ: Tek taş atma alanı */
+.discard-top-right,
+#discardTopRight {
+    top: 50%;
     right: 10px;
+    transform: translateY(-50%);
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
-.discard-bottom-left {
+.discard-bottom-left,
+#discardBottomLeft {
     bottom: 10px;
     left: 10px;
     cursor: pointer;
@@ -289,8 +302,47 @@ body {
     color: #ffe8a3;
 }
 
-.discard-bottom-left:hover {
+.discard-bottom-left:hover,
+#discardBottomLeft:hover {
     background: rgba(245, 197, 66, 0.26);
+}
+
+/* 2 kişilik modda 4 taş atma/çekme yeri yerine sol (karşı) ve sağ (tek) slot kalsın */
+.is-2p-room .discard-bottom-left,
+.is-2p-room #discardBottomLeft,
+body[data-player-count="2"] .discard-bottom-left,
+body[data-player-count="2"] #discardBottomLeft {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+.is-2p-room .discard-top-left,
+.is-2p-room #discardTopLeft,
+body[data-player-count="2"] .discard-top-left,
+body[data-player-count="2"] #discardTopLeft {
+    top: 50% !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.is-2p-room .discard-top-right,
+.is-2p-room #discardTopRight,
+body[data-player-count="2"] .discard-top-right,
+body[data-player-count="2"] #discardTopRight {
+    top: 50% !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: translateY(-50%) !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
 }
 
 /* Çapraz taş atma alanı artık .table-center içinde sağ alt slot olarak durur */
@@ -706,6 +758,14 @@ body {
 }
 
 /* OYUN BAŞINDAN BERİ GÖRÜNEN SON TAŞ ATMA SLOTU */
+.finish-drop-slot,
+#finishDropSlot,
+#discardDropZone {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
 .finish-drop-slot {
     width: 68px;
     height: 76px;
