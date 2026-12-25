@@ -1037,24 +1037,43 @@
             renderRack();
         }
 
+        function takeLeftDiscardTile(fromOpponentSlot = false) {
+            if (currentTurnOwner !== "human") {
+                alert(`Şu an sıra ${getTurnLabel()}!`);
+                return;
+            }
+            if (!leftDiscardTile) {
+                alert(fromOpponentSlot ? "Karşıdan çekilecek taş henüz yok." : "Soldan çekilecek taş henüz yok.");
+                return;
+            }
+            if (getHandTiles().length >= 15) {
+                alert("Elinde zaten 15 taş var! Önce taş atma alanına bir taş sürükleyip atmalısın.");
+                return;
+            }
+            addTileToTopLeft(leftDiscardTile);
+            leftDiscardTile = null;
+
+            const leftDraw = document.getElementById("discardBottomLeft");
+            if (leftDraw) leftDraw.innerHTML = "Soldan<br>Çek";
+
+            const oppLeftSlot = document.getElementById("discardTopLeft");
+            if (oppLeftSlot && maxPlayers === 2) {
+                oppLeftSlot.innerHTML = "Karşı<br>Atılan";
+            }
+        }
+
         const leftDrawBtn = document.getElementById("discardBottomLeft");
         if (leftDrawBtn) {
-            leftDrawBtn.addEventListener("click", () => {
-                if (currentTurnOwner !== "human") {
-                    alert(`Şu an sıra ${getTurnLabel()}!`);
-                    return;
+            leftDrawBtn.addEventListener("click", () => takeLeftDiscardTile(false));
+        }
+
+        const oppLeftDiscardSlot = document.getElementById("discardTopLeft");
+        if (oppLeftDiscardSlot) {
+            oppLeftDiscardSlot.style.cursor = "pointer";
+            oppLeftDiscardSlot.addEventListener("click", () => {
+                if (maxPlayers === 2) {
+                    takeLeftDiscardTile(true);
                 }
-                if (!leftDiscardTile) {
-                    alert("Soldan çekilecek taş henüz yok.");
-                    return;
-                }
-                if (getHandTiles().length >= 15) {
-                    alert("Elinde zaten 15 taş var! Önce taş atma alanına bir taş sürükleyip atmalısın.");
-                    return;
-                }
-                addTileToTopLeft(leftDiscardTile);
-                leftDiscardTile = null;
-                leftDrawBtn.innerHTML = "Soldan<br>Çek";
             });
         }
 
