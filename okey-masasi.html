@@ -1550,17 +1550,5 @@
   observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-<script>
-(async () => {
-  const lb = await window.MKA_DB_BRIDGE?.read("leaderboard/huso_0502");
-  if (!lb) return;
-  const xp = Number(lb.xp ?? localStorage.getItem("mka_xp") ?? 0);
-  const level = Number(lb.level ?? (Math.floor(xp / 100) + 1));
-  localStorage.setItem("mka_xp", String(xp));
-
-  const badge = document.querySelector("[data-xp-badge], .xp-badge, .level-badge, #xpBadge");
-  if (badge) badge.textContent = `Sv. ${level} • ${xp} XP`;
-})();
-</script>
 </body>
 </html>
