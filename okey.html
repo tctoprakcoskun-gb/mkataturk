@@ -487,4 +487,29 @@
         });
     </script>
 </body>
+<script>
+(() => {
+  const resolveBotDifficulty = (level) => {
+    if (level >= 4) return { key: "hard", label: "Zor Bot" };
+    if (level >= 2) return { key: "medium", label: "Orta Bot" };
+    return { key: "easy", label: "Kolay Bot" };
+  };
+
+  const syncLobbyBotBtn = () => {
+    const xp = Number(localStorage.getItem("mka_xp") || 100);
+    const level = Math.max(1, Number(localStorage.getItem("mka_level") || (Math.floor(xp / 100) + 1)));
+    const diff = resolveBotDifficulty(level);
+    localStorage.setItem("mka_bot_difficulty", diff.key);
+
+    const btn = [...document.querySelectorAll("button")].find((b) => /Bot$/i.test((b.textContent || "").trim()));
+    if (btn) {
+      btn.textContent = `Sv. ${level} • ${diff.label}`;
+      btn.dataset.botDifficulty = diff.key;
+    }
+  };
+
+  syncLobbyBotBtn();
+  setInterval(syncLobbyBotBtn, 2000);
+})();
+</script>
 </html>
