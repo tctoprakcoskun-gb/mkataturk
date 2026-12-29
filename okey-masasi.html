@@ -1550,5 +1550,40 @@
   observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script>
+(() => {
+  const BOT_PROFILES = {
+    easy:   { pairBonus: 12,  runBonus: 10,  discardSafePenalty: 5,  randomness: 0.65 },
+    medium: { pairBonus: 35,  runBonus: 32,  discardSafePenalty: 28, randomness: 0.20 },
+    hard:   { pairBonus: 65,  runBonus: 60,  discardSafePenalty: 55, randomness: 0.04 }
+  };
+
+  window.MKA_BOT_AI = {
+    getProfile() {
+      const key = new URLSearchParams(location.search).get("bot") || localStorage.getItem("mka_bot_difficulty") || "medium";
+      return BOT_PROFILES[key] || BOT_PROFILES.medium;
+    },
+    scoreDiscard(tile, hand, discardedTiles = []) {
+      const p = this.getProfile();
+      const sameColor = hand.filter((t) => t.color === tile.color && t.id !== tile.id);
+      const sameValue = hand.filter((t) => t.value === tile.value && t.id !== tile.id);
+      const hasNeighbor = sameColor.some((t) => Math.abs(t.value - tile.value) === 1);
+      const hasPair = sameValue.length >= 1;
+
+      let keepScore = 0;
+      if (hasPair) keepScore += p.pairBonus * sameValue.length;
+      if (hasNeighbor) keepScore += p.runBonus;
+      if (tile.isOkey || tile.isJoker) keepScore += 999;
+
+      const seenCount = discardedTiles.filter((d) => d.color === tile.color && d.value === tile.value).length;
+      return keepScore + seenCount * p.discardSafePenalty + (Math.random() - 0.5) * 100 * p.randomness;
+    },
+    pickDiscard(hand, discardedTiles = []) {
+      if (!Array.isArray(hand) || !hand.length) return null;
+      return [...hand].sort((a, b) => this.scoreDiscard(a, hand, discardedTiles) - this.scoreDiscard(b, hand, discardedTiles))[0];
+    }
+  };
+})();
+</script>
 </body>
 </html>
