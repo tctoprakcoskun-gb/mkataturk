@@ -486,8 +486,7 @@
             lobbyChatBox.scrollTop = lobbyChatBox.scrollHeight;
         });
     </script>
-</body>
-<script>
+    <script>
 (() => {
   const resolveBotDifficulty = (level) => {
     if (level >= 4) return { key: "hard", label: "Zor Bot" };
@@ -497,13 +496,23 @@
 
   const syncLobbyBotBtn = () => {
     const xp = Number(localStorage.getItem("mka_xp") || 100);
-    const level = Math.max(1, Number(localStorage.getItem("mka_level") || (Math.floor(xp / 100) + 1)));
+    const computedLevel = Math.floor(xp / 100) + 1;
+    const rawLevel = Number(localStorage.getItem("mka_level"));
+    const level = Math.max(1, Number.isFinite(rawLevel) && rawLevel > 0 ? rawLevel : computedLevel);
+
+    localStorage.setItem("mka_level", String(level));
     const diff = resolveBotDifficulty(level);
     localStorage.setItem("mka_bot_difficulty", diff.key);
 
-    const btn = [...document.querySelectorAll("button")].find((b) => /Bot$/i.test((b.textContent || "").trim()));
+    const btn = [...document.querySelectorAll("button, span, div, a")].find(
+      (b) => b.children.length === 0 && /bot$/i.test((b.textContent || "").trim())
+    );
+
     if (btn) {
-      btn.textContent = `Sv. ${level} • ${diff.label}`;
+      const targetText = `Sv. ${level} • ${diff.label}`;
+      if (btn.textContent.trim() !== targetText) {
+        btn.textContent = targetText;
+      }
       btn.dataset.botDifficulty = diff.key;
     }
   };
@@ -512,4 +521,5 @@
   setInterval(syncLobbyBotBtn, 2000);
 })();
 </script>
+</body>
 </html>
