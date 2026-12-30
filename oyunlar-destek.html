@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MKA Oyunlar Destek</title>
+  <link rel="icon" type="image/png" href="atam.png">
+  <link rel="stylesheet" href="oyunlar-destek.css" />
+</head>
+<body>
+  <header class="support-topbar">
+    <div class="topbar-brand">
+      <span class="brand-pill">MKA</span>
+      <span>Oyunlar Destek Merkezi</span>
+    </div>
+    <div class="topbar-actions">
+      <a href="oyunlar.html" class="btn">← Oyunlara Dön</a>
+    </div>
+  </header>
+
+  <main class="support-layout">
+    <section>
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="card-title">
+          <span>Yeni Destek Talebi Aç</span>
+        </div>
+        <form id="ticketForm" class="ticket-form">
+          <input id="ticketSubject" type="text" placeholder="Konu (ör. Okey masasına giremiyorum)" required />
+          <select id="ticketCategory">
+            <option value="Oyun Hatası">Oyun Hatası</option>
+            <option value="XP / Sıralama">XP / Sıralama</option>
+            <option value="Mağaza / Etiket">Mağaza / Etiket</option>
+            <option value="Diğer">Diğer</option>
+          </select>
+          <textarea id="ticketMessage" placeholder="Sorununu detaylıca yaz..." required></textarea>
+          <button type="submit" class="btn btn-primary">Talep Oluştur</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Destek Talepleri</span>
+          <span id="ticketCount" style="font-size:12px;color:#b99aa0;">0 talep</span>
+        </div>
+        <div id="ticketList" class="ticket-list"></div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="card-title">
+        <span>Yetkili Ekip</span>
+      </div>
+      <div id="staffList" class="staff-list"></div>
+    </aside>
+  </main>
+
+  <script>
+    const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
+    const currentUser = {
+      id: rawDiscord.id || "guest",
+      name: rawDiscord.name || localStorage.getItem("discordUsername") || "Misafir"
+    };
+    const currentRole = (localStorage.getItem("mka_role") || "").toLowerCase();
+    const isStaff = ["admin", "founder", "kurucu", "mod", "yetkili"].includes(currentRole);
+
+    const STAFF_TEAM = [
+      {
+        name: "huso_0502",
+        role: "ADMİN",
+        roleClass: "role-admin",
+        avatar: rawDiscord.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"
+      }
+    ];
+
+    const staffListEl = document.getElementById("staffList");
+    staffListEl.innerHTML = STAFF_TEAM.map(
+      (s) => `
+        <div class="staff-card">
+          <img class="staff-avatar" src="${s.avatar}" alt="${s.name}" />
+          <div class="staff-info">
+            <div class="staff-name">${s.name}</div>
+            <span class="staff-role ${s.roleClass}">${s.role}</span>
+          </div>
+        </div>
+      `
+    ).join("");
+
+    function formatTimestamp(ts = Date.now()) {
+      const d = new Date(ts);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    const STORAGE_KEY = "mka_game_support_tickets_v1";
+    const loadTickets = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const saveTickets = (arr) => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+
+    function renderTickets() {
+      const tickets = loadTickets();
+      document.getElementById("ticketCount").textContent = `${tickets.length} talep`;
+      const listEl = document.getElementById("ticketList");
+
+      if (tickets.length === 0) {
+        listEl.innerHTML = `<div style="color:#b99aa0;font-size:13px;">Henüz destek talebi yok.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tickets
+        .slice()
+        .reverse()
+        .map((t) => {
+          const isOpen = t.status === "open";
+          const messagesHtml = t.messages
+            .map(
+              (m) => `
+              <div class="msg ${m.isStaff ? "msg-staff" : "msg-user"}">
+                <div class="msg-head">
+                  <span class="msg-author">${m.author}</span>
+                  <span class="msg-time">${m.time}</span>
+                </div>
+                <div>${m.text}</div>
+              </div>
+            `
+            )
+            .join("");
+
+          const replyArea = isOpen
+            ? `
+              <div class="reply-box">
+                <input type="text" id="reply-${t.id}" placeholder="${isStaff ? "MKA Destek olarak yanıt yaz..." : "Mesaj yaz..."}" />
+                <button class="btn btn-primary" onclick="sendReply('${t.id}')">Gönder</button>
+                ${isStaff ? `<button class="btn btn-danger" onclick="closeTicket('${t.id}')">Talebi Kapat</button>` : ""}
+              </div>
+            `
+            : `<div style="font-size:12px;color:#ff8e95;margin-top:6px;">Bu talep MKA Destek tarafından kapatıldı (${t.closedAt || ""}).</div>`;
+
+          return `
+            <div class="ticket-item">
+              <div class="ticket-head">
+                <div>
+                  <div class="ticket-subject">${t.subject}</div>
+                  <div class="ticket-meta">${t.category} • Açan: ${t.ownerName} • ${t.createdAt}</div>
+                </div>
+                <span class="status-badge ${isOpen ? "status-open" : "status-closed"}">
+                  ${isOpen ? "AÇIK" : "KAPALI"}
+                </span>
+              </div>
+              <div class="messages">${messagesHtml}</div>
+              ${replyArea}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("ticketForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subject = document.getElementById("ticketSubject").value.trim();
+      const category = document.getElementById("ticketCategory").value;
+      const message = document.getElementById("ticketMessage").value.trim();
+      if (!subject || !message) return;
+
+      const tickets = loadTickets();
+      const now = formatTimestamp();
+      tickets.push({
+        id: "T" + Date.now(),
+        subject,
+        category,
+        ownerId: currentUser.id,
+        ownerName: currentUser.name,
+        status: "open",
+        createdAt: now,
+        closedAt: null,
+        messages: [
+          {
+            author: currentUser.name,
+            isStaff: false,
+            text: message,
+            time: now
+          }
+        ]
+      });
+
+      saveTickets(tickets);
+      e.target.reset();
+      renderTickets();
+    });
+
+    window.sendReply = (ticketId) => {
+      const input = document.getElementById(`reply-${ticketId}`);
+      const text = input?.value.trim();
+      if (!text) return;
+
+      const tickets = loadTickets();
+      const t = tickets.find((x) => x.id === ticketId);
+      if (!t || t.status !== "open") return;
+
+      t.messages.push({
+        author: isStaff ? "MKA Destek" : currentUser.name,
+        isStaff,
+        text,
+        time: formatTimestamp()
+      });
+
+      saveTickets(tickets);
+      renderTickets();
+    };
+
+    window.closeTicket = (ticketId) => {
+      if (!isStaff) return;
+      const tickets = loadTickets();
+      const t = tickets.find((x) => x.id === ticketId);
+      if (!t) return;
+
+      t.status = "closed";
+      t.closedAt = formatTimestamp();
+      saveTickets(tickets);
+      renderTickets();
+    };
+
+    renderTickets();
+  </script>
+</body>
+</html>
