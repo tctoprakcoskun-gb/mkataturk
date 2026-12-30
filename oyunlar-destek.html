@@ -49,7 +49,6 @@
       <div id="staffList" class="staff-list"></div>
     </aside>
   </main>
-
   <script>
     const escapeHtml = (s) =>
       String(s ?? "")
@@ -67,38 +66,58 @@
         </svg>`
       );
 
+    const buildDiscordAvatar = (u) => {
+      if (!u?.id || !u?.avatar) return null;
+      if (/^https?:\/\//i.test(u.avatar)) return u.avatar;
+      return `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=256`;
+    };
+
     const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
+    const discordAvatarUrl = buildDiscordAvatar(rawDiscord);
+
     const currentUser = {
       id: rawDiscord.id || "1270392781399130168",
-      name: rawDiscord.name || localStorage.getItem("discordUsername") || "huso_0502"
+      name: rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername") || "huso_0502",
+      username: rawDiscord.username ? `@${rawDiscord.username}` : ""
     };
+
     const currentRole = (localStorage.getItem("mka_role") || "").toLowerCase();
     const isStaff = ["admin", "founder", "kurucu", "mod", "yetkili"].includes(currentRole);
     const isFounder = currentRole.includes("founder") || currentRole.includes("kurucu");
 
-    // Fotoğrafı buradan ver: önce localStorage'daki özel base64/url, yoksa kendi dosyan, yoksa MKA SVG
-     const customAvatar = localStorage.getItem("mka_custom_avatar") || "./avatar.png";
+    // Fotoğraf: önce Discord OAuth avatarı, yoksa localStorage, yoksa ./avatar.png, hata verirse FALLBACK_SVG
+    const customAvatar =
+      discordAvatarUrl ||
+      localStorage.getItem("mka_custom_avatar") ||
+      "./avatar.png";
 
     const STAFF_TEAM = [
       {
         name: currentUser.name,
+        username: currentUser.username,
         role: isFounder ? "KURUCU" : "ADMİN",
         roleClass: isFounder ? "role-founder" : "role-admin",
         avatar: customAvatar
       }
+      // Diğer adminleri buraya ekleyebilirsin (dosya yüklemeden avatar: FALLBACK_SVG veya hazır URL):
+      // { name: "Admin 1", username: "@admin1", role: "ADMİN", roleClass: "role-admin", avatar: FALLBACK_SVG }
     ];
 
-    document.getElementById("staffList").innerHTML = STAFF_TEAM.map(
-      (s) => `
-        <div class="staff-card">
-          <img class="staff-avatar" src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.name)}" onerror="this.onerror=null;this.src='${FALLBACK_SVG}';" />
-          <div class="staff-info">
-            <div class="staff-name">${escapeHtml(s.name)}</div>
-            <span class="staff-role ${s.roleClass}">${s.role}</span>
+    const staffListEl = document.getElementById("staffList");
+    if (staffListEl) {
+      staffListEl.innerHTML = STAFF_TEAM.map(
+        (s) => `
+          <div class="staff-card">
+            <img class="staff-avatar" src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.name)}" onerror="this.onerror=null;this.src='${FALLBACK_SVG}';" />
+            <div class="staff-info">
+              <div class="staff-name">${escapeHtml(s.name)}</div>
+              ${s.username ? `<div class="staff-username">${escapeHtml(s.username)}</div>` : ""}
+              <span class="staff-role ${s.roleClass}">${s.role}</span>
+            </div>
           </div>
-        </div>
-      `
-    ).join("");
+        `
+      ).join("");
+    }
 
     function formatTimestamp(ts = Date.now()) {
       const d = new Date(ts);
