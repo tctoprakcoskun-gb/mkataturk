@@ -72,6 +72,13 @@
       return `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=256`;
     };
 
+    const getBackupAvatar = (avatarUrl) => {
+      if (!avatarUrl || !avatarUrl.includes("cdn.discordapp.com")) return FALLBACK_SVG;
+      return avatarUrl
+        .replace("cdn.discordapp.com", "media.discordapp.net")
+        .replace("size=256", "size=128");
+    };
+
     const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
     const discordAvatarUrl = buildDiscordAvatar(rawDiscord);
 
@@ -85,7 +92,6 @@
     const isStaff = ["admin", "founder", "kurucu", "mod", "yetkili"].includes(currentRole);
     const isFounder = currentRole.includes("founder") || currentRole.includes("kurucu");
 
-    // Fotoğraf: önce Discord OAuth avatarı, yoksa localStorage, yoksa ./avatar.png, hata verirse FALLBACK_SVG
     const customAvatar =
       discordAvatarUrl ||
       localStorage.getItem("mka_custom_avatar") ||
@@ -99,8 +105,6 @@
         roleClass: isFounder ? "role-founder" : "role-admin",
         avatar: customAvatar
       }
-      // Diğer adminleri buraya ekleyebilirsin (dosya yüklemeden avatar: FALLBACK_SVG veya hazır URL):
-      // { name: "Admin 1", username: "@admin1", role: "ADMİN", roleClass: "role-admin", avatar: FALLBACK_SVG }
     ];
 
     const staffListEl = document.getElementById("staffList");
@@ -108,7 +112,14 @@
       staffListEl.innerHTML = STAFF_TEAM.map(
         (s) => `
           <div class="staff-card">
-            <img class="staff-avatar" src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.name)}" onerror="this.onerror=null;this.src='${FALLBACK_SVG}';" />
+            <img
+              class="staff-avatar"
+              src="${escapeHtml(s.avatar)}"
+              alt="${escapeHtml(s.name)}"
+              referrerpolicy="no-referrer"
+              data-backup="${escapeHtml(getBackupAvatar(s.avatar))}"
+              onerror="if(this.dataset.backup && this.src!==this.dataset.backup){this.src=this.dataset.backup;}else{this.onerror=null;this.src='${FALLBACK_SVG}';}"
+            />
             <div class="staff-info">
               <div class="staff-name">${escapeHtml(s.name)}</div>
               ${s.username ? `<div class="staff-username">${escapeHtml(s.username)}</div>` : ""}
