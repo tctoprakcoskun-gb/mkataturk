@@ -50,6 +50,9 @@
     </aside>
   </main>
   <script>
+    const FIREBASE_DB_URL = "https://SENIN-PROJE-default-rtdb.firebaseio.com";
+    const FIREBASE_USERS_PATH = "users"; // Gerekirse "staff" olarak değiştir
+
     const escapeHtml = (s) =>
       String(s ?? "")
         .replace(/&/g, "&amp;")
@@ -89,6 +92,9 @@
         .replace("size=256", "size=128");
     };
 
+    // Eski test kayıtlarını tek seferlik temizle
+    localStorage.removeItem("mka_registered_users");
+
     const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
     const currentRoleRaw = localStorage.getItem("mka_role") || "";
     const currentRoleMeta = normalizeRole(currentRoleRaw);
@@ -98,47 +104,72 @@
     const currentUser = {
       id: String(rawDiscord.id || "1270392781399130168"),
       name: rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername") || "huso_0502",
-      username: rawDiscord.username ? `@${rawDiscord.username}` : "",
+      username: rawDiscord.username ? `@${String(rawDiscord.username).replace(/^@/, "")}` : "",
       role: currentRoleRaw,
       avatar: buildDiscordAvatar(rawDiscord) || localStorage.getItem("mka_custom_avatar") || FALLBACK_SVG
     };
 
-    // İsteğe bağlı: bu tarayıcıda kayıtlı diğer üyeler (id -> { name, username, role, avatar })
-    const storedDirectory = JSON.parse(localStorage.getItem("mka_registered_users") || "[]");
-    const directoryList = Array.isArray(storedDirectory) ? storedDirectory : Object.values(storedDirectory);
+    async function loadDirectoryFromFirebase() {
+      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("SENIN-PROJE")) return [];
+      try {
+        const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, "");
+        const res = await fetch(`${cleanBase}/${FIREBASE_USERS_PATH}.json`, { cache: "no-store" });
+        if (!res.ok) return [];
+        const data = await res.json();
+        if (!data || typeof data !== "object") return [];
 
-    const mergedById = new Map();
-    for (const member of directoryList) {
-      if (!member?.id) continue;
-      mergedById.set(String(member.id), {
-        id: String(member.id),
-        name: member.global_name || member.name || member.username || String(member.id),
-        username: member.username ? `@${String(member.username).replace(/^@/, "")}` : "",
-        role: member.role,
-        avatar: buildDiscordAvatar(member) || member.avatar || FALLBACK_SVG
-      });
+        return Object.entries(data).map(([id, val]) => ({
+          id: String(val?.id || id),
+          name: val?.global_name || val?.name || val?.username || String(id),
+          username: val?.username || "",
+          role: val?.role || val?.tag || "",
+          avatar: val?.avatar || ""
+        }));
+      } catch {
+        return [];
+      }
     }
 
-    // Aktif kullanıcıyı kendi güncel etiketiyle eşitle
-    mergedById.set(currentUser.id, currentUser);
+    function renderStaffList(members) {
+      const staffListEl = document.getElementById("staffList");
+      if (!staffListEl) return;
 
-    // Sadece etiketi ROLE_MAP içinde geçerli olanları Yetkili Ekip'e al
-    const STAFF_TEAM = [...mergedById.values()]
-      .map((member) => {
-        const meta = normalizeRole(member.role);
-        if (!meta?.isStaff) return null;
-        return {
-          name: member.name,
-          username: member.username,
-          role: meta.label,
-          roleClass: meta.css,
-          avatar: member.avatar || FALLBACK_SVG
-        };
-      })
-      .filter(Boolean);
+      const mergedById = new Map();
+      for (const member of members) {
+        if (!member?.id) continue;
+        const cleanUsername = member.username ? `@${String(member.username).replace(/^@/, "")}` : "";
+        mergedById.set(String(member.id), {
+          id: String(member.id),
+          name: member.name || String(member.id),
+          username: cleanUsername,
+          role: member.role,
+          avatar: buildDiscordAvatar(member) || member.avatar || FALLBACK_SVG
+        });
+      }
 
-    const staffListEl = document.getElementById("staffList");
-    if (staffListEl) {
+      if (currentUser.id) {
+        const existing = mergedById.get(currentUser.id);
+        mergedById.set(currentUser.id, {
+          ...existing,
+          ...currentUser,
+          role: currentUser.role || existing?.role || ""
+        });
+      }
+
+      const STAFF_TEAM = [...mergedById.values()]
+        .map((member) => {
+          const meta = normalizeRole(member.role);
+          if (!meta?.isStaff) return null;
+          return {
+            name: member.name,
+            username: member.username,
+            role: meta.label,
+            roleClass: meta.css,
+            avatar: member.avatar || FALLBACK_SVG
+          };
+        })
+        .filter(Boolean);
+
       staffListEl.innerHTML = STAFF_TEAM.length
         ? STAFF_TEAM.map(
             (s) => `
@@ -277,6 +308,8 @@
       renderTickets();
     };
 
+    renderStaffList([]);
+    loadDirectoryFromFirebase().then(renderStaffList);
     renderTickets();
   </script>
 </body>
