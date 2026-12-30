@@ -75,30 +75,18 @@
         </svg>`
       );
 
-    function getAvatarCandidates(url, hash, id) {
-      const list = [];
-      if (url) list.push(url);
-      if (hash) {
-        list.push(`https://media.discordapp.net/avatars/${id}/${hash}.png?size=128`);
-        list.push(`https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=128`);
-      }
-      list.push(FALLBACK_SVG);
-      return [...new Set(list)];
+    function resolveSafeAvatar(url, hash, id) {
+      const candidate = url || (hash ? `https://media.discordapp.net/avatars/${id}/${hash}.png?size=128` : "");
+      if (!candidate || /cdn\.discordapp\.com/i.test(candidate)) return FALLBACK_SVG;
+      return candidate;
     }
-
-    window.handleAvatarError = (img) => {
-      const queue = JSON.parse(img.dataset.fallbacks || "[]");
-      const next = queue.shift();
-      img.dataset.fallbacks = JSON.stringify(queue);
-      img.src = next || FALLBACK_SVG;
-    };
 
     const STAFF_TEAM = [
       {
         name: currentUser.name || "huso_0502",
-        role: "ADMİN",
-        roleClass: "role-admin",
-        avatars: getAvatarCandidates(discordUrl, discordHash, discordId)
+        role: currentRole.includes("founder") || currentRole.includes("kurucu") ? "KURUCU" : "ADMİN",
+        roleClass: currentRole.includes("founder") || currentRole.includes("kurucu") ? "role-founder" : "role-admin",
+        avatar: resolveSafeAvatar(discordUrl, discordHash, discordId)
       }
     ];
 
@@ -108,10 +96,9 @@
         <div class="staff-card">
           <img
             class="staff-avatar"
-            src="${s.avatars[0]}"
-            data-fallbacks='${JSON.stringify(s.avatars.slice(1))}'
+            src="${s.avatar}"
             alt="${s.name}"
-            onerror="handleAvatarError(this)"
+            onerror="this.onerror=null;this.src='${FALLBACK_SVG}';"
           />
           <div class="staff-info">
             <div class="staff-name">${s.name}</div>
