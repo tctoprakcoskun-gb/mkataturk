@@ -66,6 +66,16 @@
         </svg>`
       );
 
+    const ROLE_MAP = {
+      kurucu: { label: "KURUCU", css: "role-founder", isStaff: true, isFounder: true },
+      founder: { label: "KURUCU", css: "role-founder", isStaff: true, isFounder: true },
+      admin: { label: "ADMİN", css: "role-admin", isStaff: true, isFounder: false },
+      mod: { label: "MOD", css: "role-admin", isStaff: true, isFounder: false },
+      yetkili: { label: "YETKİLİ", css: "role-admin", isStaff: true, isFounder: false }
+    };
+
+    const normalizeRole = (role) => ROLE_MAP[String(role || "").trim().toLowerCase()] || null;
+
     const buildDiscordAvatar = (u) => {
       if (!u?.id || !u?.avatar) return null;
       if (/^https?:\/\//i.test(u.avatar)) return u.avatar;
@@ -80,54 +90,76 @@
     };
 
     const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
-    const discordAvatarUrl = buildDiscordAvatar(rawDiscord);
+    const currentRoleRaw = localStorage.getItem("mka_role") || "";
+    const currentRoleMeta = normalizeRole(currentRoleRaw);
+    const isStaff = Boolean(currentRoleMeta?.isStaff);
+    const isFounder = Boolean(currentRoleMeta?.isFounder);
 
     const currentUser = {
-      id: rawDiscord.id || "1270392781399130168",
+      id: String(rawDiscord.id || "1270392781399130168"),
       name: rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername") || "huso_0502",
-      username: rawDiscord.username ? `@${rawDiscord.username}` : ""
+      username: rawDiscord.username ? `@${rawDiscord.username}` : "",
+      role: currentRoleRaw,
+      avatar: buildDiscordAvatar(rawDiscord) || localStorage.getItem("mka_custom_avatar") || FALLBACK_SVG
     };
 
-    const currentRole = (localStorage.getItem("mka_role") || "").toLowerCase();
-    const isStaff = ["admin", "founder", "kurucu", "mod", "yetkili"].includes(currentRole);
-    const isFounder = currentRole.includes("founder") || currentRole.includes("kurucu");
+    // İsteğe bağlı: bu tarayıcıda kayıtlı diğer üyeler (id -> { name, username, role, avatar })
+    const storedDirectory = JSON.parse(localStorage.getItem("mka_registered_users") || "[]");
+    const directoryList = Array.isArray(storedDirectory) ? storedDirectory : Object.values(storedDirectory);
 
-    const customAvatar =
-      discordAvatarUrl ||
-      localStorage.getItem("mka_custom_avatar") ||
-      "./avatar.png";
+    const mergedById = new Map();
+    for (const member of directoryList) {
+      if (!member?.id) continue;
+      mergedById.set(String(member.id), {
+        id: String(member.id),
+        name: member.global_name || member.name || member.username || String(member.id),
+        username: member.username ? `@${String(member.username).replace(/^@/, "")}` : "",
+        role: member.role,
+        avatar: buildDiscordAvatar(member) || member.avatar || FALLBACK_SVG
+      });
+    }
 
-    const STAFF_TEAM = [
-      {
-        name: currentUser.name,
-        username: currentUser.username,
-        role: isFounder ? "KURUCU" : "ADMİN",
-        roleClass: isFounder ? "role-founder" : "role-admin",
-        avatar: customAvatar
-      }
-    ];
+    // Aktif kullanıcıyı kendi güncel etiketiyle eşitle
+    mergedById.set(currentUser.id, currentUser);
+
+    // Sadece etiketi ROLE_MAP içinde geçerli olanları Yetkili Ekip'e al
+    const STAFF_TEAM = [...mergedById.values()]
+      .map((member) => {
+        const meta = normalizeRole(member.role);
+        if (!meta?.isStaff) return null;
+        return {
+          name: member.name,
+          username: member.username,
+          role: meta.label,
+          roleClass: meta.css,
+          avatar: member.avatar || FALLBACK_SVG
+        };
+      })
+      .filter(Boolean);
 
     const staffListEl = document.getElementById("staffList");
     if (staffListEl) {
-      staffListEl.innerHTML = STAFF_TEAM.map(
-        (s) => `
-          <div class="staff-card">
-            <img
-              class="staff-avatar"
-              src="${escapeHtml(s.avatar)}"
-              alt="${escapeHtml(s.name)}"
-              referrerpolicy="no-referrer"
-              data-backup="${escapeHtml(getBackupAvatar(s.avatar))}"
-              onerror="if(this.dataset.backup && this.src!==this.dataset.backup){this.src=this.dataset.backup;}else{this.onerror=null;this.src='${FALLBACK_SVG}';}"
-            />
-            <div class="staff-info">
-              <div class="staff-name">${escapeHtml(s.name)}</div>
-              ${s.username ? `<div class="staff-username">${escapeHtml(s.username)}</div>` : ""}
-              <span class="staff-role ${s.roleClass}">${s.role}</span>
-            </div>
-          </div>
-        `
-      ).join("");
+      staffListEl.innerHTML = STAFF_TEAM.length
+        ? STAFF_TEAM.map(
+            (s) => `
+              <div class="staff-card">
+                <img
+                  class="staff-avatar"
+                  src="${escapeHtml(s.avatar)}"
+                  alt="${escapeHtml(s.name)}"
+                  referrerpolicy="no-referrer"
+                  data-backup="${escapeHtml(getBackupAvatar(s.avatar))}"
+                  onerror="if(this.dataset.backup && this.src!==this.dataset.backup){this.src=this.dataset.backup;}else{this.onerror=null;this.src='${FALLBACK_SVG}';}"
+                />
+                <div class="staff-info">
+                  <div class="staff-name">${escapeHtml(s.name)}</div>
+                  ${s.username ? `<div class="staff-username">${escapeHtml(s.username)}</div>` : ""}
+                  <span class="staff-role ${s.roleClass}">${s.role}</span>
+                </div>
+              </div>
+            `
+          ).join("")
+        : `<div style="color:#b99aa0;font-size:13px;">Doğrulanmış yetkili bulunamadı.</div>`;
     }
 
     function formatTimestamp(ts = Date.now()) {
