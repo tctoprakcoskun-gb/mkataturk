@@ -77,7 +77,7 @@
     const isFounder = currentRole.includes("founder") || currentRole.includes("kurucu");
 
     // Fotoğrafı buradan ver: önce localStorage'daki özel base64/url, yoksa kendi dosyan, yoksa MKA SVG
-    const customAvatar = localStorage.getItem("mka_custom_avatar") || "./huso-avatar.png";
+     const customAvatar = localStorage.getItem("mka_custom_avatar") || FALLBACK_SVG;
 
     const STAFF_TEAM = [
       {
