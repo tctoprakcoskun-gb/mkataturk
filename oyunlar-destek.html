@@ -53,22 +53,52 @@
       <div id="staffList" class="staff-list"></div>
     </aside>
   </main>
-
-  <script>
+    <script>
     const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
+    const discordId = rawDiscord.id || "1270392781399130168";
+    const discordHash = localStorage.getItem("discordAvatar") || rawDiscord.avatar || "";
+    const discordUrl = localStorage.getItem("discordAvatarUrl") || rawDiscord.avatarUrl || "";
+
     const currentUser = {
-      id: rawDiscord.id || "guest",
+      id: discordId,
       name: rawDiscord.name || localStorage.getItem("discordUsername") || "Misafir"
     };
     const currentRole = (localStorage.getItem("mka_role") || "").toLowerCase();
     const isStaff = ["admin", "founder", "kurucu", "mod", "yetkili"].includes(currentRole);
 
+    const FALLBACK_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84">
+          <rect width="84" height="84" rx="42" fill="#2b0d12"/>
+          <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ff8e95" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="800">MKA</text>
+        </svg>`
+      );
+
+    function getAvatarCandidates(url, hash, id) {
+      const list = [];
+      if (url) list.push(url);
+      if (hash) {
+        list.push(`https://media.discordapp.net/avatars/${id}/${hash}.png?size=128`);
+        list.push(`https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=128`);
+      }
+      list.push(FALLBACK_SVG);
+      return [...new Set(list)];
+    }
+
+    window.handleAvatarError = (img) => {
+      const queue = JSON.parse(img.dataset.fallbacks || "[]");
+      const next = queue.shift();
+      img.dataset.fallbacks = JSON.stringify(queue);
+      img.src = next || FALLBACK_SVG;
+    };
+
     const STAFF_TEAM = [
       {
-        name: "huso_0502",
+        name: currentUser.name || "huso_0502",
         role: "ADMİN",
         roleClass: "role-admin",
-        avatar: rawDiscord.avatar || "https://cdn.discordapp.com/embed/avatars/0.png"
+        avatars: getAvatarCandidates(discordUrl, discordHash, discordId)
       }
     ];
 
@@ -76,7 +106,13 @@
     staffListEl.innerHTML = STAFF_TEAM.map(
       (s) => `
         <div class="staff-card">
-          <img class="staff-avatar" src="${s.avatar}" alt="${s.name}" />
+          <img
+            class="staff-avatar"
+            src="${s.avatars[0]}"
+            data-fallbacks='${JSON.stringify(s.avatars.slice(1))}'
+            alt="${s.name}"
+            onerror="handleAvatarError(this)"
+          />
           <div class="staff-info">
             <div class="staff-name">${s.name}</div>
             <span class="staff-role ${s.roleClass}">${s.role}</span>
