@@ -54,14 +54,14 @@
     </aside>
   </main>
     <script>
+    const LOCAL_AVATAR = "./huso-avatar.png"; // Kendi yerel görsel yolun (yoksa otomatik MKA SVG'ye düşer)
+
     const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
     const discordId = rawDiscord.id || "1270392781399130168";
-    const discordHash = localStorage.getItem("discordAvatar") || rawDiscord.avatar || "";
-    const discordUrl = localStorage.getItem("discordAvatarUrl") || rawDiscord.avatarUrl || "";
 
     const currentUser = {
       id: discordId,
-      name: rawDiscord.name || localStorage.getItem("discordUsername") || "Misafir"
+      name: rawDiscord.name || localStorage.getItem("discordUsername") || "huso_0502"
     };
     const currentRole = (localStorage.getItem("mka_role") || "").toLowerCase();
     const isStaff = ["admin", "founder", "kurucu", "mod", "yetkili"].includes(currentRole);
@@ -75,18 +75,14 @@
         </svg>`
       );
 
-    function resolveSafeAvatar(url, hash, id) {
-      const candidate = url || (hash ? `https://media.discordapp.net/avatars/${id}/${hash}.png?size=128` : "");
-      if (!candidate || /cdn\.discordapp\.com/i.test(candidate)) return FALLBACK_SVG;
-      return candidate;
-    }
+    const isFounder = currentRole.includes("founder") || currentRole.includes("kurucu");
 
     const STAFF_TEAM = [
       {
         name: currentUser.name || "huso_0502",
-        role: currentRole.includes("founder") || currentRole.includes("kurucu") ? "KURUCU" : "ADMİN",
-        roleClass: currentRole.includes("founder") || currentRole.includes("kurucu") ? "role-founder" : "role-admin",
-        avatar: resolveSafeAvatar(discordUrl, discordHash, discordId)
+        role: isFounder ? "KURUCU" : "ADMİN",
+        roleClass: isFounder ? "role-founder" : "role-admin",
+        avatar: LOCAL_AVATAR || FALLBACK_SVG
       }
     ];
 
