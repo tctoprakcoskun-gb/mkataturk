@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MKA Oyun Arenası • Başarımlar</title>
+  <link rel="icon" type="image/png" href="atam.png">
+  <link rel="stylesheet" href="basarimlar.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <!-- Üst Menü -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="oyunlar.html" class="brand">
+        <span class="brand-badge">MKA</span>
+        <span class="brand-text">Oyun Arenası</span>
+      </a>
+    </div>
+
+    <div class="topbar-right">
+      <span class="user-pill" id="headerUser">
+        <span class="dot"></span>
+        <span id="headerUsername">huso_0502</span>
+      </span>
+      <a href="oyunlar.html" class="nav-btn">← Oyunlara Dön</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Başlık -->
+    <section class="hero">
+      <div class="hero-pill">MKA OYUN ARENASI • BAŞARIM SİSTEMİ</div>
+      <h1>Başarımlar</h1>
+      <p>Okey, Amiral Battı, Satranç ve Adam Asmaca masalarında görevleri tamamla, rozetleri aç ve XP kazan.</p>
+    </section>
+
+    <!-- Genel Özet Kartı -->
+    <section class="summary-card">
+      <div class="summary-stats">
+        <div class="stat-box">
+          <span class="stat-label">Tamamlanan</span>
+          <strong class="stat-value" id="completedCount">0 / 0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Mevcut Seviye</span>
+          <strong class="stat-value" id="userLevelText">Sv. 2</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Toplam XP</span>
+          <strong class="stat-value" id="userXpText">100 XP</strong>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span>Genel Başarım İlerlemesi</span>
+          <span id="progressPercent">%0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtre Butonları -->
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Tümü</button>
+      <button class="filter-btn" data-filter="done">Yapıldı</button>
+      <button class="filter-btn" data-filter="todo">Yapılmadı</button>
+    </div>
+
+    <!-- Başarım Kartları -->
+    <section class="achievements-grid" id="achievementsGrid"></section>
+  </main>
+
+  <script>
+    (() => {
+      // Kullanıcı bilgilerini localStorage'dan çek (yoksa mevcut huso_0502 verilerini varsayılan al)
+      const username = localStorage.getItem("mka_username") || "huso_0502";
+      const xp = Number(localStorage.getItem("mka_xp") || 110);
+      const level = Math.max(1, Number(localStorage.getItem("mka_level") || (Math.floor(xp / 100) + 1)));
+      const wins = Number(localStorage.getItem("mka_wins") || 11);
+
+      document.getElementById("headerUsername").textContent = username;
+      document.getElementById("userLevelText").textContent = `Sv. ${level}`;
+      document.getElementById("userXpText").textContent = `${xp} XP`;
+
+      // Başarım listesi (dilediğin gibi yeni görev ekleyip çıkarabilirsin)
+      const ACHIEVEMENTS = [
+        {
+          id: "first_win",
+          game: "Genel",
+          title: "İlk Galibiyet",
+          desc: "Herhangi bir oyunda ilk galibiyetini al.",
+          xp: 25,
+          progress: Math.min(wins, 1),
+          target: 1,
+          done: wins >= 1
+        },
+        {
+          id: "level_2",
+          game: "Genel",
+          title: "Yükselen Yıldız",
+          desc: "100 XP barajını geçerek Seviye 2'ye ulaş.",
+          xp: 50,
+          progress: Math.min(xp, 100),
+          target: 100,
+          done: xp >= 100 || level >= 2
+        },
+        {
+          id: "ten_wins",
+          game: "Genel",
+          title: "Arena Hakimi",
+          desc: "Toplamda 10 galibiyete ulaş.",
+          xp: 100,
+          progress: Math.min(wins, 10),
+          target: 10,
+          done: wins >= 10
+        },
+        {
+          id: "okey_bot",
+          game: "Okey",
+          title: "Orta Bot Avcısı",
+          desc: "Okey masasında Orta Bot'a karşı bir el kazan.",
+          xp: 60,
+          progress: Number(localStorage.getItem("mka_ach_okey_bot") || 0),
+          target: 1,
+          done: localStorage.getItem("mka_ach_okey_bot") === "1"
+        },
+        {
+          id: "battleship_win",
+          game: "Amiral Battı",
+          title: "Kaptan-ı Derya",
+          desc: "Amiral Battı'da rakibin tüm filosunu batır.",
+          xp: 75,
+          progress: Number(localStorage.getItem("mka_ach_amiral") || 0),
+          target: 1,
+          done: localStorage.getItem("mka_ach_amiral") === "1"
+        },
+        {
+          id: "chess_master",
+          game: "Satranç",
+          title: "Şah Mat!",
+          desc: "Satranç masasında 3 galibiyet al.",
+          xp: 90,
+          progress: Number(localStorage.getItem("mka_ach_chess_wins") || 0),
+          target: 3,
+          done: Number(localStorage.getItem("mka_ach_chess_wins") || 0) >= 3
+        },
+        {
+          id: "hangman_streak",
+          game: "Adam Asmaca",
+          title: "Kelime Ustası",
+          desc: "Adam Asmaca'da hiç hata yapmadan kelimeyi bil.",
+          xp: 50,
+          progress: Number(localStorage.getItem("mka_ach_hangman") || 0),
+          target: 1,
+          done: localStorage.getItem("mka_ach_hangman") === "1"
+        },
+        {
+          id: "level_5",
+          game: "Genel",
+          title: "Efsane Oyuncu",
+          desc: "Seviye 5'e (400 XP) ulaş.",
+          xp: 150,
+          progress: Math.min(xp, 400),
+          target: 400,
+          done: xp >= 400 || level >= 5
+        }
+      ];
+
+      const grid = document.getElementById("achievementsGrid");
+      const completedCountEl = document.getElementById("completedCount");
+      const progressPercentEl = document.getElementById("progressPercent");
+      const progressFillEl = document.getElementById("progressFill");
+
+      const doneTotal = ACHIEVEMENTS.filter(a => a.done).length;
+      const pct = Math.round((doneTotal / ACHIEVEMENTS.length) * 100);
+      completedCountEl.textContent = `${doneTotal} / ${ACHIEVEMENTS.length}`;
+      progressPercentEl.textContent = `%${pct}`;
+      progressFillEl.style.width = `${pct}%`;
+
+      function render(filter = "all") {
+        const list = ACHIEVEMENTS.filter(item => {
+          if (filter === "done") return item.done;
+          if (filter === "todo") return !item.done;
+          return true;
+        });
+
+        grid.innerHTML = list.map(a => {
+          const itemPct = Math.min(100, Math.round((a.progress / a.target) * 100));
+          return `
+            <article class="ach-card ${a.done ? "is-done" : "is-todo"}">
+              <div class="ach-top">
+                <span class="game-tag">${a.game}</span>
+                <span class="status-badge ${a.done ? "done" : "todo"}">
+                  ${a.done ? "✓ Yapıldı" : "○ Yapılmadı"}
+                </span>
+              </div>
+
+              <h3 class="ach-title">${a.title}</h3>
+              <p class="ach-desc">${a.desc}</p>
+
+              <div class="ach-footer">
+                <div class="mini-progress">
+                  <div class="mini-bar">
+                    <div class="mini-fill" style="width:${itemPct}%"></div>
+                  </div>
+                  <span class="mini-text">${a.progress} / ${a.target}</span>
+                </div>
+                <span class="xp-reward">+${a.xp} XP</span>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          render(btn.dataset.filter);
+        });
+      });
+
+      render("all");
+    })();
+  </script>
+</body>
+</html>
