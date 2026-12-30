@@ -50,8 +50,8 @@
     </aside>
   </main>
   <script>
-    const FIREBASE_DB_URL = "https://SENIN-PROJE-default-rtdb.firebaseio.com";
-    const FIREBASE_USERS_PATH = "users"; // Gerekirse "staff" olarak değiştir
+    const FIREBASE_DB_URL = "https://ataturk-okey-default-rtdb.firebaseio.com";
+    const FIREBASE_USERS_PATH = "users"; // Veritabanındaki düğüm adı farklıysa buradan değiştir
 
     const escapeHtml = (s) =>
       String(s ?? "")
@@ -72,12 +72,19 @@
     const ROLE_MAP = {
       kurucu: { label: "KURUCU", css: "role-founder", isStaff: true, isFounder: true },
       founder: { label: "KURUCU", css: "role-founder", isStaff: true, isFounder: true },
-      admin: { label: "ADMİN", css: "role-admin", isStaff: true, isFounder: false },
-      mod: { label: "MOD", css: "role-admin", isStaff: true, isFounder: false },
-      yetkili: { label: "YETKİLİ", css: "role-admin", isStaff: true, isFounder: false }
+      admin: { label: "ADMİN", css: "role-admin", isStaff: true, isFounder: false }
     };
 
-    const normalizeRole = (role) => ROLE_MAP[String(role || "").trim().toLowerCase()] || null;
+    const normalizeRole = (role) => {
+      if (Array.isArray(role)) {
+        for (const item of role) {
+          const hit = ROLE_MAP[String(item || "").trim().toLowerCase()];
+          if (hit) return hit;
+        }
+        return null;
+      }
+      return ROLE_MAP[String(role || "").trim().toLowerCase()] || null;
+    };
 
     const buildDiscordAvatar = (u) => {
       if (!u?.id || !u?.avatar) return null;
@@ -92,7 +99,6 @@
         .replace("size=256", "size=128");
     };
 
-    // Eski test kayıtlarını tek seferlik temizle
     localStorage.removeItem("mka_registered_users");
 
     const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
@@ -110,22 +116,30 @@
     };
 
     async function loadDirectoryFromFirebase() {
-      if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("SENIN-PROJE")) return [];
       try {
         const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, "");
-        const res = await fetch(`${cleanBase}/${FIREBASE_USERS_PATH}.json`, { cache: "no-store" });
-        if (!res.ok) return [];
+        const cleanPath = FIREBASE_USERS_PATH.replace(/^\/+|\/+$/g, "");
+        const res = await fetch(`${cleanBase}/${cleanPath}.json`, { cache: "no-store" });
+        if (!res.ok) {
+          console.warn("[MKA Staff] Firebase okuma hatası:", res.status);
+          return [];
+        }
         const data = await res.json();
         if (!data || typeof data !== "object") return [];
 
-        return Object.entries(data).map(([id, val]) => ({
-          id: String(val?.id || id),
-          name: val?.global_name || val?.name || val?.username || String(id),
-          username: val?.username || "",
-          role: val?.role || val?.tag || "",
-          avatar: val?.avatar || ""
+        const entries = Array.isArray(data)
+          ? data.map((v, i) => [String(v?.id ?? i), v]).filter(([, v]) => v && typeof v === "object")
+          : Object.entries(data);
+
+        return entries.map(([id, val]) => ({
+          id: String(val?.id || val?.discordId || id),
+          name: val?.global_name || val?.displayName || val?.name || val?.username || String(id),
+          username: val?.username || val?.tagName || "",
+          role: val?.role ?? val?.tag ?? val?.yetki ?? val?.roles ?? "",
+          avatar: val?.avatar || val?.avatarHash || val?.photoURL || ""
         }));
-      } catch {
+      } catch (err) {
+        console.warn("[MKA Staff] Fetch istisnası:", err);
         return [];
       }
     }
