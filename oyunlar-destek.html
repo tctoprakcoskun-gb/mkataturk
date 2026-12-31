@@ -53,12 +53,18 @@
     const FIREBASE_DB_URL = "https://ataturk-okey-default-rtdb.firebaseio.com";
     const FIREBASE_USERS_PATH = "users";
     const DIRECTORY_CACHE_KEY = "mka_firebase_users_cache_v1";
-    const LOCAL_AVATAR_URL = "./avatar.png"; // İstersen "./assets/mka-avatar.png" gibi yerel görsel koy
+    const LOCAL_AVATAR_URL = "./avatar.png";
 
-            const STAFF_AVATAR_MAP = {
+    const STAFF_AVATAR_MAP = {
       "1141060427497873529": "./kurucu1.webp",
       "1017142087038271529": "./admin1.webp",
       "1270392781399130168": "./avatar.png"
+    };
+
+    const STAFF_NAME_MAP = {
+      "1141060427497873529": { name: "Proyne", username: "@Proyne" },
+      "1017142087038271529": { name: "Yetkili Admin", username: "" },
+      "1270392781399130168": { name: "huso_0502", username: "@huso_0502" }
     };
 
     const escapeHtml = (s) =>
@@ -117,6 +123,16 @@
       return EFFECTIVE_FALLBACK;
     };
 
+    const resolveMappedIdentity = (id, name, username) => {
+      const cleanId = String(id || "").trim();
+      const mapped = STAFF_NAME_MAP[cleanId] || {};
+      const rawName = String(name || "").trim();
+      const finalName = rawName && rawName !== cleanId ? rawName : (mapped.name || cleanId);
+      const rawUser = String(username || "").trim();
+      const finalUser = rawUser || mapped.username || "";
+      return { name: finalName, username: finalUser };
+    };
+
     const buildDiscordAvatar = (u) => resolveMappedAvatar(u?.id ?? u?.discordId, u?.avatar);
 
     localStorage.removeItem("mka_registered_users");
@@ -132,10 +148,16 @@
       normalizeAvatarUrl(localStorage.getItem("mka_custom_avatar")) ||
       buildDiscordAvatar({ ...rawDiscord, id: currentUserId });
 
+    const currentIdentity = resolveMappedIdentity(
+      currentUserId,
+      rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername"),
+      rawDiscord.username ? `@${String(rawDiscord.username).replace(/^@/, "")}` : ""
+    );
+
     const currentUser = {
       id: currentUserId,
-      name: rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername") || "huso_0502",
-      username: rawDiscord.username ? `@${String(rawDiscord.username).replace(/^@/, "")}` : "",
+      name: currentIdentity.name,
+      username: currentIdentity.username,
       role: currentRoleRaw,
       avatar: resolveMappedAvatar(currentUserId, rawAvatar)
     };
@@ -168,10 +190,15 @@
 
       return entries.map(([id, val]) => {
         const cleanId = String(val?.id || val?.discordId || id).trim();
+        const identity = resolveMappedIdentity(
+          cleanId,
+          val?.global_name || val?.displayName || val?.name || val?.username || "",
+          val?.username || val?.tagName || ""
+        );
         return {
           id: cleanId,
-          name: val?.global_name || val?.displayName || val?.name || val?.username || cleanId,
-          username: val?.username || val?.tagName || "",
+          name: identity.name,
+          username: identity.username,
           role: val?.role ?? val?.tag ?? val?.yetki ?? val?.roles ?? "",
           avatar: resolveMappedAvatar(cleanId, val?.avatar || val?.avatarHash || val?.photoURL || "")
         };
@@ -238,11 +265,12 @@
         if (!member?.id) continue;
         const cleanId = String(member.id).trim();
         const cleanUsername = member.username ? `@${String(member.username).replace(/^@/, "")}` : "";
+        const identity = resolveMappedIdentity(cleanId, member.name, cleanUsername);
         const safeAvatar = resolveMappedAvatar(cleanId, member.avatar);
         mergedById.set(cleanId, {
           id: cleanId,
-          name: member.name || cleanId,
-          username: cleanUsername,
+          name: identity.name,
+          username: identity.username,
           role: member.role,
           avatar: safeAvatar
         });
@@ -250,6 +278,11 @@
 
       if (currentUser.id) {
         const existing = mergedById.get(currentUser.id);
+        const identity = resolveMappedIdentity(
+          currentUser.id,
+          currentUser.name || existing?.name,
+          currentUser.username || existing?.username
+        );
         const mergedAvatar = resolveMappedAvatar(
           currentUser.id,
           currentUser.avatar || existing?.avatar
@@ -257,6 +290,8 @@
         mergedById.set(currentUser.id, {
           ...existing,
           ...currentUser,
+          name: identity.name,
+          username: identity.username,
           role: currentUser.role || existing?.role || "",
           avatar: mergedAvatar
         });
@@ -266,11 +301,12 @@
         .map((member) => {
           const meta = normalizeRole(member.role);
           if (!meta?.isStaff) return null;
+          const identity = resolveMappedIdentity(member.id, member.name, member.username);
           const safeAvatar = resolveMappedAvatar(member.id, member.avatar);
           return {
             id: member.id,
-            name: member.name,
-            username: member.username,
+            name: identity.name,
+            username: identity.username,
             role: meta.label,
             roleClass: meta.css,
             avatar: safeAvatar
