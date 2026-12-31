@@ -53,7 +53,7 @@
     const FIREBASE_DB_URL = "https://ataturk-okey-default-rtdb.firebaseio.com";
     const FIREBASE_USERS_PATH = "users";
     const DIRECTORY_CACHE_KEY = "mka_firebase_users_cache_v1";
-    const DISABLE_DISCORD_CDN = true; // Ağda ECH düzelince false yapabilirsin
+    const LOCAL_AVATAR_URL = ""; // İstersen "./assets/mka-avatar.png" gibi yerel görsel koy
 
     const escapeHtml = (s) =>
       String(s ?? "")
@@ -70,6 +70,8 @@
           <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ff8e95" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="800">MKA</text>
         </svg>`
       );
+
+    const EFFECTIVE_FALLBACK = LOCAL_AVATAR_URL || FALLBACK_SVG;
 
     const ROLE_MAP = {
       kurucu: { label: "KURUCU", css: "role-founder", isStaff: true, isFounder: true },
@@ -92,9 +94,6 @@
       if (!url || typeof url !== "string") return null;
       const trimmed = url.trim();
       if (!trimmed) return null;
-      if (/discordapp\.(com|net)/i.test(trimmed) && DISABLE_DISCORD_CDN) {
-        return null;
-      }
       if (/^https?:\/\//i.test(trimmed)) {
         return trimmed
           .replace("media.discordapp.net", "cdn.discordapp.com")
@@ -104,7 +103,6 @@
     };
 
     const buildDiscordAvatar = (u) => {
-      if (DISABLE_DISCORD_CDN) return null;
       const normalized = normalizeAvatarUrl(u?.avatar);
       if (normalized && /^https?:\/\//i.test(normalized)) return normalized;
       if (!u?.id || !normalized) return null;
@@ -124,7 +122,10 @@
       name: rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername") || "huso_0502",
       username: rawDiscord.username ? `@${String(rawDiscord.username).replace(/^@/, "")}` : "",
       role: currentRoleRaw,
-      avatar: buildDiscordAvatar(rawDiscord) || normalizeAvatarUrl(localStorage.getItem("mka_custom_avatar")) || FALLBACK_SVG
+      avatar:
+        normalizeAvatarUrl(localStorage.getItem("mka_custom_avatar")) ||
+        buildDiscordAvatar(rawDiscord) ||
+        EFFECTIVE_FALLBACK
     };
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -210,7 +211,7 @@
       if (!imgEl || imgEl.dataset.fallbackApplied === "1") return;
       imgEl.dataset.fallbackApplied = "1";
       imgEl.onerror = null;
-      imgEl.src = FALLBACK_SVG;
+      imgEl.src = EFFECTIVE_FALLBACK;
     };
 
     function renderStaffList(members) {
@@ -226,7 +227,7 @@
           name: member.name || String(member.id),
           username: cleanUsername,
           role: member.role,
-          avatar: buildDiscordAvatar(member) || normalizeAvatarUrl(member.avatar) || FALLBACK_SVG
+          avatar: buildDiscordAvatar(member) || normalizeAvatarUrl(member.avatar) || EFFECTIVE_FALLBACK
         });
       }
 
@@ -248,7 +249,7 @@
             username: member.username,
             role: meta.label,
             roleClass: meta.css,
-            avatar: member.avatar || FALLBACK_SVG
+            avatar: member.avatar || EFFECTIVE_FALLBACK
           };
         })
         .filter(Boolean);
