@@ -51,7 +51,8 @@
   </main>
   <script>
     const FIREBASE_DB_URL = "https://ataturk-okey-default-rtdb.firebaseio.com";
-    const FIREBASE_USERS_PATH = "users"; // Veritabanındaki düğüm adı farklıysa buradan değiştir
+    const FIREBASE_USERS_PATH = "users";
+    const DIRECTORY_CACHE_KEY = "mka_firebase_users_cache_v1";
 
     const escapeHtml = (s) =>
       String(s ?? "")
@@ -115,33 +116,85 @@
       avatar: buildDiscordAvatar(rawDiscord) || localStorage.getItem("mka_custom_avatar") || FALLBACK_SVG
     };
 
-    async function loadDirectoryFromFirebase() {
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function readCachedDirectory() {
       try {
-        const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, "");
-        const cleanPath = FIREBASE_USERS_PATH.replace(/^\/+|\/+$/g, "");
-        const res = await fetch(`${cleanBase}/${cleanPath}.json`, { cache: "no-store" });
-        if (!res.ok) {
-          console.warn("[MKA Staff] Firebase okuma hatası:", res.status);
-          return [];
-        }
-        const data = await res.json();
-        if (!data || typeof data !== "object") return [];
-
-        const entries = Array.isArray(data)
-          ? data.map((v, i) => [String(v?.id ?? i), v]).filter(([, v]) => v && typeof v === "object")
-          : Object.entries(data);
-
-        return entries.map(([id, val]) => ({
-          id: String(val?.id || val?.discordId || id),
-          name: val?.global_name || val?.displayName || val?.name || val?.username || String(id),
-          username: val?.username || val?.tagName || "",
-          role: val?.role ?? val?.tag ?? val?.yetki ?? val?.roles ?? "",
-          avatar: val?.avatar || val?.avatarHash || val?.photoURL || ""
-        }));
-      } catch (err) {
-        console.warn("[MKA Staff] Fetch istisnası:", err);
+        const parsed = JSON.parse(localStorage.getItem(DIRECTORY_CACHE_KEY) || "null");
+        return Array.isArray(parsed?.members) ? parsed.members : [];
+      } catch {
         return [];
       }
+    }
+
+    function writeCachedDirectory(members) {
+      try {
+        localStorage.setItem(
+          DIRECTORY_CACHE_KEY,
+          JSON.stringify({ updatedAt: Date.now(), members })
+        );
+      } catch {
+        // Depolama kotası doluysa sessizce geç
+      }
+    }
+
+    function normalizeDirectoryData(data) {
+      if (!data || typeof data !== "object") return [];
+      const entries = Array.isArray(data)
+        ? data.map((v, i) => [String(v?.id ?? i), v]).filter(([, v]) => v && typeof v === "object")
+        : Object.entries(data);
+
+      return entries.map(([id, val]) => ({
+        id: String(val?.id || val?.discordId || id),
+        name: val?.global_name || val?.displayName || val?.name || val?.username || String(id),
+        username: val?.username || val?.tagName || "",
+        role: val?.role ?? val?.tag ?? val?.yetki ?? val?.roles ?? "",
+        avatar: val?.avatar || val?.avatarHash || val?.photoURL || ""
+      }));
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { cache: "no-store", signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadDirectoryFromFirebase(retries = 2) {
+      const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, "");
+      const cleanPath = FIREBASE_USERS_PATH.replace(/^\/+|\/+$/g, "");
+      const endpoint = `${cleanBase}/${cleanPath}.json`;
+
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await fetchWithTimeout(endpoint, 4500);
+          if (!res.ok) {
+            console.warn("[MKA Staff] Firebase okuma hatası:", res.status);
+            break;
+          }
+          const data = await res.json();
+          const members = normalizeDirectoryData(data);
+          if (members.length) {
+            writeCachedDirectory(members);
+          }
+          return members;
+        } catch (err) {
+          console.warn(`[MKA Staff] Deneme ${attempt + 1}/${retries + 1} başarısız:`, err);
+          if (attempt < retries) {
+            await sleep(500 * (attempt + 1));
+          }
+        }
+      }
+
+      const cached = readCachedDirectory();
+      if (cached.length) {
+        console.warn("[MKA Staff] Önbellekteki son yetkili listesi kullanılıyor.");
+        return cached;
+      }
+      return [];
     }
 
     function renderStaffList(members) {
@@ -322,8 +375,9 @@
       renderTickets();
     };
 
-    renderStaffList([]);
-    loadDirectoryFromFirebase().then(renderStaffList);
+    // Önce önbellekteki listeyi bas (boş ekran beklemeden), sonra Firebase'den tazele
+    renderStaffList(readCachedDirectory());
+    loadDirectoryFromFirebase(2).then(renderStaffList);
     renderTickets();
   </script>
 </body>
