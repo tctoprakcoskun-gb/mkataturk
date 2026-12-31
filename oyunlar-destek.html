@@ -55,6 +55,12 @@
     const DIRECTORY_CACHE_KEY = "mka_firebase_users_cache_v1";
     const LOCAL_AVATAR_URL = "./avatar.png"; // İstersen "./assets/mka-avatar.png" gibi yerel görsel koy
 
+    const STAFF_AVATAR_MAP = {
+      "1141060427497873529": "./avatars/kurucu1.webp",
+      "1017142087038271529": "./avatars/admin1.webp",
+      "1270392781399130168": "./avatar.png"
+    };
+
     const escapeHtml = (s) =>
       String(s ?? "")
         .replace(/&/g, "&amp;")
@@ -101,11 +107,17 @@
       return trimmed;
     };
 
-    const buildDiscordAvatar = (u) => {
-      const normalized = normalizeAvatarUrl(u?.avatar);
-      if (normalized && /^https?:\/\//i.test(normalized)) return normalized;
-      return null;
+    const resolveMappedAvatar = (id, fallbackUrl) => {
+      const cleanId = String(id || "").trim();
+      if (cleanId && STAFF_AVATAR_MAP[cleanId]) {
+        return STAFF_AVATAR_MAP[cleanId];
+      }
+      const normalized = normalizeAvatarUrl(fallbackUrl);
+      if (normalized && !isDiscordUrl(normalized)) return normalized;
+      return EFFECTIVE_FALLBACK;
     };
+
+    const buildDiscordAvatar = (u) => resolveMappedAvatar(u?.id ?? u?.discordId, u?.avatar);
 
     localStorage.removeItem("mka_registered_users");
 
@@ -115,16 +127,17 @@
     const isStaff = Boolean(currentRoleMeta?.isStaff);
     const isFounder = Boolean(currentRoleMeta?.isFounder);
 
+    const currentUserId = String(rawDiscord.id || "1270392781399130168").trim();
     const rawAvatar =
       normalizeAvatarUrl(localStorage.getItem("mka_custom_avatar")) ||
-      buildDiscordAvatar(rawDiscord);
+      buildDiscordAvatar({ ...rawDiscord, id: currentUserId });
 
     const currentUser = {
-      id: String(rawDiscord.id || "1270392781399130168"),
+      id: currentUserId,
       name: rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername") || "huso_0502",
       username: rawDiscord.username ? `@${String(rawDiscord.username).replace(/^@/, "")}` : "",
       role: currentRoleRaw,
-      avatar: (!rawAvatar || isDiscordUrl(rawAvatar)) ? EFFECTIVE_FALLBACK : rawAvatar
+      avatar: resolveMappedAvatar(currentUserId, rawAvatar)
     };
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -153,13 +166,16 @@
         ? data.map((v, i) => [String(v?.id ?? i), v]).filter(([, v]) => v && typeof v === "object")
         : Object.entries(data);
 
-      return entries.map(([id, val]) => ({
-        id: String(val?.id || val?.discordId || id),
-        name: val?.global_name || val?.displayName || val?.name || val?.username || String(id),
-        username: val?.username || val?.tagName || "",
-        role: val?.role ?? val?.tag ?? val?.yetki ?? val?.roles ?? "",
-        avatar: normalizeAvatarUrl(val?.avatar || val?.avatarHash || val?.photoURL || "") || ""
-      }));
+      return entries.map(([id, val]) => {
+        const cleanId = String(val?.id || val?.discordId || id).trim();
+        return {
+          id: cleanId,
+          name: val?.global_name || val?.displayName || val?.name || val?.username || cleanId,
+          username: val?.username || val?.tagName || "",
+          role: val?.role ?? val?.tag ?? val?.yetki ?? val?.roles ?? "",
+          avatar: resolveMappedAvatar(cleanId, val?.avatar || val?.avatarHash || val?.photoURL || "")
+        };
+      });
     }
 
     async function fetchWithTimeout(url, timeoutMs = 4500) {
@@ -220,23 +236,29 @@
       const mergedById = new Map();
       for (const member of members) {
         if (!member?.id) continue;
+        const cleanId = String(member.id).trim();
         const cleanUsername = member.username ? `@${String(member.username).replace(/^@/, "")}` : "";
-        const memberAvatar = buildDiscordAvatar(member) || normalizeAvatarUrl(member.avatar);
-        mergedById.set(String(member.id), {
-          id: String(member.id),
-          name: member.name || String(member.id),
+        const safeAvatar = resolveMappedAvatar(cleanId, member.avatar);
+        mergedById.set(cleanId, {
+          id: cleanId,
+          name: member.name || cleanId,
           username: cleanUsername,
           role: member.role,
-          avatar: (!memberAvatar || isDiscordUrl(memberAvatar)) ? EFFECTIVE_FALLBACK : memberAvatar
+          avatar: safeAvatar
         });
       }
 
       if (currentUser.id) {
         const existing = mergedById.get(currentUser.id);
+        const mergedAvatar = resolveMappedAvatar(
+          currentUser.id,
+          currentUser.avatar || existing?.avatar
+        );
         mergedById.set(currentUser.id, {
           ...existing,
           ...currentUser,
-          role: currentUser.role || existing?.role || ""
+          role: currentUser.role || existing?.role || "",
+          avatar: mergedAvatar
         });
       }
 
@@ -244,8 +266,9 @@
         .map((member) => {
           const meta = normalizeRole(member.role);
           if (!meta?.isStaff) return null;
-          const safeAvatar = (!member.avatar || isDiscordUrl(member.avatar)) ? EFFECTIVE_FALLBACK : member.avatar;
+          const safeAvatar = resolveMappedAvatar(member.id, member.avatar);
           return {
+            id: member.id,
             name: member.name,
             username: member.username,
             role: meta.label,
@@ -258,7 +281,7 @@
       staffListEl.innerHTML = STAFF_TEAM.length
         ? STAFF_TEAM.map(
             (s) => `
-              <div class="staff-card">
+              <div class="staff-card" data-user-id="${escapeHtml(s.id)}">
                 <img
                   class="staff-avatar"
                   src="${escapeHtml(s.avatar)}"
