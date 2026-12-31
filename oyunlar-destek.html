@@ -52,8 +52,15 @@
   <script>
     const FIREBASE_DB_URL = "https://ataturk-okey-default-rtdb.firebaseio.com";
     const FIREBASE_USERS_PATH = "users";
+    const FIREBASE_TICKETS_PATH = "tickets";
     const DIRECTORY_CACHE_KEY = "mka_firebase_users_cache_v1";
     const LOCAL_AVATAR_URL = "./avatar.png";
+
+    const STAFF_IDS = new Set([
+      "1141060427497873529",
+      "1017142087038271529",
+      "1270392781399130168"
+    ]);
 
     const STAFF_AVATAR_MAP = {
       "1141060427497873529": "./kurucu1.webp",
@@ -115,9 +122,7 @@
 
     const resolveMappedAvatar = (id, fallbackUrl) => {
       const cleanId = String(id || "").trim();
-      if (cleanId && STAFF_AVATAR_MAP[cleanId]) {
-        return STAFF_AVATAR_MAP[cleanId];
-      }
+      if (cleanId && STAFF_AVATAR_MAP[cleanId]) return STAFF_AVATAR_MAP[cleanId];
       const normalized = normalizeAvatarUrl(fallbackUrl);
       if (normalized && !isDiscordUrl(normalized)) return normalized;
       return EFFECTIVE_FALLBACK;
@@ -129,8 +134,7 @@
       const rawName = String(name || "").trim();
       const finalName = rawName && rawName !== cleanId ? rawName : (mapped.name || cleanId);
       const rawUser = String(username || "").trim();
-      const finalUser = rawUser || mapped.username || "";
-      return { name: finalName, username: finalUser };
+      return { name: finalName, username: rawUser || mapped.username || "" };
     };
 
     const buildDiscordAvatar = (u) => resolveMappedAvatar(u?.id ?? u?.discordId, u?.avatar);
@@ -140,10 +144,10 @@
     const rawDiscord = JSON.parse(localStorage.getItem("mka_discord_user") || "{}");
     const currentRoleRaw = localStorage.getItem("mka_role") || "";
     const currentRoleMeta = normalizeRole(currentRoleRaw);
-    const isStaff = Boolean(currentRoleMeta?.isStaff);
-    const isFounder = Boolean(currentRoleMeta?.isFounder);
-
     const currentUserId = String(rawDiscord.id || "1270392781399130168").trim();
+    const isStaff = STAFF_IDS.has(currentUserId) || Boolean(currentRoleMeta?.isStaff);
+    const isFounder = currentUserId === "1141060427497873529" || Boolean(currentRoleMeta?.isFounder);
+
     const rawAvatar =
       normalizeAvatarUrl(localStorage.getItem("mka_custom_avatar")) ||
       buildDiscordAvatar({ ...rawDiscord, id: currentUserId });
@@ -175,10 +179,7 @@
 
     function writeCachedDirectory(members) {
       try {
-        localStorage.setItem(
-          DIRECTORY_CACHE_KEY,
-          JSON.stringify({ updatedAt: Date.now(), members })
-        );
+        localStorage.setItem(DIRECTORY_CACHE_KEY, JSON.stringify({ updatedAt: Date.now(), members }));
       } catch {}
     }
 
@@ -215,38 +216,27 @@
       }
     }
 
-    async function loadDirectoryFromFirebase(retries = 2) {
+    function dbUrl(path) {
       const cleanBase = FIREBASE_DB_URL.replace(/\/+$/, "");
-      const cleanPath = FIREBASE_USERS_PATH.replace(/^\/+|\/+$/g, "");
-      const endpoint = `${cleanBase}/${cleanPath}.json`;
+      const cleanPath = String(path).replace(/^\/+|\/+$/g, "");
+      return `${cleanBase}/${cleanPath}.json`;
+    }
 
+    async function loadDirectoryFromFirebase(retries = 2) {
+      const endpoint = dbUrl(FIREBASE_USERS_PATH);
       for (let attempt = 0; attempt <= retries; attempt++) {
         try {
           const res = await fetchWithTimeout(endpoint, 4500);
-          if (!res.ok) {
-            console.warn("[MKA Staff] Firebase okuma hatası:", res.status);
-            break;
-          }
+          if (!res.ok) break;
           const data = await res.json();
           const members = normalizeDirectoryData(data);
-          if (members.length) {
-            writeCachedDirectory(members);
-          }
+          if (members.length) writeCachedDirectory(members);
           return members;
         } catch (err) {
-          console.warn(`[MKA Staff] Deneme ${attempt + 1}/${retries + 1} başarısız:`, err);
-          if (attempt < retries) {
-            await sleep(500 * (attempt + 1));
-          }
+          if (attempt < retries) await sleep(500 * (attempt + 1));
         }
       }
-
-      const cached = readCachedDirectory();
-      if (cached.length) {
-        console.warn("[MKA Staff] Önbellekteki son yetkili listesi kullanılıyor.");
-        return cached;
-      }
-      return [];
+      return readCachedDirectory();
     }
 
     window.handleAvatarError = (imgEl) => {
@@ -266,13 +256,12 @@
         const cleanId = String(member.id).trim();
         const cleanUsername = member.username ? `@${String(member.username).replace(/^@/, "")}` : "";
         const identity = resolveMappedIdentity(cleanId, member.name, cleanUsername);
-        const safeAvatar = resolveMappedAvatar(cleanId, member.avatar);
         mergedById.set(cleanId, {
           id: cleanId,
           name: identity.name,
           username: identity.username,
           role: member.role,
-          avatar: safeAvatar
+          avatar: resolveMappedAvatar(cleanId, member.avatar)
         });
       }
 
@@ -283,33 +272,29 @@
           currentUser.name || existing?.name,
           currentUser.username || existing?.username
         );
-        const mergedAvatar = resolveMappedAvatar(
-          currentUser.id,
-          currentUser.avatar || existing?.avatar
-        );
         mergedById.set(currentUser.id, {
           ...existing,
           ...currentUser,
           name: identity.name,
           username: identity.username,
           role: currentUser.role || existing?.role || "",
-          avatar: mergedAvatar
+          avatar: resolveMappedAvatar(currentUser.id, currentUser.avatar || existing?.avatar)
         });
       }
 
       const STAFF_TEAM = [...mergedById.values()]
         .map((member) => {
           const meta = normalizeRole(member.role);
-          if (!meta?.isStaff) return null;
+          if (!meta?.isStaff && !STAFF_IDS.has(member.id)) return null;
+          const resolvedMeta = meta || (member.id === "1141060427497873529" ? ROLE_MAP.kurucu : ROLE_MAP.admin);
           const identity = resolveMappedIdentity(member.id, member.name, member.username);
-          const safeAvatar = resolveMappedAvatar(member.id, member.avatar);
           return {
             id: member.id,
             name: identity.name,
             username: identity.username,
-            role: meta.label,
-            roleClass: meta.css,
-            avatar: safeAvatar
+            role: resolvedMeta.label,
+            roleClass: resolvedMeta.css,
+            avatar: resolveMappedAvatar(member.id, member.avatar)
           };
         })
         .filter(Boolean);
@@ -318,13 +303,7 @@
         ? STAFF_TEAM.map(
             (s) => `
               <div class="staff-card" data-user-id="${escapeHtml(s.id)}">
-                <img
-                  class="staff-avatar"
-                  src="${escapeHtml(s.avatar)}"
-                  alt="${escapeHtml(s.name)}"
-                  referrerpolicy="no-referrer"
-                  onerror="window.handleAvatarError(this)"
-                />
+                <img class="staff-avatar" src="${escapeHtml(s.avatar)}" alt="${escapeHtml(s.name)}" referrerpolicy="no-referrer" onerror="window.handleAvatarError(this)" />
                 <div class="staff-info">
                   <div class="staff-name">${escapeHtml(s.name)}</div>
                   ${s.username ? `<div class="staff-username">${escapeHtml(s.username)}</div>` : ""}
@@ -343,11 +322,51 @@
     }
 
     const STORAGE_KEY = "mka_game_support_tickets_v1";
-    const loadTickets = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    const saveTickets = (arr) => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    const loadTicketsCache = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const saveTicketsCache = (arr) => localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    let ticketsCache = loadTicketsCache();
+
+    function normalizeTicketsData(data) {
+      if (!data) return [];
+      const arr = Array.isArray(data) ? data : Object.values(data);
+      return arr
+        .filter((t) => t && typeof t === "object" && t.id)
+        .map((t) => ({
+          ...t,
+          messages: Array.isArray(t.messages) ? t.messages : Object.values(t.messages || {})
+        }))
+        .sort((a, b) => Number(String(a.id).replace(/\D/g, "") || 0) - Number(String(b.id).replace(/\D/g, "") || 0));
+    }
+
+    async function writeTicketToFirebase(ticket) {
+      const res = await fetchWithTimeout(dbUrl(`${FIREBASE_TICKETS_PATH}/${ticket.id}`), 5000);
+      if (false) return res;
+      const putRes = await fetch(dbUrl(`${FIREBASE_TICKETS_PATH}/${ticket.id}`), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ticket)
+      });
+      if (!putRes.ok) throw new Error("Firebase ticket yazma hatası: " + putRes.status);
+    }
+
+    async function syncTicketsFromFirebase() {
+      try {
+        const res = await fetchWithTimeout(dbUrl(FIREBASE_TICKETS_PATH), 4500);
+        if (!res.ok) return;
+        const data = await res.json();
+        const remote = normalizeTicketsData(data);
+        ticketsCache = remote;
+        saveTicketsCache(remote);
+        renderTickets();
+      } catch {}
+    }
 
     function renderTickets() {
-      const tickets = loadTickets();
+      const activeInput = document.activeElement;
+      const activeId = activeInput?.id?.startsWith("reply-") ? activeInput.id : null;
+      const activeValue = activeId ? activeInput.value : "";
+
+      const tickets = ticketsCache;
       document.getElementById("ticketCount").textContent = `${tickets.length} talep`;
       const listEl = document.getElementById("ticketList");
 
@@ -361,7 +380,7 @@
         .reverse()
         .map((t) => {
           const isOpen = t.status === "open";
-          const messagesHtml = t.messages
+          const messagesHtml = (t.messages || [])
             .map(
               (m) => `
               <div class="msg ${m.isStaff ? "msg-staff" : "msg-user"}">
@@ -400,67 +419,97 @@
           `;
         })
         .join("");
+
+      if (activeId && activeValue) {
+        const restored = document.getElementById(activeId);
+        if (restored) restored.value = activeValue;
+      }
     }
 
-    document.getElementById("ticketForm").addEventListener("submit", (e) => {
+    document.getElementById("ticketForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const subject = document.getElementById("ticketSubject").value.trim();
       const category = document.getElementById("ticketCategory").value;
       const message = document.getElementById("ticketMessage").value.trim();
       if (!subject || !message) return;
 
-      const tickets = loadTickets();
       const now = formatTimestamp();
-      tickets.push({
+      const newTicket = {
         id: "T" + Date.now(),
         subject,
         category,
         ownerId: currentUser.id,
         ownerName: currentUser.name,
+        visibleToStaff: true,
         status: "open",
         createdAt: now,
         closedAt: null,
-        messages: [{ author: currentUser.name, isStaff: false, text: message, time: now }]
-      });
+        messages: [{ author: currentUser.name, isStaff, text: message, time: now }]
+      };
 
-      saveTickets(tickets);
+      ticketsCache = [...ticketsCache, newTicket];
+      saveTicketsCache(ticketsCache);
       e.target.reset();
       renderTickets();
+
+      try {
+        await writeTicketToFirebase(newTicket);
+        await syncTicketsFromFirebase();
+      } catch (err) {
+        console.warn("[MKA Support]", err);
+      }
     });
 
-    window.sendReply = (ticketId) => {
+    window.sendReply = async (ticketId) => {
       const input = document.getElementById(`reply-${ticketId}`);
       const text = input?.value.trim();
       if (!text) return;
-      const tickets = loadTickets();
-      const t = tickets.find((x) => x.id === ticketId);
+      const t = ticketsCache.find((x) => x.id === ticketId);
       if (!t || t.status !== "open") return;
-      t.messages.push({ author: isStaff ? "MKA Destek" : currentUser.name, isStaff, text, time: formatTimestamp() });
-      saveTickets(tickets);
+
+      t.messages.push({
+        author: isStaff ? (currentUser.name || "MKA Destek") : currentUser.name,
+        isStaff,
+        text,
+        time: formatTimestamp()
+      });
+      saveTicketsCache(ticketsCache);
       renderTickets();
+
+      try {
+        await writeTicketToFirebase(t);
+        await syncTicketsFromFirebase();
+      } catch (err) {
+        console.warn("[MKA Support]", err);
+      }
     };
 
-    window.closeTicket = (ticketId) => {
+    window.closeTicket = async (ticketId) => {
       if (!isStaff) return;
-      const tickets = loadTickets();
-      const t = tickets.find((x) => x.id === ticketId);
+      const t = ticketsCache.find((x) => x.id === ticketId);
       if (!t) return;
       t.status = "closed";
       t.closedAt = formatTimestamp();
-      saveTickets(tickets);
+      saveTicketsCache(ticketsCache);
       renderTickets();
+
+      try {
+        await writeTicketToFirebase(t);
+        await syncTicketsFromFirebase();
+      } catch (err) {
+        console.warn("[MKA Support]", err);
+      }
     };
 
     const cachedMembers = readCachedDirectory();
-    if (cachedMembers.length) {
-      renderStaffList(cachedMembers);
-    }
+    if (cachedMembers.length) renderStaffList(cachedMembers);
     loadDirectoryFromFirebase(2).then((freshMembers) => {
-      if (freshMembers.length || !cachedMembers.length) {
-        renderStaffList(freshMembers);
-      }
+      if (freshMembers.length || !cachedMembers.length) renderStaffList(freshMembers);
     });
+
     renderTickets();
+    syncTicketsFromFirebase();
+    setInterval(syncTicketsFromFirebase, 3000);
   </script>
 </body>
 </html>
