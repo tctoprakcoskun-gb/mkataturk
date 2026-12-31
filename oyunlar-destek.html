@@ -92,7 +92,9 @@
       const trimmed = url.trim();
       if (!trimmed) return null;
       if (/^https?:\/\//i.test(trimmed)) {
-        return trimmed.replace("media.discordapp.net", "cdn.discordapp.com");
+        return trimmed
+          .replace("media.discordapp.net", "cdn.discordapp.com")
+          .replace("size=128", "size=256");
       }
       return trimmed;
     };
@@ -137,9 +139,7 @@
           DIRECTORY_CACHE_KEY,
           JSON.stringify({ updatedAt: Date.now(), members })
         );
-      } catch {
-        // Depolama kotası doluysa sessizce geç
-      }
+      } catch {}
     }
 
     function normalizeDirectoryData(data) {
@@ -201,6 +201,13 @@
       return [];
     }
 
+    window.handleAvatarError = (imgEl) => {
+      if (!imgEl || imgEl.dataset.fallbackApplied === "1") return;
+      imgEl.dataset.fallbackApplied = "1";
+      imgEl.onerror = null;
+      imgEl.src = FALLBACK_SVG;
+    };
+
     function renderStaffList(members) {
       const staffListEl = document.getElementById("staffList");
       if (!staffListEl) return;
@@ -250,7 +257,7 @@
                   src="${escapeHtml(s.avatar)}"
                   alt="${escapeHtml(s.name)}"
                   referrerpolicy="no-referrer"
-                  onerror="this.onerror=null;this.src='${FALLBACK_SVG}';"
+                  onerror="window.handleAvatarError(this)"
                 />
                 <div class="staff-info">
                   <div class="staff-name">${escapeHtml(s.name)}</div>
@@ -378,8 +385,15 @@
       renderTickets();
     };
 
-    renderStaffList(readCachedDirectory());
-    loadDirectoryFromFirebase(2).then(renderStaffList);
+    const cachedMembers = readCachedDirectory();
+    if (cachedMembers.length) {
+      renderStaffList(cachedMembers);
+    }
+    loadDirectoryFromFirebase(2).then((freshMembers) => {
+      if (freshMembers.length || !cachedMembers.length) {
+        renderStaffList(freshMembers);
+      }
+    });
     renderTickets();
   </script>
 </body>
