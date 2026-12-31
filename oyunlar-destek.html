@@ -90,23 +90,21 @@
       return ROLE_MAP[String(role || "").trim().toLowerCase()] || null;
     };
 
+    const isDiscordUrl = (u) => /discordapp\.(com|net)/i.test(String(u || ""));
+
     const normalizeAvatarUrl = (url) => {
       if (!url || typeof url !== "string") return null;
       const trimmed = url.trim();
       if (!trimmed) return null;
-      if (/^https?:\/\//i.test(trimmed)) {
-        return trimmed
-          .replace("media.discordapp.net", "cdn.discordapp.com")
-          .replace("size=128", "size=256");
-      }
+      if (isDiscordUrl(trimmed)) return null;
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
       return trimmed;
     };
 
     const buildDiscordAvatar = (u) => {
       const normalized = normalizeAvatarUrl(u?.avatar);
       if (normalized && /^https?:\/\//i.test(normalized)) return normalized;
-      if (!u?.id || !normalized) return null;
-      return `https://cdn.discordapp.com/avatars/${u.id}/${normalized}.png?size=256`;
+      return null;
     };
 
     localStorage.removeItem("mka_registered_users");
@@ -117,15 +115,16 @@
     const isStaff = Boolean(currentRoleMeta?.isStaff);
     const isFounder = Boolean(currentRoleMeta?.isFounder);
 
+    const rawAvatar =
+      normalizeAvatarUrl(localStorage.getItem("mka_custom_avatar")) ||
+      buildDiscordAvatar(rawDiscord);
+
     const currentUser = {
       id: String(rawDiscord.id || "1270392781399130168"),
       name: rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername") || "huso_0502",
       username: rawDiscord.username ? `@${String(rawDiscord.username).replace(/^@/, "")}` : "",
       role: currentRoleRaw,
-      avatar:
-        normalizeAvatarUrl(localStorage.getItem("mka_custom_avatar")) ||
-        buildDiscordAvatar(rawDiscord) ||
-        EFFECTIVE_FALLBACK
+      avatar: (!rawAvatar || isDiscordUrl(rawAvatar)) ? EFFECTIVE_FALLBACK : rawAvatar
     };
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -222,12 +221,13 @@
       for (const member of members) {
         if (!member?.id) continue;
         const cleanUsername = member.username ? `@${String(member.username).replace(/^@/, "")}` : "";
+        const memberAvatar = buildDiscordAvatar(member) || normalizeAvatarUrl(member.avatar);
         mergedById.set(String(member.id), {
           id: String(member.id),
           name: member.name || String(member.id),
           username: cleanUsername,
           role: member.role,
-          avatar: buildDiscordAvatar(member) || normalizeAvatarUrl(member.avatar) || EFFECTIVE_FALLBACK
+          avatar: (!memberAvatar || isDiscordUrl(memberAvatar)) ? EFFECTIVE_FALLBACK : memberAvatar
         });
       }
 
@@ -244,12 +244,13 @@
         .map((member) => {
           const meta = normalizeRole(member.role);
           if (!meta?.isStaff) return null;
+          const safeAvatar = (!member.avatar || isDiscordUrl(member.avatar)) ? EFFECTIVE_FALLBACK : member.avatar;
           return {
             name: member.name,
             username: member.username,
             role: meta.label,
             roleClass: meta.css,
-            avatar: member.avatar || EFFECTIVE_FALLBACK
+            avatar: safeAvatar
           };
         })
         .filter(Boolean);
