@@ -53,6 +53,7 @@
     const FIREBASE_DB_URL = "https://ataturk-okey-default-rtdb.firebaseio.com";
     const FIREBASE_USERS_PATH = "users";
     const DIRECTORY_CACHE_KEY = "mka_firebase_users_cache_v1";
+    const DISABLE_DISCORD_CDN = true; // Ağda ECH düzelince false yapabilirsin
 
     const escapeHtml = (s) =>
       String(s ?? "")
@@ -91,6 +92,9 @@
       if (!url || typeof url !== "string") return null;
       const trimmed = url.trim();
       if (!trimmed) return null;
+      if (/discordapp\.(com|net)/i.test(trimmed) && DISABLE_DISCORD_CDN) {
+        return null;
+      }
       if (/^https?:\/\//i.test(trimmed)) {
         return trimmed
           .replace("media.discordapp.net", "cdn.discordapp.com")
@@ -100,6 +104,7 @@
     };
 
     const buildDiscordAvatar = (u) => {
+      if (DISABLE_DISCORD_CDN) return null;
       const normalized = normalizeAvatarUrl(u?.avatar);
       if (normalized && /^https?:\/\//i.test(normalized)) return normalized;
       if (!u?.id || !normalized) return null;
