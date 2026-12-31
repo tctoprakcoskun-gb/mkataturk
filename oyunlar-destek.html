@@ -87,17 +87,21 @@
       return ROLE_MAP[String(role || "").trim().toLowerCase()] || null;
     };
 
-    const buildDiscordAvatar = (u) => {
-      if (!u?.id || !u?.avatar) return null;
-      if (/^https?:\/\//i.test(u.avatar)) return u.avatar;
-      return `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=256`;
+    const normalizeAvatarUrl = (url) => {
+      if (!url || typeof url !== "string") return null;
+      const trimmed = url.trim();
+      if (!trimmed) return null;
+      if (/^https?:\/\//i.test(trimmed)) {
+        return trimmed.replace("media.discordapp.net", "cdn.discordapp.com");
+      }
+      return trimmed;
     };
 
-    const getBackupAvatar = (avatarUrl) => {
-      if (!avatarUrl || !avatarUrl.includes("cdn.discordapp.com")) return FALLBACK_SVG;
-      return avatarUrl
-        .replace("cdn.discordapp.com", "media.discordapp.net")
-        .replace("size=256", "size=128");
+    const buildDiscordAvatar = (u) => {
+      const normalized = normalizeAvatarUrl(u?.avatar);
+      if (normalized && /^https?:\/\//i.test(normalized)) return normalized;
+      if (!u?.id || !normalized) return null;
+      return `https://cdn.discordapp.com/avatars/${u.id}/${normalized}.png?size=256`;
     };
 
     localStorage.removeItem("mka_registered_users");
@@ -113,7 +117,7 @@
       name: rawDiscord.global_name || rawDiscord.name || rawDiscord.username || localStorage.getItem("discordUsername") || "huso_0502",
       username: rawDiscord.username ? `@${String(rawDiscord.username).replace(/^@/, "")}` : "",
       role: currentRoleRaw,
-      avatar: buildDiscordAvatar(rawDiscord) || localStorage.getItem("mka_custom_avatar") || FALLBACK_SVG
+      avatar: buildDiscordAvatar(rawDiscord) || normalizeAvatarUrl(localStorage.getItem("mka_custom_avatar")) || FALLBACK_SVG
     };
 
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -149,7 +153,7 @@
         name: val?.global_name || val?.displayName || val?.name || val?.username || String(id),
         username: val?.username || val?.tagName || "",
         role: val?.role ?? val?.tag ?? val?.yetki ?? val?.roles ?? "",
-        avatar: val?.avatar || val?.avatarHash || val?.photoURL || ""
+        avatar: normalizeAvatarUrl(val?.avatar || val?.avatarHash || val?.photoURL || "") || ""
       }));
     }
 
@@ -210,7 +214,7 @@
           name: member.name || String(member.id),
           username: cleanUsername,
           role: member.role,
-          avatar: buildDiscordAvatar(member) || member.avatar || FALLBACK_SVG
+          avatar: buildDiscordAvatar(member) || normalizeAvatarUrl(member.avatar) || FALLBACK_SVG
         });
       }
 
@@ -246,8 +250,7 @@
                   src="${escapeHtml(s.avatar)}"
                   alt="${escapeHtml(s.name)}"
                   referrerpolicy="no-referrer"
-                  data-backup="${escapeHtml(getBackupAvatar(s.avatar))}"
-                  onerror="if(this.dataset.backup && this.src!==this.dataset.backup){this.src=this.dataset.backup;}else{this.onerror=null;this.src='${FALLBACK_SVG}';}"
+                  onerror="this.onerror=null;this.src='${FALLBACK_SVG}';"
                 />
                 <div class="staff-info">
                   <div class="staff-name">${escapeHtml(s.name)}</div>
@@ -375,7 +378,6 @@
       renderTickets();
     };
 
-    // Önce önbellekteki listeyi bas (boş ekran beklemeden), sonra Firebase'den tazele
     renderStaffList(readCachedDirectory());
     loadDirectoryFromFirebase(2).then(renderStaffList);
     renderTickets();
